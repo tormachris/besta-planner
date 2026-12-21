@@ -1,7 +1,8 @@
-import { ArrowRight, Check, ChevronRight, RotateCw, Sofa } from 'lucide-react'
+import { ArrowRight, Check, ChevronRight, DoorOpen, Pentagon, RotateCw, Sofa } from 'lucide-react'
 import { article, cm, size } from './catalog'
-import { Choices, titleOf } from './Inspector'
-import type { Item, Project, Wall } from './types'
+import { Choices, InspectorActions, titleOf } from './Inspector'
+import { Measure } from './OpeningInspector'
+import type { Item, Project, Protrusion, Wall } from './types'
 
 const paints = [
   ['#ffffff','Fehér'],['#f3efe6','Törtfehér'],['#dfd2c2','Homok'],['#d7d9d8','Világosszürke'],['#929799','Kőszürke'],
@@ -18,13 +19,13 @@ export function Walls({ walls, active, onWall }: { walls: Wall[]; active: string
   </div>
 }
 
-export function DisplayPanel({ project, walls, active, onWall, update }: {
-  project: Project; walls: Wall[]; active: string; onWall: (id:string) => void
+export function DisplayPanel({ project, walls, active, onWall, update, preview }: {
+  project: Project; walls: Wall[]; active: string; onWall: (id:string) => void; preview: boolean
   update: (display: Project['display']) => void
 }) {
   const { wallColor, floorColor } = project.display
   return <>
-    <section>
+    <fieldset disabled={preview}><section>
       <div className="row"><h3>Fal színe</h3><span>{paints.find(([hex]) => hex === wallColor)?.[1]}</span></div>
       <div className="paints">
         {paints.map(([color,name]) => <button key={color} title={name} aria-label={name} aria-pressed={wallColor === color}
@@ -41,36 +42,68 @@ export function DisplayPanel({ project, walls, active, onWall, update }: {
           <div style={{ backgroundColor:color }}>{floorColor === color && <Check/>}</div>{name}
         </button>)}
       </div>
-    </section>
-    <section>
+    </section></fieldset>
+    <section className="display-views">
       <h3>Nézet falanként</h3>
       <Walls walls={walls} active={active} onWall={onWall}/>
+      <button className="switch" role="switch" aria-checked={project.display.showDoorSwings ?? false}
+        onClick={() => update({ ...project.display, showDoorSwings: !project.display.showDoorSwings })}>
+        <DoorOpen/>Ajtók nyitási íve<i/>
+      </button>
+      <button className="switch" role="switch" aria-checked={project.display.showAreas ?? true}
+        onClick={() => update({ ...project.display, showAreas: !(project.display.showAreas ?? true) })}>
+        <Pentagon/>Területek megjelenítése<i/>
+      </button>
     </section>
   </>
 }
 
-export function PlanPanel({ project, walls, item, onWall, rotate, selectSofa, setSide }: {
+export function ProtrusionInspector({ value, height, change, duplicate, remove }: {
+  value: Protrusion; height: number; change: (p: Protrusion) => void; duplicate: () => void; remove: () => void
+}) {
+  return <>
+    <InspectorActions duplicate={duplicate} remove={remove}/>
+    <section className="opening-controls">
+      <h3>Méretek és helyzet</h3>
+      <div className="opening-measures">
+        <Measure label="Szélesség" mm={value.widthMm} change={widthMm => change({ ...value, widthMm })}/>
+        <Measure label="Mélység" mm={value.depthMm} change={depthMm => change({ ...value, depthMm })}/>
+        <Measure label="Bal széltől" mm={value.offsetMm} min={-Infinity} change={offsetMm => change({ ...value, offsetMm })}/>
+      </div>
+      <span>{value.wallId} fal · Padlótól a mennyezetig ({cm(height)} cm)</span>
+    </section>
+  </>
+}
+
+export function PlanPanel({ project, walls, item, onWall, rotate, selectSofa, setSide, preview, select }: {
   project: Project; walls: Wall[]; item?: Item; onWall: (id: string) => void
+  preview: boolean; select: (id: string) => void
   rotate: () => void; selectSofa: () => void; setSide: (side: 'left' | 'right') => void
 }) {
   return <>
     {item && <section>
       <h3>{titleOf(item)}</h3>
       <span>{size(article(item.kind === 'unit' ? item.frame : item.article))}</span>
-      <button className="primary" onClick={() => onWall(item.wallId)}>Szerkesztés falnézetben <ArrowRight/></button>
+      <button className="primary" onClick={() => onWall(item.wallId)}>{preview ? 'Megtekintés falnézetben' : 'Szerkesztés falnézetben'} <ArrowRight/></button>
     </section>}
     <section><h3>Falak</h3>
       {walls.map(w => <button className="wall-row" key={w.id} onClick={() => onWall(w.id)}>
         <b>{w.id}</b> {cm(w.lengthMm)} cm <ChevronRight/>
       </button>)}
     </section>
-    <section>
+    {!!project.room.protrusions?.length && <section>
+      <h3>Falkiugrások</h3>
+      {project.room.protrusions.map(p => <button className="wall-row" key={p.id} onClick={() => select(p.id)}>
+        <b>{p.wallId}</b> {cm(p.widthMm)} × {cm(p.depthMm)} cm <ChevronRight/>
+      </button>)}
+    </section>}
+    <fieldset disabled={preview}><section>
       <button className="sofa-button" onClick={selectSofa}><Sofa/>Apollo L sarokkanapé</button>
       <span>Sarokirány szemből nézve</span>
       <Choices<'left' | 'right'> label="Sarokirány" options={[['left','Balos'],['right','Jobbos']]}
         value={project.couch.shape.side ?? 'left'} onChange={setSide}/>
       <button className="secondary" onClick={rotate}><RotateCw/>90° forgatás</button>
       <span>{cm(project.couch.shape.widthMm)} × {cm(project.couch.shape.chaiseDepthMm)} cm</span>
-    </section>
+    </section></fieldset>
   </>
 }

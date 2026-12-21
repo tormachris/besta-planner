@@ -3,7 +3,9 @@ import { Maximize, Minus, Plus } from 'lucide-react'
 import { article, catalog, cm, finish, frameOf, frontOf, profile } from './catalog'
 import { dimensions, shelfHeights } from './model'
 import { snapItem } from './geometry'
-import type { Item, Point, Project, Section, Unit, Wall } from './types'
+import { openingTitle, snapOpening } from './openings'
+import { OpeningFace, OpeningMaterials } from './OpeningDrawing'
+import type { Item, Opening, Point, Project, Protrusion, Section, Unit, Wall } from './types'
 
 function Face({ section, unit, column }: { section: Section; unit: Unit; column: number }) {
   const part = frontOf(section)
@@ -62,6 +64,7 @@ export function Cabinet({ unit }: { unit: Unit }) {
 
 function Materials() {
   return <defs>
+    <OpeningMaterials/>
     <linearGradient id="inside" x2="0" y2="100%"><stop stopOpacity=".32"/><stop offset="1" stopOpacity=".12"/></linearGradient>
     <linearGradient id="shine" x2="100%" y2="70%">
       <stop stopColor="white" stopOpacity=".4"/><stop offset=".37" stopColor="white" stopOpacity=".06"/>
@@ -87,16 +90,19 @@ const origin = { zoom: 1, x: 0, y: 0 }
 type Props = {
   project: Project; wall: Wall; colliding: Set<string>; selected: string | null
   onSelect: (id: string | null) => void; onChange: (item: Item) => void
+  onOpeningChange: (opening: Opening) => void; onProtrusionChange: (p: Protrusion) => void; preview: boolean
 }
 
-export function Elevation({ project, wall, colliding, selected, onSelect, onChange }: Props) {
+export function Elevation({ project, wall, colliding, selected, onSelect, onChange, onOpeningChange, onProtrusionChange, preview }: Props) {
   const [camera, setCamera] = useState<Camera>(origin)
   const pointers = useRef(new Map<number, Point>()).current
-  const drag = useRef<{ item?: Item; start: Point; camera: Camera; distance?: number } | null>(null)
   const w = wall.lengthMm, h = project.room.ceilingHeightMm
-  const items = project.objects.filter(o => o.wallId === wall.id).sort((a,b) =>
+  const openings = project.room.openings ?? []
+  const protrusions = (project.room.protrusions ?? []).map(p => ({ ...p, kind: 'protrusion' as const }))
+  const items = [...protrusions, ...openings, ...project.objects].filter(o => o.wallId === wall.id).sort((a,b) =>
     Number(a.id === selected) - Number(b.id === selected) ||
     Number(a.kind === 'topPanel') - Number(b.kind === 'topPanel'))
+  const drag = useRef<{ item?: typeof items[number]; start: Point; camera: Camera; distance?: number } | null>(null)
   const point = (e: PointerEvent<SVGSVGElement>) =>
     new DOMPoint(e.clientX, e.clientY).matrixTransform(e.currentTarget.getScreenCTM()!.inverse())
   function down(e: PointerEvent<SVGSVGElement>) {
@@ -108,7 +114,8 @@ export function Elevation({ project, wall, colliding, selected, onSelect, onChan
       drag.current = { camera, start: midpoint(a,b), distance: distance(a,b) }
       return
     }
-    const id = (e.target as Element).closest('[data-item]')?.getAttribute('data-item')
+    const target = (e.target as Element).closest<SVGGElement>('[data-item], [data-opening], [data-protrusion]')
+    const id = target?.dataset.item ?? target?.dataset.opening ?? target?.dataset.protrusion
     drag.current = { item: items.find(o => o.id === id), start: a, camera }
   }
   function move(e: PointerEvent<SVGSVGElement>) {
@@ -127,13 +134,19 @@ export function Elevation({ project, wall, colliding, selected, onSelect, onChan
     const mm = 1 / (e.currentTarget.getScreenCTM()!.a * camera.zoom)
     if (distance(p, d.start) < 3 * mm * camera.zoom) return
     const dx = (p.x-d.start.x) / camera.zoom, dy = (p.y-d.start.y) / camera.zoom
-    if (!d.item) {
+    if (!d.item || preview) {
       setCamera({ ...camera, x: d.camera.x + dx*camera.zoom, y: d.camera.y + dy*camera.zoom })
       return
     }
     const item = { ...d.item, offsetMm: Math.round(d.item.offsetMm + dx) }
-    if (item.kind === 'unit' && item.mount === 'wall') item.bottomMm = Math.max(0, Math.round(item.bottomMm - dy))
-    onChange(snapItem(item, project.objects, mm * 12))
+    if (item.kind === 'window' || (item.kind === 'unit' && item.mount === 'wall')) {
+      item.bottomMm = Math.max(0, Math.round(item.bottomMm - dy))
+    }
+    if (item.kind === 'window' || item.kind === 'door') onOpeningChange(snapOpening(item, openings, mm * 12))
+    else if (item.kind === 'protrusion') {
+      const { id, wallId, offsetMm, widthMm, depthMm } = item
+      onProtrusionChange({ id, wallId, offsetMm, widthMm, depthMm })
+    } else onChange(snapItem(item, project.objects, mm * 12))
   }
   function up(e: PointerEvent<SVGSVGElement>) {
     const d = drag.current
@@ -156,13 +169,26 @@ export function Elevation({ project, wall, colliding, selected, onSelect, onChan
         <rect width={w} height={h} fill={project.display.wallColor} stroke="#8e938f" strokeWidth="6"/>
         <rect width={w} y={h} height="65" fill={project.display.floorColor} stroke="#9e8d75" strokeWidth="5"/>
         {items.map(item => {
-          const box = dimensions(item, project.objects)
+          const opening = item.kind === 'door' || item.kind === 'window'
+          const bump = item.kind === 'protrusion'
+          const box = opening ? { w: item.widthMm, h: item.heightMm, bottom: item.bottomMm, legs: 0 }
+            : bump ? { w: item.widthMm, h, bottom: 0, legs: 0 } : dimensions(item, project.objects)
           const red = colliding.has(item.id)
           const panel = item.kind === 'topPanel'
           return <g key={item.id} transform={`translate(${item.offsetMm} ${h-box.h-box.bottom})`}
-            data-item={item.id} role="button" tabIndex={0} aria-label={article(panel ? item.article : item.frame).nameHu}
-            onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') onSelect(item.id) }}>
-            {panel ? <rect width={box.w} height={box.h} fill={finish(article(item.article).finish).rgb} stroke="#413122" strokeWidth="3"/>
+            data-item={opening || bump ? undefined : item.id} data-opening={opening ? item.id : undefined}
+            data-protrusion={bump ? item.id : undefined} role="button" tabIndex={0} cursor={preview ? 'pointer' : 'grab'}
+            aria-label={bump ? `Falkiugrás, ${cm(item.widthMm)} × ${cm(item.depthMm)} cm` :
+              opening ? `${openingTitle(item)}, ${cm(box.w)} × ${cm(box.h)} cm` : article(panel ? item.article : item.frame).nameHu}
+            onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect(item.id) } }}>
+            {bump ? <>
+              <rect x={Math.min(100,item.depthMm/5)} width={box.w} height={h} fill="#19273925"/>
+              <rect width={box.w} height={h} fill={project.display.wallColor} stroke="#7d8794" strokeWidth="8"/>
+              <path d={`M12 0V${h}`} stroke="white" opacity=".7" strokeWidth="14"/>
+              {box.w >= 240 && <text x={box.w/2} y={h/2} fontSize={Math.min(78,box.w/6)} fontWeight="700"
+                textAnchor="middle" fill="#435268">{cm(item.depthMm)} cm</text>}
+            </> : opening ? <OpeningFace opening={item}/>
+              : panel ? <rect width={box.w} height={box.h} fill={finish(article(item.article).finish).rgb} stroke="#413122" strokeWidth="3"/>
               : <Cabinet unit={item}/>}
             <rect width={box.w} height={box.h+box.legs} fill={red ? '#fa2032af' : 'transparent'}
               stroke={red ? '#de1721' : selected === item.id ? '#315ce8' : 'transparent'} strokeWidth={red || selected === item.id ? 3 : 0} vectorEffect="non-scaling-stroke"/>

@@ -26,6 +26,7 @@ function disposeScene(scene: THREE.Scene) {
       object.geometry.dispose()
       for (const mat of [object.material].flat()) materials.add(mat)
     }
+    if (object instanceof THREE.Sprite) materials.add(object.material)
     if (object instanceof THREE.DirectionalLight) object.dispose()
   })
   for (const material of materials) {
@@ -119,7 +120,7 @@ function mount(host: HTMLDivElement, { project, walls, colliding, activeWall }: 
   scene.add(floor.mesh, makeCouch(project.couch, palette, colliding.has('couch')))
   const floorVertices: THREE.Vector3[] = []
   const wallMeshes = walls.map((wall, index) => {
-    const { mesh, paint } = makeWall(project, wall, walls[(index + walls.length - 1) % walls.length])
+    const { mesh, paint, cutaway } = makeWall(project, wall, walls[(index + walls.length - 1) % walls.length], palette, colliding)
     scene.add(mesh)
     const normal = new THREE.Vector3(0, 0, 1).applyQuaternion(mesh.quaternion)
     const inside = new THREE.Plane().setFromNormalAndCoplanarPoint(normal, mesh.position)
@@ -127,7 +128,7 @@ function mount(host: HTMLDivElement, { project, walls, colliding, activeWall }: 
     floorVertices.push(base)
     const top = base.clone().setY(project.room.ceilingHeightMm)
     const end = new THREE.Vector3(wall.end.x, top.y, wall.end.y)
-    return { mesh, inside, paint, corners: [top, end] }
+    return { cutaway, inside, paint, corners: [top, end] }
   })
   for (const item of project.objects) {
     const wall = walls.find(w => w.id === item.wallId)
@@ -155,7 +156,7 @@ function mount(host: HTMLDivElement, { project, walls, colliding, activeWall }: 
   let frame = 0
   const render = () => {
     frame = 0
-    for (const { mesh, inside } of wallMeshes) mesh.visible = inside.distanceToPoint(camera.position) > 0
+    for (const { cutaway, inside } of wallMeshes) cutaway(inside.distanceToPoint(camera.position) > 0)
     renderer.render(scene, camera)
   }
   const schedule = () => { if (!frame) frame = requestAnimationFrame(render) }
@@ -167,6 +168,7 @@ function mount(host: HTMLDivElement, { project, walls, colliding, activeWall }: 
     renderer.setSize(width, height)
     camera.aspect = width / height
     camera.updateProjectionMatrix()
+    floor.resizeLabels(camera, height)
     if (!moved) {
       const angle = wallAngle(walls.find(w => w.id === activeWall) ?? walls[0])
       fit(camera, controls, floorVertices, angle)
@@ -195,8 +197,10 @@ function mount(host: HTMLDivElement, { project, walls, colliding, activeWall }: 
       moved = false
       resize()
     },
-    paint({ wallColor, floorColor }: Project['display']) {
+    paint({ wallColor, floorColor, showDoorSwings, showAreas }: Project['display']) {
       floor.color.set(floorColor)
+      floor.swings.visible = !!showDoorSwings
+      floor.areas.visible = showAreas !== false
       for (const wall of wallMeshes) wall.paint(wallColor)
       schedule()
     },

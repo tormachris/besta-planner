@@ -1,8 +1,10 @@
-import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
+import { useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { article, cm, finish, frameOf } from './catalog'
 import { couchFootprints, footprint } from './geometry'
+import { protrusionPoints } from './floorGeometry'
 import { dimensions } from './model'
-import type { Couch, Point, Project, Wall } from './types'
+import { openingFinishes, openingLayout, openingTitle } from './openings'
+import type { Couch, Opening, Point, Project, Protrusion, Wall } from './types'
 
 const coords = (pts: Point[]) => pts.map(p => p.x + ',' + p.y).join(' ')
 const angle = (w: Wall) => Math.atan2(w.end.y - w.start.y, w.end.x - w.start.x)
@@ -14,15 +16,51 @@ export function bounds(walls: Wall[]) {
   return { left, top, width: Math.max(...x) - left, height: Math.max(...y) - top }
 }
 
+function PlanOpening({ opening, wall, px, red, select }: {
+  opening: Opening; wall: Wall; px: number; red: boolean; select: () => void
+}) {
+  const { widthMm: w } = opening
+  const { panes } = openingLayout(opening)
+  const ink = red ? '#bf172d' : '#37566b'
+  const glass = red ? '#ff8791' : '#b5e3f7'
+  const radius = w / panes.length
+  return <g transform={`translate(${wall.start.x} ${wall.start.y}) rotate(${deg(angle(wall))}) translate(${opening.offsetMm} 0)`}
+    cursor="pointer" onClick={select}>
+    {opening.kind === 'door' && panes.map(hinge =>
+      <g key={hinge} transform={`translate(${hinge === 'right' ? w : 0} 0) scale(${hinge === 'right' ? -1 : 1} ${opening.swing === 'in' ? 1 : -1})`}>
+        <path data-door-swing={opening.id} d={`M${radius} 0 A${radius} ${radius} 0 0 1 0 ${radius}`}
+          stroke={ink} strokeWidth={px*1.35} strokeDasharray={`${4*px} ${2*px}`} fill="none"/>
+        <rect width={px*4} height={radius} fill={opening.glass ? glass : openingFinishes[opening.finish].rgb}
+          stroke={ink} strokeWidth={px*1.5}/>
+      </g>)}
+    <g data-opening={opening.id} role="button" aria-label={`${openingTitle(opening)}, ${wall.id} fal`} tabIndex={0}
+      onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select() } }}>
+      <rect y={-13*px} width={w} height={29*px} fill="transparent"/>
+      {opening.kind === 'window' ? <>
+        <rect width={w} height={8.5*px} y={-8.5*px} fill={glass} stroke={ink} strokeWidth={px*1.5}/>
+        <path d={`M0 ${-4.25*px}H${w}`} stroke={ink} strokeWidth={px}/>
+        {panes.slice(1).map((_,i) => <path key={i} d={`M${(i+1)*radius} 0v${-8.5*px}`} stroke={ink} strokeWidth={px*3}/>)}
+      </> : <>
+        <rect width={w} y={-9*px} height={9*px} fill={red ? '#fb4853' : '#fcfcfb'}/>
+        <path d={`M0 0v${-9*px} M${w} 0v${-9*px}`} stroke={ink} strokeWidth={px*3}/>
+      </>}
+    </g>
+  </g>
+}
+
 type Props = {
   project: Project; walls: Wall[]; selected: string | null; colliding: Set<string>
   onSelect: (id: string | null) => void; onWall: (id: string) => void; onMove: (couch: Couch) => void
+  onOpening: (id: string) => void; onProtrusionChange: (p: Protrusion) => void; preview: boolean
+  layer: (px: number) => ReactNode; overlay: (px: number) => ReactNode
 }
 
-export function Plan({ project, walls, colliding, selected, onSelect, onWall, onMove }: Props) {
+export function Plan({ project, walls, colliding, selected, onSelect, onWall, onMove, onOpening,
+  layer, overlay, onProtrusionChange, preview }: Props) {
   const ref = useRef<SVGSVGElement>(null)
   const [size, setSize] = useState({ w: 800, h: 650 })
   const drag = useRef<{ couch: Couch; p: Point; rotate: boolean; pointerId: number } | null>(null)
+  const [bumpDrag,setBumpDrag] = useState<{ original: Protrusion; start: Point; resize: boolean; pointerId: number } | null>(null)
   useLayoutEffect(() => {
     const observer = new ResizeObserver(([entry]) => setSize({ w: entry.contentRect.width, h: entry.contentRect.height }))
     observer.observe(ref.current!)
@@ -32,6 +70,19 @@ export function Plan({ project, walls, colliding, selected, onSelect, onWall, on
   // Keep the couch reachable after a room edit. Freeze the scale during a drag.
   const [held, setHeld] = useState<Couch | null>(null)
   const corners = couchFootprints(held ?? couch).flat()
+  const protrusions = project.room.protrusions ?? []
+  for (const p of protrusions) {
+    const original = bumpDrag?.original
+    corners.push(...protrusionPoints(original?.id === p.id ? original : p,walls))
+  }
+  const openings = project.room.openings ?? []
+  const outward = new Map<string, number>()
+  for (const o of openings) {
+    const wall = walls.find(w => w.id === o.wallId)!
+    const depth = o.kind === 'door' ? o.widthMm / o.leaves * (o.swing === 'in' ? 1 : -1) : 0
+    corners.push(...footprint(wall, o.offsetMm, o.widthMm, depth))
+    if (depth < 0) outward.set(wall.id, Math.max(-depth, outward.get(wall.id) ?? 0))
+  }
   const room = bounds(walls)
   const left = Math.min(room.left, ...corners.map(p => p.x))
   const top = Math.min(room.top, ...corners.map(p => p.y))
@@ -45,19 +96,39 @@ export function Plan({ project, walls, colliding, selected, onSelect, onWall, on
   const red = colliding.has('couch')
   const point = (e: PointerEvent) => new DOMPoint(e.clientX, e.clientY).matrixTransform(ref.current!.getScreenCTM()!.inverse())
   function down(e: PointerEvent, rotate: boolean) {
-    if (drag.current || e.button !== 0) return
+    if (preview) return onSelect('couch')
+    if (drag.current || bumpDrag || e.button !== 0) return
     e.stopPropagation()
     e.currentTarget.setPointerCapture(e.pointerId)
     drag.current = { couch, p: point(e), rotate, pointerId: e.pointerId }
     setHeld(couch)
     onSelect('couch')
   }
+  function startBump(e: PointerEvent, original: Protrusion, resize: boolean) {
+    if (drag.current || bumpDrag || e.button !== 0) return
+    e.stopPropagation()
+    if (!preview) {
+      ref.current!.setPointerCapture(e.pointerId)
+      setBumpDrag({ original, start: point(e), resize, pointerId: e.pointerId })
+    }
+    onSelect(original.id)
+  }
   function release(e: PointerEvent) {
+    if (e.pointerId === bumpDrag?.pointerId) setBumpDrag(null)
     if (e.pointerId !== drag.current?.pointerId) return
     drag.current = null
     setHeld(null)
   }
   function move(e: PointerEvent) {
+    const d = bumpDrag
+    if (d && d.pointerId === e.pointerId) {
+      const p = point(e), a = angle(walls.find(w => w.id === d.original.wallId)!)
+      const dx = p.x-d.start.x, dy = p.y-d.start.y
+      onProtrusionChange(d.resize ?
+        { ...d.original, depthMm: Math.max(1,Math.round(d.original.depthMm-dx*Math.sin(a)+dy*Math.cos(a))) } :
+        { ...d.original, offsetMm: Math.round(d.original.offsetMm+dx*Math.cos(a)+dy*Math.sin(a)) })
+      return
+    }
     const start = drag.current
     if (!start || e.pointerId !== start.pointerId) return
     const p = point(e)
@@ -75,13 +146,20 @@ export function Plan({ project, walls, colliding, selected, onSelect, onWall, on
     viewBox={[left+(width-viewW)/2, top+(height-viewH)/2, viewW, viewH].join(' ')}
     onPointerMove={move} onPointerUp={release} onPointerCancel={release}
     onPointerDown={e => { if (e.target === e.currentTarget) onSelect(null) }}>
+    <defs>
+      <pattern id="wall-hatch" width={px*7} height={px*7} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <line y2={px*7} stroke="#435268" strokeOpacity=".36" strokeWidth={px*2}/>
+      </pattern>
+    </defs>
     <polygon points={points} fill="white" stroke="#435268" strokeWidth={px*17} strokeLinejoin="miter"/>
     <polygon points={points} fill="#fcfcfb" onPointerDown={() => onSelect(null)}/>
+    {layer(px)}
     {walls.map((wall,i) => {
       const a = angle(wall), b = angle(walls[(i+1)%walls.length])
       const end = wall.end, middle = b + wall.angleDeg / 360 * Math.PI
-      const x = (wall.start.x+end.x)/2 + Math.sin(a)*px*36
-      const y = (wall.start.y+end.y)/2 - Math.cos(a)*px*36
+      const offset = px*36 + (outward.get(wall.id) ?? 0)
+      const x = (wall.start.x+end.x)/2 + Math.sin(a)*offset
+      const y = (wall.start.y+end.y)/2 - Math.cos(a)*offset
       return <g key={wall.id} className="wall-label" role="button" aria-label={wall.id + ' fal'} tabIndex={0}
         onClick={() => onWall(wall.id)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') onWall(wall.id) }}>
         <line x1={wall.start.x} y1={wall.start.y} x2={end.x} y2={end.y} stroke="transparent" strokeWidth={px*25}/>
@@ -99,6 +177,20 @@ export function Plan({ project, walls, colliding, selected, onSelect, onWall, on
         </g>
       </g>
     })}
+    {protrusions.map(p => {
+      const hit = colliding.has(p.id)
+      const points = coords(protrusionPoints(p,walls))
+      const stroke = hit ? '#c61426' : p.id === selected ? '#315ce8' : '#435268'
+      return <g key={p.id} data-protrusion={p.id} role="button" tabIndex={0} aria-label={`Falkiugrás, ${p.wallId} fal`}
+        cursor={preview ? 'pointer' : 'grab'} onPointerDown={e => startBump(e,p,false)}
+        onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') onSelect(p.id) }}>
+        <polygon points={points} fill={hit ? '#fb4853' : project.display.wallColor}
+          stroke={stroke} strokeWidth={px*(selected === p.id ? 4 : 2)}/>
+        <polygon points={points} fill="url(#wall-hatch)" pointerEvents="none"/>
+      </g>
+    })}
+    {openings.map(o => <PlanOpening key={o.id} opening={o} wall={walls.find(w => w.id === o.wallId)!}
+      px={px} red={colliding.has(o.id)} select={() => onOpening(o.id)}/>)}
     {[...objects].sort((a,b) => Number(colliding.has(a.id))-Number(colliding.has(b.id)) ||
       Number(a.id === selected)-Number(b.id === selected)).map(o => {
       const wall = walls.find(w => w.id === o.wallId)!
@@ -136,12 +228,22 @@ export function Plan({ project, walls, colliding, selected, onSelect, onWall, on
           <rect x={w-arm} y="0" width={arm} height={d} rx="58"/>
         </g>
       </g>
-      {selected === 'couch' && <g transform={`translate(${w/2},${-px*37}) scale(${px})`}
+      {!preview && selected === 'couch' && <g transform={`translate(${w/2},${-px*37}) scale(${px})`}
         aria-label="Szabad forgatás" role="button" onPointerDown={e => down(e,true)}>
         <path d="M0 12V37" stroke="#315ce8" strokeWidth="2"/>
         <circle r="19" fill="white" stroke="#315ce8" strokeWidth="2"/>
         <path d="M7 1A7.5 7.5 0 1 1 5 -5L8 -2M8 -8V-2H2" stroke="#315ce8" strokeWidth="2" fill="none"/>
       </g>}
     </g>
+    {!preview && protrusions.filter(p => p.id === selected).map(p => {
+      const [,,a,b] = protrusionPoints(p,walls)
+      const rotation = deg(angle(walls.find(w => w.id === p.wallId)!))
+      return <g key={p.id} data-depth={p.id} cursor="move" onPointerDown={e => startBump(e,p,true)}
+        transform={`translate(${(a.x+b.x)/2} ${(a.y+b.y)/2}) rotate(${rotation}) scale(${px})`}>
+        <circle r="14" fill="white" stroke="#315ce8" strokeWidth="2"/>
+        <path d="M0 -8V8 M-4 -4L0 -8L4 -4 M-4 4L0 8L4 4" stroke="#315ce8" strokeWidth="2" fill="none"/>
+      </g>
+    })}
+    {overlay(px)}
   </svg>
 }

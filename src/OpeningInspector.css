@@ -1,0 +1,20 @@
+.catalog-items > .choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) }
+.opening-cards b { font-size: 13px; text-wrap: balance; overflow-wrap: anywhere }
+.opening-cards span { margin-top: auto }
+.opening-row { gap: 8px; overflow-wrap: anywhere }
+.opening-row span { flex-shrink: 0; max-width: 52%; text-align: right }
+.scroll section.opening-controls { gap: 12px; padding-block: 16px }
+.opening-controls .choices + h3 { margin-top: 6px }
+.opening-measures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px }
+.opening-measures .field:last-child:nth-child(odd) { grid-column: span 2 }
+.door-sizes { display: flex; gap: 6px }
+.door-sizes button {
+  flex: 1;
+  min-height: 40px;
+  border: 1px solid #d5dce7;
+  font-size: 12px;
+  color: #46536b;
+  font-variant-numeric: tabular-nums;
+}
+.door-sizes button[aria-pressed=true] { border-color: var(--blue); background: #eff3ff; color: var(--blue) }
+.paints.opening-finishes { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px }

@@ -1,5 +1,6 @@
 import { article, catalog, defaultShelf, frameOf, frontOf, frontsFor, legs, shelfRange, shelfSpaces, shelvesFor, stacks } from './catalog'
-import type { Article, Column, Frame, FrontType, Item, Panel, Project, Room, Section, Unit, Wall } from './types'
+import { openingPresets, type OpeningPreset } from './openings'
+import type { Article, Column, Frame, FrontType, Item, Opening, Panel, Pane, Project, Room, Section, Unit, Wall } from './types'
 
 export const newId = () => globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2)
 export const open = (heightMm: number): Section => ({ type: 'open', article: null, heightMm })
@@ -25,6 +26,35 @@ export function makeUnit(frame: Frame, wallId: string, offsetMm: number): Unit {
 
 export function makePanel(panel: Article, wallId: string, offsetMm: number): Panel {
   return { kind: 'topPanel', id: newId(), article: panel.articleNumber, wallId, offsetMm, snap: true }
+}
+
+export function makeOpening(preset: OpeningPreset, wallId: string, offsetMm: number, id: string = newId()): Opening {
+  const { widthMm, heightMm, bottomMm } = openingPresets[preset]
+  const frame = { id, wallId, offsetMm, widthMm, heightMm, finish: 'white', snap: true } as const
+  if (preset === 'single-door' || preset === 'double-door') {
+    return { ...frame, kind: 'door', bottomMm: 0, leaves: preset === 'single-door' ? 1 : 2,
+      glass: false, hinge: 'left', swing: 'in' }
+  }
+  const panes: Pane[] = preset === 'single-window' ? ['left'] : preset === 'double-window'
+    ? ['left','right'] : preset === 'triple-window' ? ['left','fixed','right'] : ['fixed']
+  return { ...frame, kind: 'window', bottomMm, panes }
+}
+
+export function openingPlacement(opening: Opening, wall: Wall, openings: Opening[], objects: Item[]) {
+  const { bottomMm, heightMm, widthMm } = opening
+  const occupied = [
+    ...openings.map(o => ({ x: o.offsetMm, w: o.widthMm, bottom: o.bottomMm, top: o.bottomMm + o.heightMm })),
+    ...objects.map(o => {
+      const { w, h, bottom, legs } = dimensions(o, objects)
+      return { x: o.offsetMm, w, bottom: bottom - legs, top: bottom + h }
+    }),
+  ].filter(rect => rect.bottom < bottomMm + heightMm && rect.top > bottomMm).sort((a,b) => a.x - b.x)
+  let x = 0
+  for (const rect of occupied) {
+    if (rect.x - x >= widthMm && x + widthMm <= wall.lengthMm) return x
+    x = Math.max(x, rect.x + rect.w)
+  }
+  return occupied.length && x + widthMm <= wall.lengthMm ? x : Math.round((wall.lengthMm - widthMm) / 2)
 }
 
 export function changeFrame(unit: Unit, frame: Frame): Unit {
@@ -126,7 +156,22 @@ export function newProject(room: Room, walls: Wall[] = []): Project {
 }
 
 export function sampleProject(): Project {
-  const project = newProject(defaultRoom)
+  const balcony = makeOpening('double-door', 'B', 800)
+  const fixed = makeOpening('single-window', 'B', 2300)
+  const entrance = makeOpening('single-door', 'D', 420)
+  if (balcony.kind === 'door') balcony.glass = true
+  if (fixed.kind === 'window') fixed.panes = ['fixed']
+  entrance.finish = 'oak'
+  const project = newProject({
+    ...defaultRoom,
+    openings: [balcony, fixed, makeOpening('double-window', 'C', 1950), entrance],
+    protrusions: [{ id: newId(), wallId: 'A', offsetMm: 0, widthMm: 600, depthMm: 300 }],
+    areas: [{
+      id: newId(), name: 'Konyha', color: '#078b82', shape: 'polygon', snap: true,
+      points: [{ x: 3800, y: 2370 }, { x: 4730, y: 2370 }, { x: 4730, y: 3940 },
+        { x: 3200, y: 3940 }, { x: 3200, y: 3700 }, { x: 3800, y: 3700 }],
+    }],
+  })
   project.couch.xMm = 2250
   project.couch.yMm = 2670
   const add = (wall: string, x: number, w: number, h: number, colour: string, tv = false) => {

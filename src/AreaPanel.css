@@ -1,0 +1,22 @@
+.scroll section.area-list, .scroll section.area-controls { gap: 12px; padding-block: 16px }
+.area-list button.row { min-height: 44px; text-align: left }
+.area-list button.row i { flex: none; width: 16px; height: 16px; border-radius: 5px }
+.area-list button.row b { flex: 1; overflow-wrap: anywhere }
+.area-list button.row span { white-space: nowrap }
+.area-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px }
+.area-pair button { padding-inline: 5px; font-size: 13px; gap: 6px }
+.area-custom { display: flex; align-items: center; gap: 8px; min-height: 40px; font-size: 13px; color: var(--muted); cursor: pointer }
+.area-custom input { width: 42px; height: 36px; padding: 2px; border-radius: 8px; border: 1px solid #d5dce7; background: white; cursor: pointer }
+.area-custom input::-webkit-color-swatch-wrapper { padding: 2px }
+.area-custom input::-webkit-color-swatch { border: 0; border-radius: 5px }
+.area-handle, .area-hit { cursor: grab }
+.area-handle:active, .area-hit:active { cursor: grabbing }
+.area-alert { font-size: 13px; font-weight: 650; color: #b72436; margin: 0; line-height: 1.4 }
+.area-tools { position: relative; margin: auto; max-width: 100% }
+.area-tools button[aria-pressed=true] { color: var(--blue); background: #eaf0ff }
+.area-tools button:not(.icon) { min-height: 40px; padding-inline: 12px }
+.area-tools .area-alert { position: absolute; bottom: calc(100% + 8px); background: white; padding: 8px 12px; box-shadow: var(--shade); border-radius: 9px }
+@media (max-width: 420px) {
+  .area-tools button:not(.icon) { padding-inline: 9px }
+  .area-tools button:not(.icon) svg { display: none }
+}

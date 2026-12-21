@@ -10,7 +10,7 @@ type XYZ = [number, number, number]
 
 // Build each piece from its back, bottom, left corner in mm. The assembled
 // geometry costs only one draw call per finish, even for an entire cabinet.
-class Piece {
+export class Piece {
   private seams: number[] = []
   private parts = new Map<THREE.Material, THREE.BufferGeometry[]>()
 

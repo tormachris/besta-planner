@@ -1,6 +1,8 @@
 import { catalog, frameOf, frontsFor, legs, runnersFor, shelfRange, shelvesFor, stacks } from './catalog'
 import { solveRoom } from './geometry'
-import type { Article, Item, Project } from './types'
+import { usablePolygon } from './floorGeometry'
+import { openingFinishes } from './openings'
+import type { Article, FloorArea, Item, Opening, Project, Wall } from './types'
 
 const key = 'besta-planner:project'
 const mm = Number.isSafeInteger
@@ -31,13 +33,48 @@ function validItem(item: Item): boolean {
   })
 }
 
+function validOpening(o: Opening): boolean {
+  if (typeof o.id !== 'string' || !o.id || o.id === 'couch' || !mm(o.offsetMm) || typeof o.snap !== 'boolean' ||
+      typeof o.finish !== 'string' || !Object.hasOwn(openingFinishes,o.finish) ||
+      ![o.widthMm,o.heightMm].every(d => mm(d) && d > 0) || !mm(o.bottomMm) || o.bottomMm < 0) return false
+  if (o.kind === 'door') return o.bottomMm === 0 && (o.leaves === 1 || o.leaves === 2) &&
+    typeof o.glass === 'boolean' && (o.hinge === 'left' || o.hinge === 'right') && (o.swing === 'in' || o.swing === 'out')
+  return o.kind === 'window' && Array.isArray(o.panes) && o.panes.length >= 1 && o.panes.length <= 3 &&
+    o.panes.every(pane => ['fixed', 'left', 'right'].includes(pane))
+}
+
+function validArea(area: FloorArea, walls: Wall[]) {
+  const { points, color, name, shape } = area
+  if (typeof name !== 'string' || !name.trim() || name.length > 60 || typeof area.snap !== 'boolean' ||
+      typeof color !== 'string' || !/^#[0-9a-f]{6}$/i.test(color) ||
+      !Array.isArray(points) || points.length > 256 ||
+      !points.every(p => Number.isFinite(p.x) && Number.isFinite(p.y)) ||
+      !usablePolygon(points,walls,[])) return false
+  if (shape === 'polygon') return true
+  if (shape !== 'rectangle' || points.length !== 4) return false
+  const [a,b,c,d] = points
+  const dot = (b.x-a.x)*(d.x-a.x) + (b.y-a.y)*(d.y-a.y)
+  return Math.hypot(a.x+c.x-b.x-d.x,a.y+c.y-b.y-d.y) < 1e-5 &&
+    Math.abs(dot) < 1e-6 * Math.hypot(b.x-a.x,b.y-a.y)
+}
+
 // Validate the whole replacement before allowing it to overwrite the autosave.
 export function parseProject(text: string): Project | null {
   try {
     const p: Project = JSON.parse(text)
-    if (p.schemaVersion !== 1 || typeof p.catalogVersion !== 'string' || !solveRoom(p.room) ||
-        !Array.isArray(p.objects) || new Set(p.objects.map(o => o.id)).size !== p.objects.length ||
+    const walls = solveRoom(p.room)
+    if (p.schemaVersion !== 1 || typeof p.catalogVersion !== 'string' || !walls ||
+        !Array.isArray(p.objects) ||
         !p.objects.every(o => p.room.walls.some(w => w.id === o.wallId) && validItem(o))) return null
+    const { openings = [], protrusions = [], areas = [] } = p.room
+    if (!Array.isArray(openings) || !openings.every(o => p.room.walls.some(w => w.id === o.wallId) && validOpening(o)) ||
+        !Array.isArray(protrusions) || !protrusions.every(o => walls.some(w => w.id === o.wallId) && mm(o.offsetMm) &&
+          [o.widthMm,o.depthMm].every(d => mm(d) && d > 0)) ||
+        !Array.isArray(areas) || !areas.every(a => validArea(a,walls)) ||
+        (p.display.showAreas !== undefined && typeof p.display.showAreas !== 'boolean') ||
+        (p.display.showDoorSwings !== undefined && typeof p.display.showDoorSwings !== 'boolean')) return null
+    const ids = [...p.objects,...openings,...protrusions,...areas].map(o => o.id)
+    if (ids.some(id => typeof id !== 'string' || !id || id === 'couch') || new Set(ids).size !== ids.length) return null
     const { xMm, yMm, rotationDeg, shape: s } = p.couch
     if (!mm(xMm) || !mm(yMm) || !Number.isFinite(rotationDeg) || s.type !== 'L' ||
       ![s.widthMm, s.depthMm, s.chaiseWidthMm, s.chaiseDepthMm, s.seatHeightMm, s.backHeightMm, s.armHeightMm, s.armWidthMm]
@@ -51,7 +88,7 @@ export function parseProject(text: string): Project | null {
         s.seatDepthMm <= 0 || s.seatDepthMm >= s.depthMm || s.depthMm - s.seatDepthMm >= s.chaiseWidthMm ||
         s.sideBackLengthMm < s.depthMm || s.sideBackLengthMm > s.chaiseDepthMm) return null
     }
-    if (![p.display.wallColor, p.display.floorColor].every(hex => /^#[0-9a-f]{6}$/i.test(hex))) return null
+    if (![p.display.wallColor, p.display.floorColor].every(hex => typeof hex === 'string' && /^#[0-9a-f]{6}$/i.test(hex))) return null
     return { ...p, catalogVersion: catalog.catalogVersion }
   } catch {
     return null
@@ -62,7 +99,12 @@ export function restore() {
   try { return parseProject(localStorage.getItem(key) ?? '') } catch { return null }
 }
 export function save(p: Project) {
-  try { localStorage.setItem(key, JSON.stringify(p)) } catch { /* File export still works in private browsing. */ }
+  try {
+    localStorage.setItem(key, JSON.stringify(p))
+    return true
+  } catch {
+    return false
+  }
 }
 
 export async function exportFile(name: string, type: string, contents: string) {

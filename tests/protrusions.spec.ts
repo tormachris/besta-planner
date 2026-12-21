@@ -1,0 +1,72 @@
+import { expect, test, type Page } from '@playwright/test'
+import type { Project } from '../src/types'
+
+const button = (page: Page, name: string) => page.getByRole('button',{ name, exact:true })
+const saved = (page: Page): Promise<Project> => page.evaluate(() => JSON.parse(localStorage.getItem('besta-planner:project')!))
+
+async function drag(page: Page, selector: string, dx: number, dy: number) {
+  const box = (await page.locator(selector).boundingBox())!
+  const x = box.x+box.width/2, y = box.y+box.height/2
+  await page.mouse.move(x,y)
+  await page.mouse.down()
+  await page.mouse.move(x+dx,y+dy,{ steps:5 })
+  await page.mouse.up()
+}
+
+test('create, drag, measure, duplicate and delete full-height protrusions', async ({ page }) => {
+  page.on('pageerror', err => { throw err })
+  await page.goto('./')
+  await button(page,'Projekt').tap()
+  await button(page,'Új projekt').tap()
+  await button(page,'Tervezés indítása').tap()
+  await button(page,'Falnézet').tap()
+  await button(page,'Falkiugrások').tap()
+  await button(page,'Falkiugrás hozzáadása').tap()
+  await expect(page.getByLabel('Bal széltől')).toHaveValue('210')
+  await expect(page.getByRole('switch')).toHaveCount(0)
+  await expect(page.locator('[data-protrusion] rect').first()).toHaveAttribute('height','2700')
+  await drag(page,'[data-protrusion]',64,33)
+  expect((await saved(page)).room.protrusions![0].offsetMm).toBeGreaterThan(2100)
+  await page.getByLabel('Szélesség').fill('80')
+  await page.getByLabel('Mélység').fill('45,5')
+  await page.getByLabel('Bal széltől').fill('120')
+  await button(page,'Másolat').tap()
+  await expect(page.getByLabel('Bal széltől')).toHaveValue('200')
+  await page.getByLabel('Bal széltől').fill('190')
+  await expect(page.locator('[data-protrusion] [stroke="#de1721"]')).toHaveCount(2)
+  await button(page,'Törlés').tap()
+  await button(page,'Alaprajz').tap()
+  await expect(page.locator('.room-info')).toContainText('20,04 m²')
+  await button(page,'Falkiugrás, A fal').tap()
+  await drag(page,'[data-depth]',0,45)
+  const bump = (await saved(page)).room.protrusions![0]
+  expect(bump).toMatchObject({ wallId:'A', offsetMm:1200, widthMm:800 })
+  expect(bump.depthMm).toBeGreaterThan(455)
+  await page.getByLabel('Mélység').fill('50')
+  await button(page,'Szoba szerkesztése').tap()
+  await expect(page.locator('.rs-preview')).toContainText('20 m²')
+  await page.getByLabel('A fal hossza').fill('520')
+  await button(page,'Mentés').tap()
+  await page.reload()
+  await button(page,'Alaprajz').tap()
+  await button(page,'Falkiugrás, A fal').tap()
+  await expect(page.getByLabel('Bal széltől')).toHaveValue('130')
+  await expect(page.getByLabel('Mélység')).toHaveValue('50')
+  await page.getByLabel('Bal széltől').fill('-1')
+  await expect(page.locator('[data-protrusion] polygon').first()).toHaveAttribute('fill','#fb4853')
+})
+
+test('the 3D area switch persists independently from plan labels and shopping list', async ({ page }) => {
+  await page.goto('./')
+  const areas = page.getByRole('switch',{name:'Területek megjelenítése'})
+  await expect(areas).toHaveAttribute('aria-checked','true')
+  await areas.tap()
+  await expect(areas).toHaveAttribute('aria-checked','false')
+  await page.reload()
+  await expect(areas).toHaveAttribute('aria-checked','false')
+  await button(page,'Alaprajz').tap()
+  await expect(page.locator('.plan')).toContainText('Konyha')
+  await expect(page.locator('[data-protrusion]')).toHaveCount(1)
+  await button(page,'Anyaglista').tap()
+  await expect(page.locator('table')).not.toContainText(/Konyha|Falkiugrás/)
+})

@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { ChevronDown, Copy, Magnet, Minus, Plus, Trash2 } from 'lucide-react'
 import { article, catalog, cm, finish, frameOf, frontOf, frontsFor, ft, legs, runnersFor, shelfRange, shelvesFor, size, stacks, unique } from './catalog'
-import { changeFrame, fitColumn, open } from './model'
-import type { Article, Column, Frame, FrontType, Hardware, Item, Section, Unit } from './types'
+import { changeFrame, fitColumn, makeOpening, open } from './model'
+import { OpeningFace } from './OpeningDrawing'
+import { openingPresets, openingTitle, type OpeningPreset } from './openings'
+import type { Article, Column, Frame, FrontType, Hardware, Item, Opening, Protrusion, Section, Unit } from './types'
 
 export const titleOf = (item: Item) => item.kind === 'topPanel' ? 'Felső panel' : frameOf(item).tvBench ? 'TV-állvány' : 'BESTÅ váz'
 const colourName = (a: Article) => finish(a.finish).nameHu
@@ -57,37 +59,80 @@ function Thumbnail({ part }: { part: Article }) {
   </svg>
 }
 
-type Group = 'frames' | 'tv' | 'panels'
-export function CatalogPanel({ add, items, select }: {
+const openingSize = (o: Opening) => cm(o.widthMm) + ' × ' + cm(o.heightMm) + ' cm'
+
+function OpeningCards({ add }: { add: (preset: OpeningPreset) => void }) {
+  return <div className="cards opening-cards">
+    {(Object.keys(openingPresets) as OpeningPreset[]).map(preset => {
+      const { nameHu } = openingPresets[preset]
+      const opening = makeOpening(preset, 'A', 0, preset)
+      const { widthMm: w, heightMm: h } = opening
+      const scale = Math.min(87/w, 76/h)
+      return <button key={preset} data-preset={preset} aria-label={nameHu} onClick={() => add(preset)}>
+        <div className="thumbnail">
+          <svg aria-hidden="true" viewBox="-70 -54 140 108">
+            <g transform={`skewY(5) scale(${scale}) translate(${-w/2} ${-h/2})`}>
+              <path d={`M0 0l100 -70h${w}v${h}l-100 70V0Z`} fill="#c6ced8"/>
+              <OpeningFace opening={opening}/>
+            </g>
+          </svg>
+          <Plus size={16}/>
+        </div>
+        <b>{nameHu}</b>
+        <span>{openingSize(opening)}</span>
+      </button>
+    })}
+  </div>
+}
+
+export type Group = 'frames' | 'tv' | 'panels' | 'openings' | 'protrusions'
+export function CatalogPanel({ add, items, select, openings, addOpening, protrusions, addProtrusion,
+  preview, selectedGroup: group, onGroup }: {
   add: (part: Article) => void; items: Item[]; select: (id: string) => void
+  preview: boolean; protrusions: Protrusion[]; addProtrusion: () => void
+  openings: Opening[]; addOpening: (preset: OpeningPreset) => void; selectedGroup: Group; onGroup: (group: Group) => void
 }) {
-  const [group, setGroup] = useState<Group>('frames')
   const [colour, setColour] = useState('white')
   const frames = catalog.frames.filter(f => f.tvBench === (group === 'tv'))
   const colours = unique(frames.map(f => f.finish))
   const current = colours.includes(colour) ? colour : colours[0]
   const parts = group === 'panels' ? catalog.topPanels : frames.filter(f => f.finish === current)
   return <>
-    <section>
-      <Choices<Group> label="Termékcsoport" options={[['frames','Vázak'],['tv','TV-állvány'],['panels','Panelek']]} value={group} onChange={setGroup}/>
-      {group !== 'panels' && <div className="frame-colours">
+    {!preview && <section className="catalog-items">
+      <Choices<Group> label="Termékcsoport" options={[['frames','Vázak'],['tv','TV-állvány'],['panels','Panelek'],
+        ['openings','Nyílászárók'],['protrusions','Falkiugrások']]} value={group} onChange={onGroup}/>
+      {(group === 'frames' || group === 'tv') && <div className="frame-colours">
         {colours.map(id => <button key={id} title={finish(id).nameHu} aria-pressed={id === current}
           style={{ background:finish(id).rgb }} onClick={() => setColour(id)}/>)}
         <span>{finish(current).nameHu}</span>
       </div>}
-      <div className="cards">
+      {group === 'protrusions' ? <button className="add-protrusion" onClick={addProtrusion} aria-label="Falkiugrás hozzáadása">
+        <svg width="66" height="72" viewBox="0 0 66 72" aria-hidden="true">
+          <path fill="#d8dee8" d="M4 13 62 4v53L4 66Z"/>
+          <path fill="#a8b5c8" d="M18 11 42 7 52 13 28 17Z"/>
+          <path fill="#95a2b6" d="M18 11 28 17v52L18 64Z"/>
+          <path fill="#f3efe6" stroke="#a3aabc" d="M28 17 52 13v52L28 69Z"/>
+        </svg>
+        <span>Falkiugrás<small>60 × 30 cm · teljes magasság</small></span><Plus/>
+      </button> : group === 'openings' ? <OpeningCards add={addOpening}/> : <div className="cards">
         {parts.map(a => <button key={a.articleNumber} onClick={() => add(a)} aria-label={description(a)}>
           <div className="thumbnail"><Thumbnail part={a}/><Plus size={16}/></div>
           {group === 'panels' && <small>{a.nameHu.includes('TV-hez') ? 'TV-hez · ' : ''}{colourName(a)}</small>}
           <span>{group === 'panels' ? cm(a.w) + ' × ' + cm(a.d) + ' cm' : size(a)}</span><b>{ft(a.priceHuf)}</b>
         </button>)}
-      </div>
-    </section>
-    {!!items.length && <section>
+      </div>}
+    </section>}
+    {(!!items.length || !!openings.length || !!protrusions.length) ? <section>
       <h3>A falon</h3>
+      {protrusions.map(p => <button className="wall-row opening-row" key={p.id} onClick={() => select(p.id)}>
+        Falkiugrás<span>{cm(p.widthMm)} × {cm(p.depthMm)} cm<br/>Bal széltől {cm(p.offsetMm)} cm</span>
+      </button>)}
+      {openings.map(o => <button className="wall-row opening-row" key={o.id} onClick={() => select(o.id)}>
+        {openingTitle(o)}<span>{openingSize(o)}<br/>Bal széltől {cm(o.offsetMm)} cm</span>
+      </button>)}
       {items.map(o => <button className="wall-row" key={o.id} onClick={() => select(o.id)}>{titleOf(o)}
         <span>{size(article(o.kind === 'unit' ? o.frame : o.article))}</span></button>)}
-    </section>}
+    </section> : preview && <section><span>Ez a fal üres.</span></section>}
   </>
 }
 
@@ -183,17 +228,23 @@ function UnitEditor({ unit, change }: { unit: Unit; change: (unit: Unit) => void
   </>
 }
 
+export function InspectorActions({ snap, toggleSnap, duplicate, remove }: {
+  snap?: boolean; toggleSnap?: () => void; duplicate: () => void; remove: () => void
+}) {
+  return <section className="actions">
+    <button className="secondary" onClick={duplicate}><Copy/>Másolat</button>
+    <button className="secondary" onClick={remove}><Trash2/>Törlés</button>
+    {toggleSnap && <button role="switch" aria-checked={snap} className="switch" onClick={toggleSnap}>
+      <Magnet/>Illesztés<i/>
+    </button>}
+  </section>
+}
+
 export function Inspector({ item, onChange, duplicate, remove }: {
   item: Item; onChange: (item: Item) => void; duplicate: () => void; remove: () => void
 }) {
   return <>
-    <section className="actions">
-      <button className="secondary" onClick={duplicate}><Copy/>Másolat</button>
-      <button className="secondary" onClick={remove}><Trash2/>Törlés</button>
-      <button role="switch" aria-checked={item.snap} className="switch" onClick={() => onChange({ ...item, snap: !item.snap })}>
-        <Magnet/>Illesztés<i/>
-      </button>
-    </section>
+    <InspectorActions snap={item.snap} toggleSnap={() => onChange({ ...item, snap: !item.snap })} duplicate={duplicate} remove={remove}/>
     {item.kind === 'unit' ? <UnitEditor unit={item} change={onChange}/> : <section>
       <PartPick label="Felső panel" parts={catalog.topPanels} value={item.article} onChange={article => onChange({ ...item, article })}/>
     </section>}

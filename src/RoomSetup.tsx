@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight, Check, Minus, Plus } from 'lucide-react'
 import { cm } from './catalog'
 import { cornerKey, solveRoom, wallId } from './geometry'
+import { protrusionPoints, resizeProtrusions, usableFloorArea } from './floorGeometry'
 import { bounds } from './Plan'
 import type { Room, Wall } from './types'
 import './RoomSetup.css'
@@ -35,7 +36,7 @@ function measurements(rows: Row[], ceiling: string): Room {
   return room
 }
 
-function Preview({ walls, active }: { walls: Wall[] | null; active: string }) {
+function Preview({ walls, active, initial }: { walls: Wall[] | null; active: string; initial: Room }) {
   const viewport = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState({ width: 720, height: 580 })
   const [last, setLast] = useState(walls)
@@ -52,7 +53,8 @@ function Preview({ walls, active }: { walls: Wall[] | null; active: string }) {
   const width = Math.max(size.width, 500)
   const height = Math.max(size.height, 400)
   const scale = Math.min((width - 166) / w, (height - 166) / h)
-  const area = shape.reduce((sum, { start: a, end: b }) => sum + a.x * b.y - a.y * b.x, 0) / 2e6
+  const protrusions = resizeProtrusions(initial,shape)
+  const area = usableFloorArea(shape,protrusions)
   const points = shape.map(({ start: p }) => ({
     x: (width - w * scale) / 2 + (p.x - x) * scale,
     y: (height - h * scale) / 2 + (p.y - y) * scale,
@@ -75,6 +77,10 @@ function Preview({ walls, active }: { walls: Wall[] | null; active: string }) {
           <line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="var(--blue)" strokeWidth="18" />
       })}
       <polygon points={polygon} fill="white" />
+      {protrusions.map(p => <polygon key={p.id} fill="#b9c9df" stroke="#394a61" strokeWidth="2"
+        points={protrusionPoints(p,shape).map(pt => [
+          (width - w * scale) / 2 + (pt.x-x)*scale, (height - h * scale) / 2 + (pt.y-y)*scale,
+        ].join(',')).join(' ')}/>)}
       {walls && points.map((a, i) => {
         const { id, lengthMm, angleDeg } = walls[i]
         const next = (i + 1) % walls.length
@@ -144,7 +150,7 @@ export default function RoomSetup({ initial, isNew, minWalls, onSave, onCancel }
   }
 
   return <div className="room-setup">
-    <Preview walls={walls} active={active} />
+    <Preview walls={walls} active={active} initial={initial} />
     <form className="rs-form" noValidate onSubmit={event => {
       event.preventDefault()
       if (walls) onSave(room, walls)

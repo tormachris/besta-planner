@@ -18,7 +18,19 @@
 * { box-sizing: border-box }
 body,h1,h2,h3 { margin: 0 }
 body { overflow: hidden }
-#root { height: 100vh; height: 100dvh; display: grid; grid-template-rows: 76px minmax(0,1fr); padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left) }
+#root { --header-height: 76px; height: 100vh; height: 100dvh; display: grid; grid-template-rows: var(--header-height) minmax(0,1fr); padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left) }
+#root:has(.preview-banner) { grid-template-rows: var(--header-height) auto minmax(0,1fr) }
+.header-actions { display: flex; gap: 10px; align-items: center }
+.shared-status { grid-row: 1 / -1; display: grid; place-content: center; gap: 18px; padding: 20px; text-align: center }
+.scroll fieldset { display: contents }
+.scroll fieldset + section,.scroll section + fieldset section:first-child { border-top: 1px solid var(--border) }
+.scroll section.display-views { gap: 9px }
+.scroll fieldset[disabled] .actions { display: none }
+.scroll fieldset[disabled] button { opacity: .8 }
+.scroll fieldset[disabled] button[aria-pressed=true] { opacity: 1 }
+.catalog-items > .choices button:last-child { grid-column: 1 / -1 }
+.add-protrusion { padding: 12px; background: var(--soft); text-align: left; justify-content: space-between }
+.add-protrusion small { display: block; color: var(--muted); font-weight: 500; margin-top: 6px }
 button,select,input { font: inherit; color: inherit; min-width: 0 }
 button,select { cursor: pointer; touch-action: manipulation }
 button { display: inline-flex; gap: 9px; align-items: center; justify-content: center; font-weight: 700; border: 0; border-radius: 10px; padding: 0; background: transparent; transition: background-color .15s, box-shadow .15s, color .15s }
@@ -179,7 +191,7 @@ tfoot > tr > * { font-size: 18px; font-weight: 800; padding-block: 18px; border:
   .hint svg:not(:first-child) { margin-left: 4px }
 }
 @media (max-height: 790px), (max-width: 960px) {
-  #root { grid-template-rows: 64px minmax(0,1fr) }
+  #root { --header-height: 64px }
   .panel-title { padding-block: 11px; min-height: 60px }
   .scroll section { padding-block: 18px }
   .room-info { top: 15px }
@@ -200,6 +212,8 @@ tfoot > tr > * { font-size: 18px; font-weight: 800; padding-block: 18px; border:
   .primary { padding-inline: 11px }
 }
 @media (max-width: 580px) {
+  .header-actions { gap: 4px }
+  .header-actions > button { padding: 0; width: 36px }
   :root { --pad: 12px }
   .brand img { width: 26px }
   .menu-toggle svg:last-child,nav .lucide { display: none }
@@ -217,6 +231,9 @@ tfoot > tr > * { font-size: 18px; font-weight: 800; padding-block: 18px; border:
   .materials-list .primary { font-size: 12px }
 }
 @media (max-width: 374px) {
+  nav { left: 45% }
+  nav button,nav button:last-child { padding-inline: 5px }
+  .header-actions > button { width: 32px }
   .brand { display: none }
   .menu-options { left: 0 }
   .list-button { padding: 0 7px }

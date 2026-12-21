@@ -1,5 +1,5 @@
 import { dimensions } from './model'
-import type { Couch, Item, Point, Project, Room, Wall } from './types'
+import type { Couch, Item, Opening, Point, Project, Room, Wall } from './types'
 
 const DEG = Math.PI / 180
 const EPS_MM = 1e-6
@@ -190,6 +190,30 @@ function separated(a: Point[], b: Point[]): boolean {
   return false
 }
 
+// Clip the opening's wall segment to the furniture footprint. A flush back
+// covers the opening, whereas a single corner touching its edge is clear.
+function coversOpening(base: Point[], wall: Wall, opening: Opening): boolean {
+  const u = along(wall)
+  let low = opening.offsetMm
+  let high = low + opening.widthMm
+  for (const i of [1, 3]) {
+    const edge = delta(base[0], base[i])
+    const length = Math.hypot(edge.x,edge.y)
+    const axis = { x: edge.x / length, y: edge.y / length }
+    const origin = dot(delta(base[0],wall.start), axis)
+    const slope = dot(u,axis)
+    if (Math.abs(slope) < 1e-10) {
+      if (origin < -EPS_MM || origin > length + EPS_MM) return false
+    } else {
+      const a = -origin / slope
+      const b = (length - origin) / slope
+      low = Math.max(low, Math.min(a,b))
+      high = Math.min(high, Math.max(a,b))
+    }
+  }
+  return high - low > EPS_MM
+}
+
 export function collisions(project: Project, walls: Wall[]): Set<string> {
   const hits = new Set<string>()
   const byId = new Map(walls.map(w => [w.id, w]))
@@ -205,6 +229,12 @@ export function collisions(project: Project, walls: Wall[]): Set<string> {
     boxes.push({ id: item.id, base, bottom: bottom - legs, top: bottom + h })
   }
 
+  for (const p of project.room.protrusions ?? []) {
+    const wall = byId.get(p.wallId)
+    if (!wall || p.offsetMm < 0 || p.offsetMm + p.widthMm > wall.lengthMm) hits.add(p.id)
+    if (wall) boxes.push({ id: p.id, base: footprint(wall,p.offsetMm,p.widthMm,p.depthMm),
+      bottom: 0, top: project.room.ceilingHeightMm })
+  }
   const boundaries = walls.map(w => ({ start: w.start, inward: normal(along(w)) }))
   for (const [i, a] of boxes.entries()) {
     if (a.top > project.room.ceilingHeightMm ||
@@ -217,6 +247,27 @@ export function collisions(project: Project, walls: Wall[]): Set<string> {
       if (separated(a.base, b.base) || separated(b.base, a.base)) continue
       hits.add(a.id)
       hits.add(b.id)
+    }
+  }
+  const openings = project.room.openings ?? []
+  for (const [i, a] of openings.entries()) {
+    const wall = byId.get(a.wallId)
+    const right = a.offsetMm + a.widthMm
+    const top = a.bottomMm + a.heightMm
+    if (!wall || a.offsetMm < 0 || right > wall.lengthMm || a.bottomMm < 0 || top > project.room.ceilingHeightMm)
+      hits.add(a.id)
+    if (!wall) continue
+    for (let j = 0; j < i; j++) {
+      const b = openings[j]
+      if (b.wallId !== a.wallId || b.offsetMm >= right || b.offsetMm + b.widthMm <= a.offsetMm ||
+          b.bottomMm >= top || b.bottomMm + b.heightMm <= a.bottomMm) continue
+      hits.add(a.id)
+      hits.add(b.id)
+    }
+    for (const box of boxes) {
+      if (box.bottom >= top || box.top <= a.bottomMm || !coversOpening(box.base, wall, a)) continue
+      hits.add(a.id)
+      hits.add(box.id)
     }
   }
   return hits
