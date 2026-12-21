@@ -1,4 +1,5 @@
 import { dimensions } from './model'
+import { outline, placedDecor, solids, supportFits } from './decor'
 import type { Couch, Item, Opening, Point, Project, Room, Wall } from './types'
 
 const DEG = Math.PI / 180
@@ -120,6 +121,7 @@ function couchRect(couch: Couch, x: number, y: number, w: number, d: number): Po
 }
 
 export function couchFootprints(couch: Couch): Point[][] {
+  if (couch.removed) return []
   const { widthMm, depthMm, chaiseWidthMm, chaiseDepthMm } = couch.shape
   return [
     couchRect(couch, 0, 0, widthMm, depthMm),
@@ -154,6 +156,7 @@ export function snapItem(item: Item, objects: Item[], thresholdMm: number): Item
 type Box = { id: string; base: Point[]; bottom: number; top: number }
 
 function couchBoxes(couch: Couch): Box[] {
+  if (couch.removed) return []
   const s = couch.shape
   const arm = s.armWidthMm
   const box = (base: Point[], top: number): Box => ({ id: 'couch', base, bottom: 0, top })
@@ -178,6 +181,13 @@ function couchBoxes(couch: Couch): Box[] {
 // A separating axis can be perpendicular to any of the four distinct edges.
 // Project in mm so that flush joints and panels resting on frames stay clear.
 function separated(a: Point[], b: Point[]): boolean {
+  if (a.length !== 4) {
+    // The points of each rounded footprint form a convex, clockwise outline.
+    return a.some((p,i)=>{
+      const axis=normal(delta(p,a[(i+1)%a.length]))
+      return b.every(q=>dot(delta(p,q),axis)<=EPS_MM)
+    })
+  }
   for (const i of [1, 3]) {
     const v = delta(a[0], a[i])
     const length = Math.hypot(v.x, v.y)
@@ -193,6 +203,10 @@ function separated(a: Point[], b: Point[]): boolean {
 // Clip the opening's wall segment to the furniture footprint. A flush back
 // covers the opening, whereas a single corner touching its edge is clear.
 function coversOpening(base: Point[], wall: Wall, opening: Opening): boolean {
+  if (base.length!==4) {
+    const openingBase=footprint(wall,opening.offsetMm,opening.widthMm,EPS_MM*2)
+    return !separated(base,openingBase)&&!separated(openingBase,base)
+  }
   const u = along(wall)
   let low = opening.offsetMm
   let high = low + opening.widthMm
@@ -214,7 +228,7 @@ function coversOpening(base: Point[], wall: Wall, opening: Opening): boolean {
   return high - low > EPS_MM
 }
 
-export function collisions(project: Project, walls: Wall[]): Set<string> {
+export function collisions(project: Project, walls: Wall[], placed = placedDecor(project,walls)): Set<string> {
   const hits = new Set<string>()
   const byId = new Map(walls.map(w => [w.id, w]))
   const boxes = couchBoxes(project.couch)
@@ -236,14 +250,34 @@ export function collisions(project: Project, walls: Wall[]): Set<string> {
       bottom: 0, top: project.room.ceilingHeightMm })
   }
   const boundaries = walls.map(w => ({ start: w.start, inward: normal(along(w)) }))
-  for (const [i, a] of boxes.entries()) {
+  const bumps=new Set(project.room.protrusions?.map(p=>p.id))
+  const rugs=new Set<string>()
+  for(const p of placed) {
+    if (p.item.kind==='rug') {
+      rugs.add(p.item.id)
+      boxes.push({id:p.item.id,base:outline(p),bottom:0,top:p.h})
+    } else {
+      boxes.push(...solids(p))
+      if (!supportFits(p.item,project.objects)) hits.add(p.item.id)
+    }
+  }
+  const bounds = boxes.map(box => {
+    const {base} = box
+    const x = base.map(p => p.x), y = base.map(p => p.y)
+    return { box, left: Math.min(...x), right: Math.max(...x), top: Math.min(...y), bottom: Math.max(...y) }
+  }).sort((a,b)=>a.left-b.left)
+  // Stop as soon as the remaining parts are to the right, especially for groups of chairs.
+  for (const [i,u] of bounds.entries()) {
+    const a=u.box
     if (a.top > project.room.ceilingHeightMm ||
         boundaries.some(({ start, inward }) => a.base.some(p => dot(delta(start, p), inward) < -EPS_MM))) {
       hits.add(a.id)
     }
-    for (let j = 0; j < i; j++) {
-      const b = boxes[j]
+    for (let j = i+1; j < bounds.length && bounds[j].left < u.right; j++) {
+      const v=bounds[j], b=v.box
       if (a.id === b.id || a.bottom >= b.top || b.bottom >= a.top) continue
+      if (u.bottom <= v.top || u.top >= v.bottom || (hits.has(a.id)&&hits.has(b.id))) continue
+      if ((rugs.has(a.id) && !bumps.has(b.id)) || (rugs.has(b.id) && !bumps.has(a.id))) continue
       if (separated(a.base, b.base) || separated(b.base, a.base)) continue
       hits.add(a.id)
       hits.add(b.id)
@@ -265,6 +299,7 @@ export function collisions(project: Project, walls: Wall[]): Set<string> {
       hits.add(b.id)
     }
     for (const box of boxes) {
+      if (rugs.has(box.id)) continue
       if (box.bottom >= top || box.top <= a.bottomMm || !coversOpening(box.base, wall, a)) continue
       hits.add(a.id)
       hits.add(box.id)

@@ -66,12 +66,6 @@ function grain(planks: boolean) {
   return texture
 }
 
-export function floorBoards(width: number, depth: number) {
-  const texture = grain(true)
-  texture.repeat.set(width / 3000, depth / 2160)
-  return texture
-}
-
 function pattern(kind: string) {
   if (kind === 'wood' || kind === 'diagonal') {
     const map = grain(false)
@@ -123,6 +117,41 @@ export const collisionRed = '#e52924'
 export class Materials {
   private materials = new Map<string, THREE.MeshStandardMaterial>()
   private maps = new Map<string, THREE.Texture>()
+
+  floorBoards(width: number, depth: number) {
+    if (!this.maps.has('floor')) this.maps.set('floor', grain(true))
+    const texture = this.maps.get('floor')!
+    texture.repeat.set(width / 3000, depth / 2160)
+    return texture
+  }
+
+  resources() {
+    return { materials: this.materials.values(), textures: this.maps.values() }
+  }
+
+  rug(id: string, create: () => THREE.Texture) {
+    const key = 'rug:' + id
+    if (!this.maps.has(key)) this.maps.set(key, create())
+    return this.maps.get(key)!
+  }
+
+  // The retired floor will dispose of any unreferenced textile maps.
+  keepRugs(keys: Set<string>) {
+    for (const key of this.maps.keys()) {
+      if (key.startsWith('rug:') && !keys.has(key.slice(4))) this.maps.delete(key)
+    }
+  }
+
+  screen(red: boolean) {
+    const key = red ? 'screen-red' : 'screen'
+    if (!this.materials.has(key)) {
+      this.materials.set(key, new THREE.MeshStandardMaterial({
+        color: red ? '#a20c14' : '#0b0c13', roughness: .12, metalness: .25,
+        emissive: '#b5c6e8', emissiveMap: this.strip(), emissiveIntensity: .042,
+      }))
+    }
+    return this.materials.get(key)!
+  }
 
   solid(rgb: string, texture = '', gloss = .1) {
     const key = [rgb, texture, gloss].join()

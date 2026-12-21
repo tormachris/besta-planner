@@ -57,7 +57,7 @@ header { background: #fff; border-bottom: 1px solid var(--border); padding-inlin
 .brand strong { margin-left: 6px; font-weight: 850; letter-spacing: -.025em }
 .file-menu { position: relative; margin-left: 24px; padding-left: 17px; border-left: 1px solid var(--border) }
 .menu-toggle { height: 34px; padding: 0 9px; color: #3e4d63 }
-.menu-options { display: grid; position: absolute; top: calc(100% + 13px); padding: 7px; background: white; border-radius: 14px; border: 1px solid var(--border); box-shadow: 0 8px 26px #1426501a; width: 220px }
+.menu-options { display: grid; position: absolute; top: calc(100% + 13px); padding: 7px; background: white; border-radius: 14px; border: 1px solid var(--border); box-shadow: 0 8px 26px #1426501a; width: 220px; z-index: 1 }
 .menu-options button { min-height: 45px; justify-content: flex-start; padding-inline: 10px }
 .menu-options button:hover { background: var(--soft) }
 nav,.choices { padding: 4px; background: #eff2f7; border-radius: 13px; gap: 2px }
@@ -70,6 +70,7 @@ nav button[aria-pressed=true],.choices button[aria-pressed=true] { color: var(--
 .stage { flex: 1; position: relative; overflow: hidden; min-width: 0 }
 .scene { background: radial-gradient(ellipse at 42% 34%, #fff 0%, #f6f7fa 62%, #eef0f4) }
 .scene-host { position: absolute; inset: 5.2% 2.8% 7% }
+.stage.walk .scene-host { inset: 0 }
 .scene-host canvas { cursor: grab }
 .scene-host canvas:active { cursor: grabbing }
 .loading { display: grid; place-items:center; height: 100%; color: var(--blue) }
@@ -91,8 +92,19 @@ nav button[aria-pressed=true],.choices button[aria-pressed=true] { color: var(--
 .drawing [data-item],.sofa { cursor: grab }
 .drawing [data-item]:active,.sofa:active { cursor: grabbing }
 .drawing [role=button]:focus-visible { outline-offset: 1px }
-.plan [data-object],.wall-label { cursor: pointer }
+.wall-label { cursor: pointer }
 .wall-label:hover .marker { fill: #183cb7 }
+.plan.aligning .plan-content { opacity: .35; interactivity: inert }
+.plan.aligning .wall-label line { stroke: #315ce830 }
+.plan.aligning .wall-label:is(:hover,:focus-visible) line { stroke: #315ce891 }
+.plan-tools { flex-shrink: 0; white-space: nowrap }
+.plan-tools [role=status] { padding-inline: 12px; color: var(--blue) }
+.plan-dial { display: flex; touch-action: none; cursor: grab; border-radius: 50% }
+.plan-dial:active { cursor: grabbing }
+.plan-angle { display: flex; gap: 2px; margin-right: 6px; align-items: center }
+.plan-angle input { text-align: center; border: 1px solid var(--border); border-radius: 8px; width: 56px; padding: 8px 1px; color: inherit; font: inherit }
+.align-wall { height: 38px; padding: 0 10px; font-size: inherit; border-radius: 9px }
+.align-wall[aria-pressed=true] { color: var(--blue); background: #eaf0ff }
 .wall-toolbar { position: absolute; left: 50%; transform: translateX(-50%); top: 16px; max-width: calc(100% - 132px); padding: 4px }
 .wall-buttons { display: flex; flex-wrap: wrap; gap: 7px }
 .wall-toolbar .wall-buttons { flex-wrap: nowrap; overflow-x: auto; gap: 4px }
@@ -174,13 +186,14 @@ tfoot > tr > * { font-size: 18px; font-weight: 800; padding-block: 18px; border:
   .floors button div { height: clamp(66px,8.3vh,100px) }
   .floors button { font-size: 13px }
 }
-@media (max-width: 1170px) {
+@media (max-width: 1220px) {
   .brand span { display:none }
   .file-menu { padding-left: 9px; margin-left: 15px }
   nav button,nav button:last-child { padding-inline: 14px }
   .scene-host { inset: 8% 1.4% 9% }
 }
-@media (max-width: 960px) {
+@media (max-width: 990px) {
+  .plan-tools + .hint { display: none }
   .menu-toggle span,.list-button span { display:none }
   .list-button { padding: 0 11px }
   .brand strong { font-size: 17px }
@@ -201,6 +214,7 @@ tfoot > tr > * { font-size: 18px; font-weight: 800; padding-block: 18px; border:
   .drawing { margin-top: 66px; height: calc(100% - 128px) }
 }
 @media (max-width: 760px) {
+  nav .lucide { display: none }
   .brand strong,.list-button b { display:none }
   .file-menu { padding-left: 0; border: 0; margin-left: 3px }
   .menu-options { left: -42px }
@@ -212,6 +226,15 @@ tfoot > tr > * { font-size: 18px; font-weight: 800; padding-block: 18px; border:
   .primary { padding-inline: 11px }
 }
 @media (max-width: 580px) {
+  #root:has(header nav) { --header-height: 105px }
+  header:has(nav) { padding-bottom: 48px }
+  header nav { left: var(--pad); right: var(--pad); bottom: 6px; transform: none }
+  .brand strong { display: block }
+  .file-menu { margin-left: 12px }
+  .menu-options { left: -100px }
+  .plan-tools { margin-inline: auto }
+  .plan-angle input { font-size: 16px }
+  .align-wall { padding: 0 7px }
   .header-actions { gap: 4px }
   .header-actions > button { padding: 0; width: 36px }
   :root { --pad: 12px }
@@ -231,7 +254,10 @@ tfoot > tr > * { font-size: 18px; font-weight: 800; padding-block: 18px; border:
   .materials-list .primary { font-size: 12px }
 }
 @media (max-width: 374px) {
-  nav { left: 45% }
+  .align-wall { padding-inline: 5px; font-size: 12px }
+  .align-wall svg { display: none }
+  .plan-tools .icon { width: 33px }
+  .file-menu { margin-left: 0 }
   nav button,nav button:last-child { padding-inline: 5px }
   .header-actions > button { width: 32px }
   .brand { display: none }

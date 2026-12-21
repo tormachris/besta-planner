@@ -154,6 +154,7 @@ describe('bill of materials', () => {
     expect(rows[0]).toMatch(/^\uFEFF"Kategória";"Cikkszám"/)
     expect(rows[1]).toContain('"302.458.50";"BESTÅ ""váz""; 60 cm";"fehér"')
     expect(rows[1]).toContain('"ellenőrizetlen"')
-    expect(rows[2]).toContain('"Összesen";"";"";"";"' + row.total + '"')
+    expect(rows[2]).toContain('"Részösszeg"')
+    expect(rows[3]).toContain('"Összesen";"";"";"";"' + row.total + '"')
   })
 })

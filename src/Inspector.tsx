@@ -1,6 +1,9 @@
 import { useState } from 'react'
 import { ChevronDown, Copy, Magnet, Minus, Plus, Trash2 } from 'lucide-react'
-import { article, catalog, cm, finish, frameOf, frontOf, frontsFor, ft, legs, runnersFor, shelfRange, shelvesFor, size, stacks, unique } from './catalog'
+import {
+  article, availableFronts, canAddLegs, catalog, cm, defaultHardware, defaultShelf, finish, frameInStock,
+  frameOf, frontOf, ft, hardwareModes, inStock, legs, runnersFor, shelfRange, shelvesFor, size, stacks, unique,
+} from './catalog'
 import { changeFrame, fitColumn, makeOpening, open } from './model'
 import { OpeningFace } from './OpeningDrawing'
 import { openingPresets, openingTitle, type OpeningPreset } from './openings'
@@ -18,11 +21,13 @@ export function Choices<T extends string>({ label, options, value, onChange }: {
   )}</div>
 }
 
-function Pick<T extends string>({ label, options, value, onChange }: {
-  label: string; options: [T,string][]; value: T; onChange: (choice: T) => void
+function Pick<T extends string>({ label, options, value, onChange, missing = value }: {
+  label: string; options: [T,string][]; value: T; onChange: (choice: T) => void; missing?: string
 }) {
   return <label className="field">{label}
     <span><select aria-label={label} value={value} onChange={e => onChange(e.target.value as T)}>
+      {!options.some(([id]) => id === value) &&
+        <option value={value} disabled>{missing} · nincs készleten</option>}
       {options.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
     </select><ChevronDown/></span>
   </label>
@@ -32,9 +37,9 @@ function PartPick({ label, parts, value, onChange, optional, text = description 
   label: string; parts: Article[]; value: string | null; onChange: (id: string) => void
   optional?: boolean; text?: (part: Article) => string
 }) {
-  const options = parts.map((p): [string,string] => [p.articleNumber,text(p)])
+  const options = parts.filter(inStock).map((p): [string,string] => [p.articleNumber,text(p)])
   if (optional) options.unshift(['','Nincs'])
-  return <Pick label={label} options={options} value={value ?? ''} onChange={onChange}/>
+  return <Pick label={label} options={options} value={value ?? ''} missing={value ? text(article(value)) : ''} onChange={onChange}/>
 }
 
 function Thumbnail({ part }: { part: Article }) {
@@ -93,10 +98,10 @@ export function CatalogPanel({ add, items, select, openings, addOpening, protrus
   openings: Opening[]; addOpening: (preset: OpeningPreset) => void; selectedGroup: Group; onGroup: (group: Group) => void
 }) {
   const [colour, setColour] = useState('white')
-  const frames = catalog.frames.filter(f => f.tvBench === (group === 'tv'))
+  const frames = catalog.frames.filter(f => frameInStock(f) && f.tvBench === (group === 'tv'))
   const colours = unique(frames.map(f => f.finish))
   const current = colours.includes(colour) ? colour : colours[0]
-  const parts = group === 'panels' ? catalog.topPanels : frames.filter(f => f.finish === current)
+  const parts = group === 'panels' ? catalog.topPanels.filter(inStock) : frames.filter(f => f.finish === current)
   return <>
     {!preview && <section className="catalog-items">
       <Choices<Group> label="Termékcsoport" options={[['frames','Vázak'],['tv','TV-állvány'],['panels','Panelek'],
@@ -104,7 +109,7 @@ export function CatalogPanel({ add, items, select, openings, addOpening, protrus
       {(group === 'frames' || group === 'tv') && <div className="frame-colours">
         {colours.map(id => <button key={id} title={finish(id).nameHu} aria-pressed={id === current}
           style={{ background:finish(id).rgb }} onClick={() => setColour(id)}/>)}
-        <span>{finish(current).nameHu}</span>
+        <span>{current ? finish(current).nameHu : 'Nincs készleten'}</span>
       </div>}
       {group === 'protrusions' ? <button className="add-protrusion" onClick={addProtrusion} aria-label="Falkiugrás hozzáadása">
         <svg width="66" height="72" viewBox="0 0 66 72" aria-hidden="true">
@@ -140,11 +145,11 @@ const names: Record<FrontType,string> = { open: 'Nyitott', door: 'Ajtó', drawer
 
 function SectionEditor({ frame, section, update }: { frame: Frame; section: Section; update: (section: Section) => void }) {
   const { heightMm, type } = section
-  const parts = (kind: FrontType) => frontsFor(frame, heightMm, kind)
+  const parts = (kind: FrontType) => availableFronts(frame, heightMm, kind)
   const types = (Object.keys(names) as FrontType[]).filter(t => t === 'open' || parts(t).length)
   const front = frontOf(section)
   return <div className="front">
-    <Pick<FrontType> label={cm(heightMm) + ' cm'} options={types.map(t => [t,names[t]])} value={type} onChange={next => {
+    <Pick<FrontType> label={cm(heightMm) + ' cm'} options={types.map(t => [t,names[t]])} value={type} missing={names[type]} onChange={next => {
       const options = parts(next)
       const match = options.find(p => p.articleNumber === section.article) ??
         options.find(p => p.finish === frame.finish) ?? options[0]
@@ -165,6 +170,7 @@ function SectionEditor({ frame, section, update }: { frame: Frame; section: Sect
 
 function ColumnEditor({ frame, col, update }: { frame: Frame; col: Column; update: (column: Column) => void }) {
   const { min, max } = shelfRange(frame, col)
+  const shelfChoices = shelvesFor(frame).filter(inStock)
   const arrangements = stacks(frame)
   const current = col.fronts.map(f => f.heightMm).join(',')
   const patch = (change: Partial<Column>) => update(fitColumn(frame, { ...col, ...change }))
@@ -179,17 +185,20 @@ function ColumnEditor({ frame, col, update }: { frame: Frame; col: Column; updat
         <div className="counter">
           <button className="icon" aria-label="Polc elvétele" disabled={col.extraShelves <= min} onClick={() => patch({ extraShelves: col.extraShelves-1 })}><Minus/></button>
           {col.extraShelves + frame.includedShelves}
-          <button className="icon" aria-label="Polc hozzáadása" disabled={col.extraShelves >= max} onClick={() => patch({ extraShelves: col.extraShelves+1 })}><Plus/></button>
+          <button className="icon" aria-label="Polc hozzáadása" disabled={col.extraShelves >= max || !shelfChoices.length ||
+            (!!col.extraShelves && !!col.shelf && !inStock(article(col.shelf)))}
+            onClick={() => patch({ extraShelves: col.extraShelves+1,
+              shelf: col.shelf && inStock(article(col.shelf)) ? col.shelf : defaultShelf(frame) })}><Plus/></button>
         </div>
       </div>
-      {!!col.extraShelves && <PartPick label="Polc színe" parts={shelvesFor(frame)} text={colourName} value={col.shelf} onChange={shelf => patch({ shelf })}/>}
+      {!!col.extraShelves && <PartPick label="Polc színe" parts={shelfChoices} text={colourName} value={col.shelf} onChange={shelf => patch({ shelf })}/>}
     </>}
   </>
 }
 
 function UnitEditor({ unit, change }: { unit: Unit; change: (unit: Unit) => void }) {
   const frame = frameOf(unit)
-  const frames = catalog.frames.filter(f => f.tvBench === frame.tvBench)
+  const frames = catalog.frames.filter(f => frameInStock(f) && f.tvBench === frame.tvBench)
   const [column, setColumn] = useState(0)
   const index = Math.min(column, unit.columns.length - 1)
   const patch = (v: Partial<Unit>) => change({ ...unit, ...v })
@@ -197,7 +206,14 @@ function UnitEditor({ unit, change }: { unit: Unit; change: (unit: Unit) => void
   const doors = fronts.some(s => s.type === 'door' || s.type === 'glass')
   const drawers = fronts.some(s => s.type === 'drawer')
   const handles = fronts.some(s => frontOf(s) && !frontOf(s)?.builtInHandle)
-  const hardware = (modes: Hardware[]): [Hardware,string][] => unique(modes).map(m => [m, m === 'push' ? 'Nyomásra nyíló' : 'Puhán záródó'])
+  const hardwareName = (mode: Hardware) => mode === 'push' ? 'Nyomásra nyíló' : 'Puhán záródó'
+  const hardware = (modes: Hardware[]): [Hardware,string][] => modes.map(m => [m, hardwareName(m)])
+  const editColumn = (next: Column) => patch({
+    columns: unit.columns.map((c,i) => i===index ? next : c),
+    hinge: doors ? unit.hinge : defaultHardware(catalog.hinges, unit.hinge),
+    runner: drawers ? unit.runner : defaultHardware(runnersFor(frame), unit.runner),
+    handle: !handles && unit.handle && !inStock(article(unit.handle)) ? null : unit.handle,
+  })
   return <>
     <section>
       <Pick label="Méret" value={size(frame)} options={unique(frames.map(size)).map(s => [s,s])} onChange={s => {
@@ -206,23 +222,24 @@ function UnitEditor({ unit, change }: { unit: Unit; change: (unit: Unit) => void
       }}/>
       <PartPick label="Váz színe" value={unit.frame} parts={frames.filter(f => size(f) === size(frame))} text={colourName}
         onChange={id => change(changeFrame(unit, frames.find(f => f.articleNumber === id)!))}/>
-      {frame.wallMountable && <Choices<Unit['mount']> label="Elhelyezés" options={[['floor','Padlón'],['wall','Falon']]} value={unit.mount}
+      {frame.wallMountable && <Choices<Unit['mount']> label="Elhelyezés" options={inStock(catalog.rails[0]) || unit.mount === 'wall' ?
+        [['floor','Padlón'],['wall','Falon']] : [['floor','Padlón']]} value={unit.mount}
         onChange={mount => patch({ mount, bottomMm: mount === 'wall' ? 1200 : 0, legs: null })}/>}
-      {frame.legCompatible && unit.mount === 'floor' && <PartPick label="Láb" parts={legs} optional value={unit.legs}
+      {frame.legCompatible && unit.mount === 'floor' && <PartPick label="Láb" parts={canAddLegs(frame) ? legs : []} optional value={unit.legs}
         onChange={id => patch({ legs:id || null })}/>}
     </section>
     <section>
       <h3>Előlapok és polcok</h3>
       {unit.columns.length > 1 && <Choices label="Oszlop" options={unit.columns.map((_,i) => [String(i), (i+1) + '. oszlop'])}
         value={String(index)} onChange={i => setColumn(+i)}/>}
-      <ColumnEditor frame={frame} col={unit.columns[index]} update={next => patch({ columns: unit.columns.map((c,i) => i===index ? next : c) })}/>
+      <ColumnEditor frame={frame} col={unit.columns[index]} update={editColumn}/>
     </section>
     {(drawers || doors) && <section>
       <h3>Szerelvények</h3>
       {handles && <PartPick label="Fogantyú" optional value={unit.handle} parts={catalog.handles} onChange={id => patch({ handle:id || null })}/>}
-      {doors && <Pick label="Ajtópánt" options={hardware(catalog.hinges.flatMap(h => h.modes))} value={unit.hinge}
+      {doors && <Pick label="Ajtópánt" options={hardware(hardwareModes(catalog.hinges))} value={unit.hinge} missing={hardwareName(unit.hinge)}
         onChange={hinge => patch({ hinge })}/>}
-      {drawers && <Pick label="Fióksín" options={hardware(runnersFor(frame).flatMap(r => r.modes))} value={unit.runner}
+      {drawers && <Pick label="Fióksín" options={hardware(hardwareModes(runnersFor(frame)))} value={unit.runner} missing={hardwareName(unit.runner)}
         onChange={runner => patch({ runner })}/>}
     </section>}
   </>

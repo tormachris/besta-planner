@@ -3,8 +3,9 @@ export type FrontType = 'door' | 'glass' | 'drawer' | 'open'
 export type Profile = 'flat' | 'recessed' | 'gloss' | 'glass' | 'frosted' | 'ribbed' | 'woven' | 'pleated' | 'diagonal' | 'slotted'
 export type Finish = { id: string; nameHu: string; rgb: string; gloss: number; texture?: string }
 export type Article = {
+  store?:Store; colorName?:string
   articleNumber: string; nameHu: string; category: string; w: number; h: number; d: number
-  finish: string; source?: string; priceHuf: number; priceDate: string; verified: boolean
+  finish: string; source?: string; priceHuf: number; priceDate: string; verified: boolean; available?: boolean
 }
 export type Frame = Article & { tvBench: boolean; wallMountable: boolean; includedShelves: number; legCompatible: boolean; requiredShelves?: number }
 export type Front = Article & { line: string; builtInHandle?: boolean; hingePacks?: number; types: Exclude<FrontType, 'open'>[] }
@@ -32,6 +33,8 @@ export type Protrusion = {
 export type FloorArea = {
   id: string; name: string; color: string; snap: boolean
   shape: 'rectangle' | 'polygon'; points: Point[]
+  mode?: 'free' | 'lengths' | 'locked'; reference?: number
+  fixedLengths?: boolean[]; fixedAngles?: boolean[]
 }
 export type Room = {
   ceilingHeightMm: number
@@ -42,6 +45,7 @@ export type Room = {
   areas?: FloorArea[]
 }
 export type Couch = {
+  removed?: boolean
   xMm: number; yMm: number; rotationDeg: number
   shape: {
     type: 'L'; side?: 'left' | 'right'
@@ -67,10 +71,38 @@ export type Unit = Anchor & {
 }
 export type Panel = Anchor & { kind: 'topPanel'; article: string }
 export type Item = Unit | Panel
+export type PlanOrientation = { rotationDeg: number; wallId?: string; flipped?: boolean }
+export type WalkPose = Point & { eyeMm: number; yawDeg: number; pitchDeg: number; fovDeg: number }
+export type WalkBridge = {
+  getPose: () => WalkPose
+  subscribe: (fn: () => void) => () => void
+  change: (patch: Partial<WalkPose>, final: boolean) => void
+  destination: (point: Point) => void
+  canStand: (point: Point) => boolean
+  stop: () => void
+  showAreas: boolean; showSwings: boolean; showCollisions: boolean
+}
+export type Store = 'IKEA' | 'XXXLutz' | 'Mömax' | 'HuppanjBele'
+export type Product = {
+  store:Store; articleNumber:string; nameHu:string; w:number; d:number; h:number
+  shape:'rect'|'round'|'oval'; color:string; rgb:string; accent:string
+  pattern:'plain'|'geometric'|'traditional'|'abstract'|'striped'|'woven'; material:string
+  model?:'medium'|'xl'|'neo'|'hb'|'pillow'
+  priceHuf:number; priceDate:string; source:string; available:boolean
+}
+export type DecorKind = 'tv'|'s809'|'s801'|'s81'|'s810'|'table'|'chair'|'rug'|'beanbag'
+// Floor coordinates are absolute. On furniture they are relative to the centre
+// of the top surface. A wall TV stores its centre along the wall and base height.
+export type Decor = {
+  id:string; kind:DecorKind; x:number; y:number; rotationDeg:number
+  wallId?:string; supportId?:string; snap?:boolean; inches?:number
+  extended?:boolean; tableId?:string; linked?:boolean; sku?:string
+}
 export type Project = {
   schemaVersion: 1; catalogVersion: string; room: Room
-  display: { wallColor: string; floorColor: string; showDoorSwings?: boolean; showAreas?: boolean }
-  couch: Couch; objects: Item[]
+  display: { wallColor: string; floorColor: string; showDoorSwings?: boolean; showAreas?: boolean; showAreaLabels?: boolean }
+  couch: Couch; objects: Item[]; decor?: Decor[]
+  plan?: PlanOrientation; walk?: WalkPose
 }
 export type Point = { x: number; y: number }
 export type Wall = { id: string; start: Point; end: Point; lengthMm: number; angleDeg: number }

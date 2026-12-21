@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "benchmark": "node benchmarks/planner.mjs",
     "check": "npm test && npm run build && npm run test:e2e"
   },
   "engines": {

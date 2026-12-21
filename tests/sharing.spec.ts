@@ -133,3 +133,40 @@ test('leaving a shared link preserves changes saved in another tab', async ({ pa
   expect(await saved(page)).toEqual(local)
   await recipient.close()
 })
+
+test('preview orientation and first-person exploration are private to the viewer', async ({page}) => {
+  const local = await saved(page)
+  const shared:Project = {
+    ...local, plan:{rotationDeg:40}, couch:{ ...local.couch, removed:true },
+    walk:{x:2000,y:1700,yawDeg:90,pitchDeg:0,fovDeg:65,eyeMm:1750},
+  }
+  await page.locator('input[type=file]').setInputFiles({
+    name:'plan.json', mimeType:'application/json', buffer:Buffer.from(JSON.stringify(shared)),
+  })
+  await expect(page.getByLabel('Alaprajz szöge')).toHaveValue('40')
+  const link = await openShare(page)
+  await button(page,'Bezárás').tap()
+  await page.locator('input[type=file]').setInputFiles({
+    name:'local.json', mimeType:'application/json', buffer:Buffer.from(JSON.stringify(local)),
+  })
+  await expect.poll(() => saved(page)).toEqual(local)
+  await page.goto(link)
+  await expect(preview(page)).toBeVisible()
+  await button(page,'Alaprajz').tap()
+  await expect(page.locator('.sofa')).toHaveCount(0)
+  await expect(button(page,'Kanapé hozzáadása')).toHaveCount(0)
+  await expect(page.getByLabel('Alaprajz szöge')).toHaveValue('40')
+  await button(page,'Átfordítás 180°-kal').tap()
+  await button(page,'Bejárás').tap()
+  await expect(page.locator('[data-walk-world]')).toHaveAttribute('transform','rotate(220)')
+  await expect(page.getByLabel('Szemmagasság')).toHaveValue('175')
+  await page.getByLabel('Szemmagasság').fill('151')
+  await page.getByLabel('Szemmagasság').blur()
+  await expect(page.getByLabel('Szemmagasság')).toHaveValue('151')
+  expect(await saved(page)).toEqual(local)
+  expect(await openShare(page)).toBe(link)
+  await button(page,'Bezárás').tap()
+  page.once('dialog',dialog => dialog.accept())
+  await button(page,'Terv átvétele').tap()
+  await expect.poll(() => saved(page)).toEqual(shared)
+})

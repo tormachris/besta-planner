@@ -1,21 +1,39 @@
-# BESTÅ Tervező
+# Szobarista
 
-Magyar nyelvű, böngészőben futó tervező IKEA BESTÅ bútorokhoz. A szobát, a kanapét és a bútorokat ugyanabban a tervben lehet megnézni felülről, falanként és 3D-ben. Az alkalmazás statikus fájlokból áll. A tervek a böngészőben maradnak.
+Magyar nyelvű szobatervező IKEA BESTÅ bútorokkal, házimozival, étkezővel és lakástextilekkel. A berendezést megnézheted felülről, falanként, 3D-ben és a szobában állva. Az alkalmazás statikus fájlokból áll. A tervek a böngészőben maradnak.
 
 ## Tervezés
 
-Első indításkor egy berendezett mintaszoba látható. A **Projekt → Új projekt** menüponttal üres szobából lehet indulni. A **Nappali** felirat melletti ceruza a meglévő szoba méreteit nyitja meg.
+Első indításkor egy 70 m²-es, berendezett mintaszoba látható. A **Projekt → Új projekt** menüponttal üres szobából lehet indulni. A **Nappali** felirat melletti ceruza a meglévő szoba méreteit nyitja meg.
 
 1. Add meg a belmagasságot és az óramutató járása szerint sorban a falak hosszát centiméterben. Négy falhoz egy belső szöget kell megadni. További falanként még egy szög szükséges. A három üresen hagyott szöget a tervező számítja ki. A mentés akkor válik elérhetővé, amikor a méretekből konvex alaprajz szerkeszthető.
-2. Az **Alaprajz** nézetben húzd a kanapét a helyére. A kijelölt kanapét a kerek fogantyúval szabadon, a gombbal 90 fokonként forgathatod. A **Balos** és **Jobbos** gomb a kanapéval szemben álló néző szerint értendő. Érints meg egy falat a szerkesztéshez.
+2. Az **Alaprajz** nézetben húzd a kanapét a helyére. A kijelölt kanapét a kerek fogantyúval szabadon, a gombbal 90 fokonként forgathatod. A **Balos** és **Jobbos** gomb a kanapéval szemben álló néző szerint értendő. A **Kanapé eltávolítása** minden nézetből kiveszi, a **Kanapé hozzáadása** az előző helyére és irányába teszi vissza.
 3. A **Falnézet** katalógusából válassz vázat, TV-állványt vagy felső panelt. Húzással helyezd el. A fali vázat függőlegesen is mozgathatod. Az illesztéshez mindkét elemnél be kell kapcsolni az **Illesztés** kapcsolót. A felső panel az alatta lévő legmagasabb álló vázra kerül.
 4. A kijelölt váz oszlopait külön állíthatod be. Az előlapok sorrendje alulról felfelé halad. A balra mutató nyíl visszavisz a katalógushoz. A **Másolat** a jobb oldalra kerül, a **Törlés** azonnali.
 5. A **3D** nézetben egy ujjal forgathatod, kettővel mozgathatod és nagyíthatod a képet. Egérrel a bal gomb forgat, a jobb mozgat, a görgő nagyít. A megjelenítéshez WebGL 2 szükséges.
-6. Az ütköző elemek pirosak maradnak, amíg át nem helyezed őket. Az **Anyaglista** az összes betervezett BESTÅ elemet tartalmazza, az ütközőket is. A cikkszám érintésre másolható, a teljes lista CSV-ként letölthető.
+6. Az ütköző elemek pirosak maradnak, amíg át nem helyezed őket. Az **Anyaglista** áruházanként és kategóriánként összesíti a BESTÅ alkatrészeket, a szőnyegeket és a babzsákokat. A cikkszám érintésre másolható, a terméknév az áruház oldalára visz. A teljes lista CSV-ként letölthető.
+
+## Berendezés
+
+Az **Alaprajz → Berendezés** alatt válassz tárgyat. A padlón álló tárgy középpontját húzással vagy az X és Y mezővel helyezheted át. A kör alakú fogantyúval, a 90° gombbal vagy a szög beírásával forgathatod. Az egymást takaró elemek között ugyanoda koppintva válthatsz. A **Szoba tartalma** listából a takarásban lévő elemeket is kijelölheted.
+
+- **OLED TV**. A képátlót hüvelykben adhatod meg. A tévé állhat a padlón vagy egy BESTÅ bútoron, illetve felkerülhet egy falra. A talpnak teljes egészében el kell férnie a bútoron. A képernyő túlnyúlhat a széleken. A **Falnézet → TV a falra** talp nélküli tévét ad hozzá. Az alsó él vagy a képernyő közepe alapján állíthatod a magasságot.
+- **Hangtechnika**. A Jamo S 809 és S 810 SUB a padlóra, az S 801 és S 81 CEN a bútor tetejére kerül. Mindegyikből több darabot is elhelyezhetsz. A diószínű hangfalak előlapját szürke szövet borítja.
+- **Bútorra helyezés**. Válassz bútort a falnézetben, vagy használd a tévé és a kis hangfalak **Elhelyezés** mezőjét. Az eltolás a bútor tetejének közepétől értendő. Az **Illesztés** a középhez és a szélekhez igazít. A tetejére helyezett tárgyak a bútorral együtt mozognak, másolódnak és törlődnek. A több vázon átnyúló panelt az utolsó tartóváz törlése távolítja el.
+- **Étkező**. A [Novel asztal](https://www.xxxlutz.hu/p/novel-tkezoasztal-000069006301) 90 vagy 130 cm hosszú. A [Dieter Knoll karosszéket](https://www.xxxlutz.hu/p/dieter-knoll-karosszek-antracit-000496001906) egyenként is hozzáadhatod. A **Négy szék hozzáadása** után az asztallal együtt mozgathatod és forgathatod a székeket. Az egyes székeket külön is eltolhatod vagy leválaszthatod.
+- **Szőnyegek és babzsákok**. Szűrj méret, ár, áruház, forma, szín, minta és anyag szerint. Egy termék változatai közül a kártyáján választhatsz. A **Termék cseréje** megtartja a középpontot és a forgatást. A szőnyegek átfedhetik egymást, járhatók, és bútorokat is tehetsz rájuk. A babzsákok helyet foglalnak.
+
+A házimozi és az étkező elemei a látványterv részei. Az árakat és a készletet a [katalógus](CATALOG.md) legutóbbi ellenőrzése rögzíti. A régebbi tervben szereplő, azóta elfogyott tételeket továbbra is láthatod és lecserélheted. Az összegzésből ezek kimaradnak.
+
+## Tájolás és mozgatás
+
+Az **Alaprajz** alsó eszköztárában húzd körbe az iránytűt, vagy írd be az elfordulást fokban. Az iránytűn a nyilak 1 fokkal, a Shift billentyűvel együtt 15 fokkal forgatnak. A **Fal igazítása** után érints meg egy falat. A kiválasztott fal alulra kerül, és a szoba méreteinek módosítása után is vízszintes marad. Az **Átfordítás 180°-kal** felülre helyezi. A szabad forgatás megszünteti az igazítást. A tájolás a nézetet és a bejárás térképét forgatja, a terv méretei és a falak azonosítói változatlanok maradnak.
+
+A falra koppintva megnyílik a **Falnézet**. Az alaprajzon a saját faluk mentén húzhatod az ajtókat, az ablakokat és az álló bútorok látható részeit. Ha egyetlen álló vázat pontosan lefed az azonos szélességű felső panel, együtt mozognak. A több vázon átnyúló panelt és a fali bútorokat falnézetben helyezheted át.
 
 ## Ajtók és ablakok
 
-A **Falnézet → Nyílászárók** fülön válassz ajtót vagy ablakot. Húzással helyezd el, vagy add meg centiméterben a méreteit és a fal bal szélétől mért távolságát. A bal és jobb oldalt a szobából a fal felé nézve értjük. Az alaprajzon a nyílászáróra koppintva is megnyithatod a szerkesztőt. Ha egy bútor eltakarja, válaszd ki **A falon** listából.
+A **Falnézet → Nyílászárók** fülön válassz ajtót vagy ablakot. Húzással helyezd el, vagy add meg centiméterben a méreteit és a fal szélétől mért távolságát. A **Bal szél** és a **Jobb szél** között váltva a kijelzett távolság a megfelelő tokélig értendő. A váltás helyben hagyja a nyílászárót. A bal és jobb oldalt a szobából a fal felé nézve értjük. Az alaprajzon a nyílászáróra koppintva is megnyithatod a szerkesztőt. Ha egy bútor eltakarja, válaszd ki **A falon** listából.
 
 - Az ajtó mindig a padlón áll. A névleges méret a teljes falnyílásra vonatkozik. Választhatsz egyszárnyú (75, 90 vagy 100 cm) és kétszárnyú (150 vagy 180 cm) ajtót 210 cm magassággal, vagy megadhatsz egyedi méretet. Mindkét típus lehet tömör vagy üveges.
 - Az ablak magasságát és párkánymagasságát külön állíthatod. Mindegyik ablakszárny lehet fix, balos vagy jobbos. Padlóig érő ablakhoz állítsd a párkánymagasságot nullára.
@@ -37,16 +55,36 @@ Az **Alaprajz → Területek** alatt például a konyhasarkot jelölheted meg. A
 - A **Téglalap** méreteit centiméterben vagy a sarokpontok húzásával állíthatod be.
 - A **Sokszög** csúcsait érintéssel jelölheted ki. A rajzot az első csúcs megérintésével vagy a **Befejezés** gombbal zárhatod le. Az élek nem keresztezhetik egymást. Később egy él megérintésével új csúcsot adhatsz hozzá. A kijelölt csúcsot mozgathatod vagy törölheted, ha legalább három csúcs megmarad.
 - Mindkét alakzatot mozgathatod és forgathatod. Az **Illesztés** segít a falakhoz, kiugrásokhoz és más területekhez igazítani az alakzatot. A jelölések átfedhetik egymást és a bútorokat. A bútor alatt lévő területet az oldalsávban is kijelölheted.
-- A szoba átméretezésekor a területek helye arányosan változik. Ha egy jelölés már nem fér el, a tervező megpróbálja eltolni, majd szükség esetén arányosan kicsinyíti.
+- A szoba átméretezésekor a terület helye és mérete minden szerkesztési módban arányosan változik. A két méretarány közül a kisebbik érvényes mindkét irányban, így az alakzat megőrzi a szögeit.
+- A **Területfeliratok** kapcsoló egyszerre érvényes az alaprajzra és a 3D nézetre. A tárgyak eltakarhatják a feliratokat. A szerkesztett terület felirata és fogantyúi a tárgyak felett maradnak. Felülnézetben a jelölés a berendezést is színezi, térben a padlót és a szőnyegeket.
 - A **3D → Területek megjelenítése** kapcsolóval elrejtheted a színezést és a feliratokat a térbeli nézetben. A területek és a falkiugrások kimaradnak az anyaglistából.
+
+### Pontos méretek
+
+Új alakzathoz válaszd a **Méretek megadása** gombot és add meg az élek számát. Meglévő területnél az **Élek és szögek** gomb nyitja meg a méretezést. Az előnézetben láthatod, hogy melyik él hosszát vagy melyik csúcs belső szögét szerkeszted. Az A él iránya és a kiválasztott csúcs helye megmarad, ha az alakzat ott elfér. A lakat feloldásával a tervezőre bízhatod egy hossz vagy szög kiszámítását. A 270° gombbal például L alakú konyhasarkot tervezhetsz.
+
+Az **Alkalmaz** gomb akkor használható, ha a megadott adatokból zárt, önmagát nem metsző alakzat szerkeszthető. Ha kicsinyítés szükséges, az előnézet megmutatja a végleges méretet. A téglalap szemközti élei mindig együtt változnak.
+
+- **Szabad** módban húzással szerkesztheted a csúcsokat. A rajzolt területek ebben a módban indulnak.
+- **Fix élhossz** módban a sokszög csúcsait a megadott élhosszak megtartásával mozgathatod. A háromszög és a téglalap ilyenkor merev.
+- **Rögzített** módban csak számokkal alakíthatod át a területet. A méretekből létrehozott területek így indulnak. Az egész alakzatot mindhárom módban húzhatod és forgathatod.
+
+## Bejárás
+
+A **Bejárás** nézetben koppints egy szabad helyre az alaprajzon. A szoba közepe felé nézel, vagy húzással magad választhatod meg az irányt. A kezdő szemmagasság 185 cm. Az oldalsávon választhatsz másik magasságot, vagy beírhatsz egyedi értéket.
+
+- Húzással nézz körül, két ujjal vagy az egérgörgővel nagyíts. A **Nézet alaphelyzetbe** visszaállítja a vízszintes tekintetet és az eredeti látószöget.
+- Koppints a látható padlóra a sétához. A tervező 20 cm sugarú helyet és a szemmagasság felett 10 cm szabad teret keres. A falakat, a kiugrásokat és az útban lévő bútorokat nem lehet átlépni.
+- A kis térképen a kék jel mutatja a helyedet és a látóirányt. A térképre koppintva olyan szabad helyre is átugorhatsz, ahová nem vezet járható út. A térképet kinagyíthatod vagy elrejtheted.
+- A színes területek felirat nélkül jelennek meg. A színezést, a nyitási íveket és az ütközések kiemelését külön kapcsolhatod. A **3D** és a **Bejárás** nézethez WebGL 2 szükséges.
 
 ## Mentés és megosztás
 
-A böngésző minden módosítást automatikusan ment az adott webhely helyi tárhelyére. Új terv létrehozása és másik terv megnyitása felülírja az aktuális mentést. A **Projekt → Projekt mentése** JSON-fájlt készít. iPaden a megosztási lapról a Fájlokba is menthető. A fájl a **Projekt megnyitása** menüponttal tölthető be.
+A böngésző a tervvel együtt az alaprajz tájolását és az utolsó bejárási nézőpontot is automatikusan menti. Húzáskor a mozdulat végén frissül a helyi mentés. Új terv létrehozása és másik terv megnyitása felülírja az aktuális mentést. A **Projekt → Projekt mentése** JSON-fájlt készít. iPaden a megosztási lapról a Fájlokba is menthető. A fájl a **Projekt megnyitása** menüponttal tölthető be.
 
 A **Megosztás** gombbal kimásolhatod a hivatkozást, vagy elküldheted az eszköz megosztási lapjáról, ha a böngésző támogatja. A teljes tervet a hivatkozás `#plan=` utáni része tartalmazza tömörítve, a feliratokkal együtt. Az alkalmazás nem tölt fel tervet a kiszolgálóra. A hivatkozás birtokában bárki megnyithatja az adott változatot. Későbbi módosításokhoz új hivatkozás kell.
 
-A hivatkozás előnézetben nyílik meg. Megnézheted a szobát, letöltheted az anyaglistát és továbbküldheted a tervet. A **Vissza a saját tervemhez** gombbal a helyi mentésedhez térsz vissza. A **Terv átvétele** lecseréli a saját mentésedet a megosztott terv szerkeszthető másolatára.
+A hivatkozás 3D-s előnézetben nyílik meg. Az előnézetben szabadon forgathatod az alaprajzot és bejárhatod a szobát. A saját mentésed és az eredeti hivatkozás közben változatlan marad. Megnézheted a szobát, letöltheted az anyaglistát és továbbküldheted a tervet. A **Vissza a saját tervemhez** gombbal a helyi mentésedhez térsz vissza. A **Terv átvétele** lecseréli a saját mentésedet a megosztott terv szerkeszthető másolatára.
 
 ## Méretek és adatok
 
@@ -54,7 +92,9 @@ A mentett fájlban a hosszúságok milliméterben, a szögek fokban szerepelnek.
 
 Az [InStyle Apollo L sarokkanapé](https://instylebutor.hu/termek/apollo-l-sarokkanape/) névleges befoglaló mérete 296 × 201 cm. Az ülés 60 cm mély és 46 cm magas, a láb 12,5 cm. A termékfotók alapján becsült méretek a 102 cm-es teljes ülőrészi mélység, a 123 cm-es hosszított rész, a 90 cm-es háttámla, a 156 cm-es oldaltámla és a 27 cm széles, 57,5 cm magas karfa. A kanapé ülőhelyzetben látható és kimarad az anyaglistából.
 
-A [katalógus leírása](CATALOG.md) tartalmazza a termékek forrásait, az árak dátumát, a mennyiségi szabályokat és a kézi frissítés módját. A tervező független az IKEA-tól és az InStyle-tól.
+A tévé a [C5 sorozat](https://www.lg.com/hu/tv-es-hangprojektor/oled-evo-tv/oled55c51la/) 55, 65, 77 és 83 hüvelykes méreteit használja. Az egyedi méretek az 55 hüvelykes változat arányaiból készülnek. A [Jamo 5.1 szett](https://www.extremeaudio.hu/jamo-s-809-hcs-s-810-sub-51-hangfalszett-dio) tagjainál a készülékház mérete számít. Az asztal és a szék lábait, a textileket, a felületeket és a mintákat közelítő modellek ábrázolják.
+
+A [katalógus leírása](CATALOG.md) tartalmazza a termékek forrásait, az árak dátumát, a mennyiségi szabályokat és a frissítés módját. A tervező független a gyártóktól és az áruházaktól.
 
 ## Fejlesztés
 
@@ -76,6 +116,8 @@ npm run check
 ```
 
 Az `npm run build` a `dist/` mappába ír. A böngészőtesztek alapértelmezésben a Vite előnézeti szerverét indítják el. A `PLAYWRIGHT_BASE_URL` környezeti változóval már futó kiszolgáló is megadható.
+
+Az `npm run benchmark` az éles buildet méri Chromium alatt, 36 vázzal és 20 jelölt területtel. Kiírja az első megjelenítés, a három visszaváltás, a kanapé húzása, a bejárás indítása és a körülnézés idejét ezredmásodpercben, valamint a húzás alatti mentések és a WebGL-környezetek számát. Korábbi builddel ugyanazon a gépen az `npm run benchmark -- ../korabbi/dist` paranccsal hasonlíthatod össze. Az `npm run benchmark -- dist --furnished` további 28 tárggyal végzi el a mérést. A mérés külön fut a böngészőtesztektől.
 
 ## Konténer
 

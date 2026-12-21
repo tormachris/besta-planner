@@ -183,7 +183,7 @@ test('sample openings, optional 3D arcs and proportional room edits', async ({ p
   await page.getByLabel('B fal hossza').fill('500')
   await button(page,'Mentés').tap()
   const changed = await project(page)
-  expect(changed.room.openings!.filter(o => o.wallId === 'B').map(o => o.offsetMm)).toEqual([1000,2500])
+  expect(changed.room.openings!.filter(o => o.wallId === 'B').map(o => o.offsetMm)).toEqual([552,2052])
   expect(changed.objects).toEqual(original.objects)
   await page.reload()
   await expect(toggle).toHaveAttribute('aria-checked','true')

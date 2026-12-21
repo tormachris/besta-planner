@@ -111,8 +111,8 @@ function simple(points: Point[], closed: boolean) {
     for (let j = i+2; j < count; j++) {
       if (closed && !i && j === count-1) continue
       const c = points[j], d = next(points,j)
-      if ((['x','y'] as const).some(k => Math.max(a[k],b[k])+eps < Math.min(c[k],d[k]) ||
-        Math.max(c[k],d[k])+eps < Math.min(a[k],b[k]))) continue
+      if (Math.max(a.x,b.x)+eps < Math.min(c.x,d.x) || Math.max(c.x,d.x)+eps < Math.min(a.x,b.x) ||
+          Math.max(a.y,b.y)+eps < Math.min(c.y,d.y) || Math.max(c.y,d.y)+eps < Math.min(a.y,b.y)) continue
       if (side(a,b,c)*side(a,b,d) <= 0 && side(c,d,a)*side(c,d,b) <= 0) return false
     }
   }
@@ -145,30 +145,95 @@ export function usablePath(points: Point[], walls: Wall[], protrusions: Protrusi
 }
 
 export function usablePolygon(points: Point[], walls: Wall[], protrusions: Protrusion[]) {
-  return points.length >= 3 && areaM2(points) > 1e-12 && simple(points,true) &&
-    fits(points,walls,protrusions.map(p => protrusionPoints(p,walls)))
+  return points.length >= 3 && areaM2(points) > 1e-12 && simple(points,true) && fitsFloor(points,walls,protrusions)
 }
 
-function position(points: Point[], target: Point, walls: Wall[], boxes: Point[][]) {
+export function fitsFloor(points: Point[], walls: Wall[], protrusions: Protrusion[]) {
+  return fits(points,walls,protrusions.map(p => protrusionPoints(p,walls)))
+}
+
+// A common translation for all vertices must lie in one half-plane per wall.
+// Clipping this region first also gives exact fits against slanted room edges.
+function translations(points: Point[], walls: Wall[], min: Point, max: Point) {
+  let region = [min,{x:max.x,y:min.y},max,{x:min.x,y:max.y}]
+  for (const {start,end,lengthMm} of walls) {
+    const gap = Math.min(...points.map(p => side(start,end,p)))
+    const distances = region.map(p => gap+cross({x:end.x-start.x,y:end.y-start.y},p)/lengthMm)
+    const result: Point[] = []
+    for (const [i,p] of region.entries()) {
+      const q = next(region,i), a = distances[i], b = distances[(i+1)%region.length]
+      if (a >= -eps) result.push(p)
+      if (a*b < 0) result.push({ x:p.x+(q.x-p.x)*a/(a-b), y:p.y+(q.y-p.y)*a/(a-b) })
+    }
+    region = result
+    if (!region.length) break
+  }
+  return region
+}
+
+function position(points: Point[], target: Point, walls: Wall[], boxes: Point[][]): Point[] | null {
   const floor = bounds(walls.map(w => w.start)), box = bounds(points)
   const dx = floor.width-box.width, dy = floor.height-box.height
   if (dx < -eps || dy < -eps) return null
-  const move = (x: number, y: number) => points.map(p => ({ x: p.x+(x-box.left), y: p.y+(y-box.top) }))
-  const first = move(floor.left + Math.max(0,Math.min(dx,target.x-floor.left)),
-    floor.top + Math.max(0,Math.min(dy,target.y-floor.top)))
-  if (fits(first,walls,boxes)) return first
-  let best = null, distance = Infinity
-  for (let i=0; i<=20; i++) for (let j=0; j<=20; j++) {
-    const x = floor.left+dx*i/20, y = floor.top+dy*j/20
-    const gap = Math.hypot(target.x-x,target.y-y)
-    if (gap >= distance) continue
-    const candidate = move(x,y)
+  const tx = target.x-box.left, ty = target.y-box.top
+  const min = {x:floor.left-box.left,y:floor.top-box.top}
+  const max = {x:min.x+dx,y:min.y+dy}
+  let best: Point[] | null = null, distance = Infinity
+  function consider(x: number,y: number) {
+    const gap = Math.hypot(tx-x,ty-y)
+    if (gap >= distance) return
+    const candidate = points.map(p => ({ x:p.x+x, y:p.y+y }))
     if (fits(candidate,walls,boxes)) {
       best = candidate
       distance = gap
     }
   }
+  consider(tx,ty)
+  if (best) return best
+  const region = translations(points,walls,min,max)
+  if (!region.length) return null
+  for (const [i,a] of region.entries()) {
+    const b = next(region,i)
+    const x = b.x-a.x, y = b.y-a.y
+    const t = Math.max(0,Math.min(1,((tx-a.x)*x+(ty-a.y)*y)/(x*x+y*y || 1)))
+    consider(a.x+t*x,a.y+t*y)
+    consider(a.x,a.y)
+  }
+  if (!boxes.length) return best
+  for (const obstacle of boxes) {
+    const block = bounds(obstacle)
+    for (const x of [block.left-box.left-box.width,block.left+block.width-box.left]) consider(x,ty)
+    for (const y of [block.top-box.top-box.height,block.top+block.height-box.top]) consider(tx,y)
+  }
+  // A protrusion can split the remaining floor into disconnected regions.
+  for (let i=0; i<=20; i++) for (let j=0; j<=20; j++) consider(min.x+dx*i/20,min.y+dy*j/20)
   return best
+}
+
+export function fitArea(points: Point[], walls: Wall[], protrusions: Protrusion[], centre?: Point, scale = 1) {
+  const boxes = protrusions.map(p => protrusionPoints(p,walls))
+  if (!centre && scale === 1 && fits(points,walls,boxes)) return points
+  const floor = bounds(walls.map(w => w.start)), box = bounds(points)
+  const cx = centre?.x ?? box.left+box.width/2
+  const cy = centre?.y ?? box.top+box.height/2
+  const limit = Math.min(scale,floor.width/box.width,floor.height/box.height)
+  function attempt(k: number) {
+    const scaled = k===1 ? points : points.map(p => ({x:p.x*k,y:p.y*k}))
+    const target = { x:cx-box.width*k/2, y:cy-box.height*k/2 }
+    return position(scaled,target,walls,boxes)
+  }
+  let result = attempt(limit)
+  if (result) return result
+  let lo = 0, hi = limit
+  for (let k=0; k<18; k++) {
+    const mid = (lo+hi)/2
+    const candidate = attempt(mid)
+    if (candidate) {
+      lo = mid
+      result = candidate
+    } else hi = mid
+  }
+  return result
 }
 
 export function placeRectangle(walls: Wall[], protrusions: Protrusion[], widthMm: number, depthMm: number) {
@@ -193,17 +258,13 @@ export function resizeFeatures(before: Room, after: Room, walls: Wall[]) {
   if (protrusions.length) room.protrusions = protrusions
   if (!before.areas?.length) return room
   const old = bounds(solveRoom(before)!.map(w => w.start)), floor = bounds(walls.map(w => w.start))
-  const boxes = protrusions.map(p => protrusionPoints(p,walls))
+  const factor = Math.min(floor.width/old.width,floor.height/old.height)
   const areas = before.areas.map(area => {
     const box = bounds(area.points)
     const x = floor.left+(box.left-old.left+box.width/2)*floor.width/old.width
     const y = floor.top+(box.top-old.top+box.height/2)*floor.height/old.height
-    const initialScale = Math.min(1,floor.width/box.width,floor.height/box.height)
-    for (let scale=initialScale; scale>initialScale*.001; scale*=.85) {
-      const points = area.points.map(p => ({ x: p.x*scale, y: p.y*scale }))
-      const fit = position(points,{ x: x-box.width*scale/2, y: y-box.height*scale/2 },walls,boxes)
-      if (fit) return { ...area, points: fit }
-    }
+    const fit = fitArea(area.points,walls,protrusions,{x,y},factor)
+    if (fit) return { ...area, points: fit }
     // Keep an annotation recoverable even if a protrusion covers the entire room.
     const centre = walls.reduce((c,w) => ({ x: c.x+w.start.x/walls.length, y: c.y+w.start.y/walls.length }),{x:0,y:0})
     const radius = Math.min(...walls.map(w => side(w.start,w.end,centre)))

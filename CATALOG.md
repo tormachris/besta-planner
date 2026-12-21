@@ -1,8 +1,24 @@
-# A magyar BESTÅ-katalógus
+# Szobarista termékkatalógus
 
-A tervező a [src/catalog.json](src/catalog.json) adatait használja. A 2026. december 21-i változatban **199 külön megvásárolható cikk** szerepel. A fájl a webalkalmazás része. Tervezéskor és az anyaglista összeállításakor nincs szükség IKEA-kapcsolatra.
+A [BESTÅ alkatrészek](src/catalog.json) és a [lakástextilek](src/stock) adatai a build részei. Az alkalmazás tervezéskor nem kér le adatokat az áruházaktól.
 
-## Források és lefedettség
+## Árak és készlet frissítése
+
+A projekt gyökeréből futtasd az érintett áruház parancsát. Az első futtatás csak összesítést készít. Ellenőrizd a változásokat, majd ismételd meg a parancsot a `--write` kapcsolóval. A frissítéshez Node.js, a telepített projektfüggőségek, Playwright Chromium és a HuppanjBele esetében curl szükséges.
+
+| Adatok | Ellenőrzés | Feltétel |
+| --- | --- | --- |
+| [IKEA Magyarország](scripts/ikea.md) | `node scripts/ikea.mjs` | Az adott cikkszámból legalább egy magyar áruházban helyben elvihető, pozitív készlet. |
+| [HuppanjBele](https://huppanjbele.hu/collections/raktaron) | `node scripts/huppanj.mjs` | Belső huzatos felnőtt modell, pozitív készlet és egyező termékadatok. |
+| [XXXLutz és mömax](scripts/lutz.md) | `node scripts/lutz.mjs` | A magyar termékoldalon a kiválasztott méretre és színre vonatkozó, igazolt áruházi készlet. |
+
+A 2026. december 21-i ellenőrzéskor 199 BESTÅ cikkből 188 volt készleten. A kínálatban 135 [IKEA-szőnyeg](https://www.ikea.com/hu/hu/cat/szonyegek-10653/) és 48 HuppanjBele-változat szerepelt. A [XXXLutz](https://www.xxxlutz.hu/szonyegek-C11C1) és a [mömax](https://www.moemax.hu/szott-szonyegek-C24C4) ellenőrzésre váró cikkeit a [külön termékjegyzék](scripts/lutz-candidates.json) tartalmazza. Igazolt készlet nélkül ezek kimaradnak az alkalmazásból. A rendelhetőség és a várható szállítási idő önmagában nem elegendő.
+
+Csak az `available: true` jelzésű változatokat lehet újonnan felvenni. A készletjelzés a választékot határozza meg, a tervezhető darabszámot nem korlátozza. Ha egy tétel elfogyott, a cikkszámát és méreteit őrizd meg `available: false` jelzéssel. A tervező ezzel a korábbi terveket és megosztásokat is meg tudja nyitni. Az ilyen tétel mennyisége a listán marad, ára kimarad a részösszegből és a végösszegből. Az automatikusan hozzáadott alkatrészek készlete is számít.
+
+Ellenőrizd a módosított adatfájlokat és futtasd az `npm run check` parancsot. A frissítés az alkalmazás következő közzétételével jelenik meg.
+
+## BESTÅ források és lefedettség
 
 Az egyes cikkek `source` mezője az IKEA magyar termékoldalára mutat. A `verified: true` jelzi, hogy a cikkszámot, a változatot és a forintárat a magyar oldalon ellenőriztük. Az első kiadásban mind a 199 tételnél egyezett az oldalon a termékhez rendelt ár és a strukturált áradat. Az ár tartalmazza az áfát, és az ellenőrzés napjára vonatkozik. Akciók, kifutó változatok és az áruházi készlet miatt vásárlás előtt érdemes újra ellenőrizni.
 
@@ -30,7 +46,7 @@ A [094.892.32-es fali összeállítás](https://www.ikea.com/hu/hu/p/besta-falra
 ## Kézi frissítés
 
 1. A `src/catalog.json` fájlban keresd meg a cikkszámot. Új cikknél másolj egy hasonló bejegyzést a megfelelő tömbbe. A `category` értéke a tömb neve. Az `articleNumber` egyedi, pontokkal tagolt szöveg, például `002.458.42`. A mentett tervek ezekkel az azonosítókkal hivatkoznak a cikkekre.
-2. Ellenőrizd a `source` hivatkozást, a méretet, a színt, a csomag tartalmát és az árat. A `priceHuf` az egész csomag ára forintban, a `priceDate` az ellenőrzés napja. Ha nincs magyar megerősítés, állítsd a `verified` mezőt `false` értékre. Az ilyen cikk az anyaglistán „ellenőrizetlen” jelzést kap.
+2. Ellenőrizd a `source` hivatkozást, a méretet, a színt, a csomag tartalmát és az árat. A `priceHuf` az egész csomag ára forintban, a `priceDate` az ellenőrzés napja. Ha nincs magyar megerősítés, állítsd a `verified` és az `available` mezőt `false` értékre.
 3. A méretek egész milliméterben értendők. Az előlapok szélessége és magassága a névleges modulméret, így a hézagok nem változtatják meg az oszlop összmagasságát. A `d` az előlap vastagsága. Az üvegajtók 20 mm-es vastagsága, egyes polcok, lábak és fogantyúk hiányzó keresztmetszeti méretei, a színminták és a felületi profilok látványtervezési közelítések. A nem ábrázolt vasalatoknál a 0 hiányzó méretet jelent. A polcok közötti 100 mm-es tervezési érték a választható darabszámot korlátozza.
 4. Új színhez bővítsd a `finishes`, új előlapcsaládhoz a `frontLines` tömböt. A `types` a használati módokat, a `frameDepth` és a `frontHeight` a kompatibilitást, a `packSize` a csomagonkénti darabszámot jelöli. A közös mennyiségi szabályok a `rules` mezőben találhatók.
 5. Frissítsd a `catalogVersion` értékét, majd futtasd az `npm test` és az `npm run build` parancsot. A közzétett alkalmazás az új builddel kapja meg a változásokat.

@@ -5,7 +5,9 @@ import { dimensions, shelfHeights } from './model'
 import { snapItem } from './geometry'
 import { openingTitle, snapOpening } from './openings'
 import { OpeningFace, OpeningMaterials } from './OpeningDrawing'
-import type { Item, Opening, Point, Project, Protrusion, Section, Unit, Wall } from './types'
+import { decorName, direction, dragDecor, type PlacedDecor, rotatePoint } from './decor'
+import { DecorFace } from './DecorDrawing'
+import type { Decor, Item, Opening, Point, Project, Protrusion, Section, Unit, Wall } from './types'
 
 function Face({ section, unit, column }: { section: Section; unit: Unit; column: number }) {
   const part = frontOf(section)
@@ -88,12 +90,12 @@ const limit = (k: number) => Math.min(7, Math.max(.45, k))
 const origin = { zoom: 1, x: 0, y: 0 }
 
 type Props = {
-  project: Project; wall: Wall; colliding: Set<string>; selected: string | null
+  placed:PlacedDecor[]; project: Project; wall: Wall; walls:Wall[]; onDecor:(d:Decor)=>void; colliding: Set<string>; selected: string | null
   onSelect: (id: string | null) => void; onChange: (item: Item) => void
   onOpeningChange: (opening: Opening) => void; onProtrusionChange: (p: Protrusion) => void; preview: boolean
 }
 
-export function Elevation({ project, wall, colliding, selected, onSelect, onChange, onOpeningChange, onProtrusionChange, preview }: Props) {
+export function Elevation({ placed, project, wall, walls, onDecor, colliding, selected, onSelect, onChange, onOpeningChange, onProtrusionChange, preview }: Props) {
   const [camera, setCamera] = useState<Camera>(origin)
   const pointers = useRef(new Map<number, Point>()).current
   const w = wall.lengthMm, h = project.room.ceilingHeightMm
@@ -102,7 +104,9 @@ export function Elevation({ project, wall, colliding, selected, onSelect, onChan
   const items = [...protrusions, ...openings, ...project.objects].filter(o => o.wallId === wall.id).sort((a,b) =>
     Number(a.id === selected) - Number(b.id === selected) ||
     Number(a.kind === 'topPanel') - Number(b.kind === 'topPanel'))
-  const drag = useRef<{ item?: typeof items[number]; start: Point; camera: Camera; distance?: number } | null>(null)
+  const mounted = placed.filter(({item})=>item.wallId===wall.id ||
+    (item.supportId && items.some(o=>o.id===item.supportId)))
+  const drag = useRef<{ decor?:Decor; item?: typeof items[number]; start: Point; camera: Camera; distance?: number } | null>(null)
   const point = (e: PointerEvent<SVGSVGElement>) =>
     new DOMPoint(e.clientX, e.clientY).matrixTransform(e.currentTarget.getScreenCTM()!.inverse())
   function down(e: PointerEvent<SVGSVGElement>) {
@@ -114,9 +118,9 @@ export function Elevation({ project, wall, colliding, selected, onSelect, onChan
       drag.current = { camera, start: midpoint(a,b), distance: distance(a,b) }
       return
     }
-    const target = (e.target as Element).closest<SVGGElement>('[data-item], [data-opening], [data-protrusion]')
+    const target = (e.target as Element).closest<SVGGElement>('[data-item], [data-opening], [data-protrusion], [data-decor]')
     const id = target?.dataset.item ?? target?.dataset.opening ?? target?.dataset.protrusion
-    drag.current = { item: items.find(o => o.id === id), start: a, camera }
+    drag.current = { decor:mounted.find(p=>p.item.id===target?.dataset.decor)?.item, item: items.find(o => o.id === id), start: a, camera }
   }
   function move(e: PointerEvent<SVGSVGElement>) {
     const d = drag.current
@@ -134,6 +138,13 @@ export function Elevation({ project, wall, colliding, selected, onSelect, onChan
     const mm = 1 / (e.currentTarget.getScreenCTM()!.a * camera.zoom)
     if (distance(p, d.start) < 3 * mm * camera.zoom) return
     const dx = (p.x-d.start.x) / camera.zoom, dy = (p.y-d.start.y) / camera.zoom
+    if (d.decor && !preview) {
+      const delta = rotatePoint(dx,0,direction(wall))
+      const next = dragDecor(d.decor,project,walls,delta.x,delta.y,mm*12)
+      next.y = d.decor.wallId ? Math.max(0,Math.round(d.decor.y-dy)) : d.decor.y
+      onDecor(next)
+      return
+    }
     if (!d.item || preview) {
       setCamera({ ...camera, x: d.camera.x + dx*camera.zoom, y: d.camera.y + dy*camera.zoom })
       return
@@ -151,7 +162,7 @@ export function Elevation({ project, wall, colliding, selected, onSelect, onChan
   function up(e: PointerEvent<SVGSVGElement>) {
     const d = drag.current
     if (d && !d.distance && e.type === 'pointerup' &&
-      (d.item || distance(point(e), d.start) * e.currentTarget.getScreenCTM()!.a < 6)) onSelect(d.item?.id ?? null)
+      (d.decor || d.item || distance(point(e), d.start) * e.currentTarget.getScreenCTM()!.a < 6)) onSelect(d.decor?.id ?? d.item?.id ?? null)
     pointers.delete(e.pointerId)
     drag.current = null
   }
@@ -194,6 +205,18 @@ export function Elevation({ project, wall, colliding, selected, onSelect, onChan
               stroke={red ? '#de1721' : selected === item.id ? '#315ce8' : 'transparent'} strokeWidth={red || selected === item.id ? 3 : 0} vectorEffect="non-scaling-stroke"/>
             {panel && <line x2={box.w} y1={box.h/2} y2={box.h/2} stroke="transparent"
               strokeWidth="22" vectorEffect="non-scaling-stroke"/>}
+          </g>
+        })}
+        {mounted.map(p=>{
+          const x = rotatePoint(p.x-wall.start.x,p.y-wall.start.y,-direction(wall)).x
+          const red = colliding.has(p.item.id)
+          const projected = Math.abs(Math.cos(p.item.rotationDeg*Math.PI/180))*p.w + Math.abs(Math.sin(p.item.rotationDeg*Math.PI/180))*p.d
+          return <g key={p.item.id} data-decor={p.item.id} transform={`translate(${x-projected/2} ${h-p.bottom-p.h}) scale(${projected/p.w} 1)`}
+            role="button" aria-label={decorName(p.item)} cursor={preview?'pointer':'grab'} tabIndex={0}
+            onKeyDown={e=>{ if(e.key===' '||e.key==='Enter'){ e.preventDefault();onSelect(p.item.id) } }}>
+            <DecorFace p={p}/>
+            <rect width={p.w} height={p.h} fill={red?'#fa2032af':'transparent'} strokeWidth={3}
+              stroke={red?'#de1721':selected===p.item.id?'#315ce8':'transparent'} vectorEffect="non-scaling-stroke"/>
           </g>
         })}
       </g>

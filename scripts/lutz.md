@@ -1,0 +1,9 @@
+# Magyarországi mömax és XXXLutz szőnyegek
+
+Az ellenőrzéshez telepítsd a projekt függőségeit és a Playwright Chromiumot. A projekt gyökeréből futtatott `node scripts/lutz.mjs` külön ellenőrzi a két áruházat. A `--store lutz` és a `--store moemax` kapcsolóval csak a kiválasztott áruházat vizsgálja. A rövid összesítés ellenőrzése után a `--write` kapcsolóval ismételve frissítheted a `src/stock/<áruház>.json` fájlt. Utána futtasd az `npm test -- tests/lutz.test.ts` parancsot.
+
+A `scripts/lutz-candidates.json` az ellenőrzendő termékek jegyzéke. Az alkalmazás ezt nem tölti be. Csak az egyedi magyar termékoldal linkjét add meg. Az utolsó tíz számjegy a cikkszám. A méretek milliméterben értendők. A vastagsághoz lehetőség szerint a megadott szálmagasságot használd. A színek és a minták közelítőek. A méretnek és a színnek egyeznie kell. A frissítéshez bruttó forintár és pozitív áruházi készletjelzés szükséges. A program a helykeresőben Budapestet választja, ha van ilyen lehetőség.
+
+Ha kézzel kell kiválasztani az áruházat, a nyilvános magyar termékoldalon válassz egy magyarországi üzletet. Másold ki a látható szöveget a cikkszámtól a szállítási és elviteli adatok végéig. Őrizd meg a sortöréseket. Termékenként készíts UTF-8 kódolású fájlt a projekten kívül, `<áruház>-<cikkszám>.txt` néven. Az első sorba a mai budapesti dátumot írd `ÉÉÉÉ-HH-NN` formában, a másodikba a termék pontos hivatkozását, a harmadiktól kezdve pedig a kimásolt szöveget. A fájlba ne kerüljön fiókadat, cím vagy munkamenet-azonosító. Az ellenőrzést a `node scripts/lutz.mjs --store lutz --pages <könyvtár>` paranccsal indíthatod.
+
+Ha egy korábbi aktív termék ellenőrzése kimarad, az oldal nem érhető el, egyetlen cikk sem igazolható, vagy a készleten lévő változatok száma a korábbi felénél kisebb, a program érintetlenül hagyja az áruház fájlját. Sikeres frissítés után a korábban elérhető, azóta elfogyott tételek `available: false` jelöléssel megmaradnak a mentett tervekhez.

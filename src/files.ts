@@ -1,5 +1,7 @@
 import { catalog, frameOf, frontsFor, legs, runnersFor, shelfRange, shelvesFor, stacks } from './catalog'
 import { solveRoom } from './geometry'
+import { names, onTop } from './decor'
+import { productFor } from './products'
 import { usablePolygon } from './floorGeometry'
 import { openingFinishes } from './openings'
 import type { Article, FloorArea, Item, Opening, Project, Wall } from './types'
@@ -50,6 +52,12 @@ function validArea(area: FloorArea, walls: Wall[]) {
       !Array.isArray(points) || points.length > 256 ||
       !points.every(p => Number.isFinite(p.x) && Number.isFinite(p.y)) ||
       !usablePolygon(points,walls,[])) return false
+  if (area.mode !== undefined && !['free','lengths','locked'].includes(area.mode)) return false
+  if (area.reference !== undefined && (!mm(area.reference) || area.reference < 0 || area.reference >= points.length)) return false
+  for (const mask of [area.fixedLengths,area.fixedAngles]) {
+    if (mask !== undefined && (!Array.isArray(mask) || mask.length !== points.length ||
+      !mask.every(value => typeof value === 'boolean'))) return false
+  }
   if (shape === 'polygon') return true
   if (shape !== 'rectangle' || points.length !== 4) return false
   const [a,b,c,d] = points
@@ -73,8 +81,33 @@ export function parseProject(text: string): Project | null {
         !Array.isArray(areas) || !areas.every(a => validArea(a,walls)) ||
         (p.display.showAreas !== undefined && typeof p.display.showAreas !== 'boolean') ||
         (p.display.showDoorSwings !== undefined && typeof p.display.showDoorSwings !== 'boolean')) return null
-    const ids = [...p.objects,...openings,...protrusions,...areas].map(o => o.id)
+    if (p.display.showAreaLabels!==undefined && typeof p.display.showAreaLabels!=='boolean') return null
+    const decor=p.decor??[]
+    if (p.decor===null || !Array.isArray(decor) || !decor.every(o=>{
+      if (typeof o.kind!=='string' || !Object.hasOwn(names,o.kind) ||
+          ![o.x,o.y,o.rotationDeg].every(x=>Number.isFinite(x)&&Math.abs(x)<Number.MAX_SAFE_INTEGER) ||
+          [o.extended,o.linked,o.snap].some(v=>v!==undefined&&typeof v!=='boolean')) return false
+      if (o.kind==='tv' && (!Number.isFinite(o.inches)||o.inches!<1||o.inches!>1000)) return false
+      if (o.wallId!==undefined && (o.kind!=='tv'||o.supportId!==undefined||o.rotationDeg!==0||o.y<0||!walls.some(w=>w.id===o.wallId))) return false
+      if (onTop(o.kind) && !o.supportId) return false
+      if (o.supportId!==undefined && (!(onTop(o.kind)||o.kind==='tv') || !p.objects.some(i=>i.id===o.supportId))) return false
+      if (o.tableId!==undefined && (o.kind!=='chair'||!decor.some(t=>t.id===o.tableId&&t.kind==='table'))) return false
+      if (o.kind==='rug'||o.kind==='beanbag') {
+        const product=productFor(o.sku)
+        return !!product && !!product.model===(o.kind==='beanbag')
+      }
+      return o.sku===undefined
+    })) return null
+    const ids = [...p.objects,...openings,...protrusions,...areas,...decor].map(o => o.id)
     if (ids.some(id => typeof id !== 'string' || !id || id === 'couch') || new Set(ids).size !== ids.length) return null
+    const { plan, walk } = p
+    if (plan !== undefined && (!Number.isFinite(plan.rotationDeg) || plan.rotationDeg < 0 || plan.rotationDeg >= 360 ||
+      (plan.wallId !== undefined && !walls.some(w => w.id === plan.wallId)) ||
+      (plan.flipped !== undefined && typeof plan.flipped !== 'boolean'))) return null
+    if (walk !== undefined && (![walk.x,walk.y,walk.yawDeg,walk.pitchDeg,walk.fovDeg].every(Number.isFinite) ||
+      !mm(walk.eyeMm) || walk.eyeMm < 100 || walk.yawDeg < 0 || walk.yawDeg >= 360 || Math.abs(walk.pitchDeg) > 89 ||
+      walk.fovDeg < 30 || walk.fovDeg > 100)) return null
+    if (p.couch.removed !== undefined && typeof p.couch.removed !== 'boolean') return null
     const { xMm, yMm, rotationDeg, shape: s } = p.couch
     if (!mm(xMm) || !mm(yMm) || !Number.isFinite(rotationDeg) || s.type !== 'L' ||
       ![s.widthMm, s.depthMm, s.chaiseWidthMm, s.chaiseDepthMm, s.seatHeightMm, s.backHeightMm, s.armHeightMm, s.armWidthMm]

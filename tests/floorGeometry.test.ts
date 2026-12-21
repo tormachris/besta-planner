@@ -136,7 +136,7 @@ describe('floor annotations', () => {
     expect(placeRectangle(walls,[block],6000,4500)).toBeNull()
   })
 
-  it('preserves dimensions, relative placement and flush ends when enlarging the room', () => {
+  it('scales floor areas uniformly and preserves openings and flush ends when enlarging the room', () => {
     const right = { ...bump, id:'right', offsetMm:5200 }
     const before = { ...room, protrusions:[bump,right], areas:[area], openings:[makeOpening('single-door','B',900)] }
     const after = rectangle(9000,9000)
@@ -146,7 +146,20 @@ describe('floor annotations', () => {
     const placed = result.areas![0].points
     expect(labelPoint(placed).x).toBeCloseTo(2250)
     expect(labelPoint(placed).y).toBeCloseTo(3000)
-    expect(areaM2(placed)).toBeCloseTo(1)
+    expect(areaM2(placed)).toBeCloseTo(2.25)
+  })
+
+  it('shrinks all editing modes with the narrower room even when the previous size would fit', () => {
+    const modes = ['free','lengths','locked'] as const
+    const before = { ...room, areas:modes.map(mode => ({ ...area,id:mode,mode })) }
+    const after = rectangle(4800,4500)
+    const result = resizeFeatures(before,after,solveRoom(after)!)
+    expect(result.areas?.map(a => a.mode)).toEqual(modes)
+    for (const a of result.areas!) {
+      expect(areaM2(a.points)).toBeCloseTo(.64)
+      expect(labelPoint(a.points).x).toBeCloseTo(1200)
+      expect(labelPoint(a.points).y).toBeCloseTo(1500)
+    }
   })
 
   it('keeps the saved plan usable when a room shrinks behind a full-width obstruction', () => {

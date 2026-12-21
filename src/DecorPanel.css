@@ -1,0 +1,30 @@
+.furnish-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px }
+.furnish-grid button,.add-object { border: 1px solid var(--border); min-height: 46px; gap: 7px; padding: 0 8px; font-size: 13px; justify-content: flex-start }
+.furnish-grid svg,.contents summary svg { color: var(--blue); width: 18px }
+.furnish-grid [aria-expanded=true],.shop-search [aria-expanded=true] { border-color: var(--blue); color: var(--blue); background: #eff3ff }
+.add-object small { color: var(--muted); margin-left: auto }
+.add-object svg:last-child,.contents summary svg:last-child { margin-left: auto }
+.add-object small + svg:last-child { margin-left: 0 }
+.contents summary { display: flex; align-items: center; gap: 8px; cursor: pointer; min-height: 40px; font-weight: 750 }
+.contents summary::-webkit-details-marker { display: none }
+.contents[open] summary svg:last-child { transform: rotate(180deg) }
+.contents h3 { margin: 15px 0 6px; font-size: 13px; color: var(--muted) }
+.contents button { display: block; min-height: 40px; text-align: left; width: 100%; padding: 6px }
+.contents button:hover { background: var(--soft) }
+.conflict,.store-list td small { color: #b31b32 }
+.mount-tv { width: 100%; margin-top: 16px }
+.door-sizes.tv-sizes { display: grid; grid-template-columns: repeat(4,1fr) }
+.store-list { margin-top: 24px }
+.store-list a,.opening-controls a { color: #274c9b; text-underline-offset: 3px; overflow-wrap: anywhere }
+.store-list td small { display: block }
+.store-list .row small { text-align: right }
+.grand-total { margin-top: 26px; text-align: right }
+.scroll > .switch { width: 100% }
+.shop-loading { position: fixed; inset: 0; z-index: 4; background: #ffffffdf; display: grid; place-content: center }
+@media (max-width: 1070px) and (min-width: 991px) {
+  .brand strong { font-size: 17px }
+  .menu-toggle span { display: none }
+}
+@media (max-width: 905px) and (min-width: 761px) {
+  .brand strong { display: none }
+}

@@ -2,11 +2,10 @@ import { useEffect, useImperativeHandle, useRef, type Ref } from 'react'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
-import { dimensions } from './model'
-import { makeCouch, makeItem } from './furniture3d'
-import { makeFloor, makeWall, wallAngle } from './shell3d'
-import { Materials } from './materials3d'
-import type { Project, Wall } from './types'
+import { RoomModel } from './roomModel3d'
+import { wallAngle } from './shell3d'
+import { applyWalkPose, destinationMark, floorPicker, walkInput, zoomFov } from './walkCamera'
+import type { Project, WalkBridge, Wall } from './types'
 
 export type CameraControls = { zoomBy: (factor: number) => void; reset: () => void }
 type View = {
@@ -14,35 +13,13 @@ type View = {
   walls: Wall[]
   colliding: Set<string>
   activeWall: string
+  visible: boolean
+  walk?: WalkBridge
   onUnavailable?: () => void
   controlsRef?: Ref<CameraControls>
 }
 
-function disposeScene(scene: THREE.Scene) {
-  const materials = new Set<THREE.Material>()
-  const textures = new Set<THREE.Texture>()
-  scene.traverse(object => {
-    if (object instanceof THREE.Mesh || object instanceof THREE.LineSegments) {
-      object.geometry.dispose()
-      for (const mat of [object.material].flat()) materials.add(mat)
-    }
-    if (object instanceof THREE.Sprite) materials.add(object.material)
-    if (object instanceof THREE.DirectionalLight) object.dispose()
-  })
-  for (const material of materials) {
-    for (const value of Object.values(material)) {
-      if (value instanceof THREE.Texture) textures.add(value)
-    }
-    material.dispose()
-  }
-  for (const texture of textures) {
-    texture.dispose()
-    // Release the backing stores promptly on devices with tight canvas limits.
-    if (texture.image instanceof HTMLCanvasElement) texture.image.width = texture.image.height = 0
-  }
-}
-
-function lightScene(scene: THREE.Scene, renderer: THREE.WebGLRenderer, centre: THREE.Vector3, radius: number) {
+function lightScene(scene: THREE.Scene, renderer: THREE.WebGLRenderer) {
   const studio = new RoomEnvironment()
   const generator = new THREE.PMREMGenerator(renderer)
   const reflections = generator.fromScene(studio, 0, .1, 100, { size: 128 })
@@ -52,20 +29,24 @@ function lightScene(scene: THREE.Scene, renderer: THREE.WebGLRenderer, centre: T
   scene.environmentIntensity = .32
 
   const sun = new THREE.DirectionalLight('#fff9f0', 1.62)
-  sun.target.position.copy(centre)
-  sun.position.set(.52, 1, .76).multiplyScalar(radius * 2).add(centre)
   sun.castShadow = true
   const shadow = sun.shadow
   shadow.mapSize.set(2048, 2048)
   shadow.bias = -.00012
   shadow.normalBias = 2
   shadow.radius = 4
-  Object.assign(shadow.camera, {
-    left: -radius, right: radius, top: radius, bottom: -radius, near: 10, far: radius * 5,
-  })
-  shadow.camera.updateProjectionMatrix()
   scene.add(sun, sun.target, new THREE.HemisphereLight('#f4f8ff', '#e3dcd4', 1.31))
-  return reflections
+  return {
+    reflections,
+    fit(centre: THREE.Vector3, radius: number) {
+      sun.target.position.copy(centre)
+      sun.position.set(.52, 1, .76).multiplyScalar(radius * 2).add(centre)
+      Object.assign(shadow.camera, {
+        left: -radius, right: radius, top: radius, bottom: -radius, near: 10, far: radius * 5,
+      })
+      shadow.camera.updateProjectionMatrix()
+    },
+  }
 }
 
 // Fit the projected silhouette of the cutaway to the available space, allowing
@@ -101,7 +82,7 @@ function fit(camera: THREE.PerspectiveCamera, controls: OrbitControls, vertices:
   controls.update()
 }
 
-function mount(host: HTMLDivElement, { project, walls, colliding, activeWall }: View) {
+function mount(host: HTMLDivElement) {
   const canvas = document.createElement('canvas')
   const context = canvas.getContext('webgl2', { antialias: true, alpha: true })
   if (!context) return null
@@ -115,101 +96,170 @@ function mount(host: HTMLDivElement, { project, walls, colliding, activeWall }: 
   renderer.shadowMap.needsUpdate = true
 
   const scene = new THREE.Scene()
-  const palette = new Materials()
-  const floor = makeFloor(project, walls)
-  scene.add(floor.mesh, makeCouch(project.couch, palette, colliding.has('couch')))
-  const floorVertices: THREE.Vector3[] = []
-  const wallMeshes = walls.map((wall, index) => {
-    const { mesh, paint, cutaway } = makeWall(project, wall, walls[(index + walls.length - 1) % walls.length], palette, colliding)
-    scene.add(mesh)
-    const normal = new THREE.Vector3(0, 0, 1).applyQuaternion(mesh.quaternion)
-    const inside = new THREE.Plane().setFromNormalAndCoplanarPoint(normal, mesh.position)
-    const base = mesh.position.clone().setY(-80)
-    floorVertices.push(base)
-    const top = base.clone().setY(project.room.ceilingHeightMm)
-    const end = new THREE.Vector3(wall.end.x, top.y, wall.end.y)
-    return { cutaway, inside, paint, corners: [top, end] }
-  })
-  for (const item of project.objects) {
-    const wall = walls.find(w => w.id === item.wallId)
-    if (!wall) continue
-    const cabinet = makeItem(item, palette, colliding.has(item.id))
-    cabinet.rotation.y = -wallAngle(wall)
-    cabinet.position.set(wall.start.x, dimensions(item, project.objects).bottom, wall.start.y)
-    cabinet.translateX(item.offsetMm)
-    scene.add(cabinet)
-  }
-  const bounds = new THREE.Box3().setFromPoints(floorVertices)
-  bounds.max.y = project.room.ceilingHeightMm
-  const centre = bounds.getCenter(new THREE.Vector3())
-  const radius = bounds.getSize(new THREE.Vector3()).length() * .54
-  const reflections = lightScene(scene, renderer, centre, radius)
-
-  const camera = new THREE.PerspectiveCamera(32, 1, 40, radius * 70)
+  const backing = new THREE.Color('#a69f96')
+  const model = new RoomModel(scene)
+  const light = lightScene(scene, renderer)
+  const camera = new THREE.PerspectiveCamera(32, 1, 40)
+  const visitor = new THREE.PerspectiveCamera(68, 1, 12)
   const controls = new OrbitControls(camera, canvas)
   controls.minDistance = 150
-  controls.maxDistance = radius * 50
   controls.maxPolarAngle = Math.PI * .49
-  controls.enableDamping = false
   controls.zoomToCursor = true
+  const mark = destinationMark()
+  scene.add(mark)
+  const pick = floorPicker(visitor, model.blockers)
+  let visible = false
+  let walk: WalkBridge | undefined
+  let unsubscribe: (() => void) | undefined
+  let detach: (() => void) | undefined
+  let activeWall = ''
+  let angle = 0
   let moved = false
   let frame = 0
+  let width = 0, height = 0
+  let display: Project['display'] | undefined
+  let orbitDrawn = false
+
   const render = () => {
     frame = 0
-    for (const { cutaway, inside } of wallMeshes) cutaway(inside.distanceToPoint(camera.position) > 0)
-    renderer.render(scene, camera)
+    if (!visible) return
+    for (const { cutaway, inside } of model.panels) cutaway(!!walk || inside.distanceToPoint(camera.position) > 0)
+    renderer.render(scene, walk ? visitor : camera)
+    orbitDrawn = !walk
   }
-  const schedule = () => { if (!frame) frame = requestAnimationFrame(render) }
+  const schedule = () => {
+    orbitDrawn = false
+    if (visible && !frame) frame = requestAnimationFrame(render)
+  }
   controls.addEventListener('change', schedule)
   controls.addEventListener('start', () => { moved = true })
-  const resize = () => {
-    const width = host.clientWidth, height = host.clientHeight
-    if (!width || !height) return
-    renderer.setSize(width, height)
-    camera.aspect = width / height
-    camera.updateProjectionMatrix()
-    floor.resizeLabels(camera, height)
-    if (!moved) {
-      const angle = wallAngle(walls.find(w => w.id === activeWall) ?? walls[0])
+
+  const updatePose = () => {
+    if (!walk) return
+    applyWalkPose(visitor, walk.getPose())
+    mark.visible = false
+    schedule()
+  }
+
+  function setWalk(next?: WalkBridge) {
+    const orbit = visible && !next
+    if (controls.enabled !== orbit) {
+      controls.enabled = orbit
+      if (orbit) controls.connect(canvas)
+      else controls.disconnect()
+    }
+    if (walk === next) return
+    unsubscribe?.()
+    if (walk?.getPose !== next?.getPose) {
+      detach?.()
+      detach = unsubscribe = undefined
+    }
+    walk = next
+    // Keep fine joints at grazing angles in the shadow colour of the room.
+    scene.background = walk ? backing : null
+    if (walk) {
+      unsubscribe = walk.subscribe(updatePose)
+      updatePose()
+      detach ??= walkInput({
+        canvas, pick, session: () => walk!,
+        hover(target) {
+          if (!target && !mark.visible) return
+          if (target) mark.position.set(target.x, 6 + model.floorHeight(target.x, target.y), target.y)
+          mark.visible = !!target
+          schedule()
+        },
+      })
+    }
+  }
+
+  function resize(force = false) {
+    if (!visible || !host.clientWidth || !host.clientHeight) return
+    if (width !== host.clientWidth || height !== host.clientHeight) {
+      width = host.clientWidth
+      height = host.clientHeight
+      renderer.setSize(width, height)
+      visitor.aspect = camera.aspect = width / height
+      visitor.updateProjectionMatrix()
+      camera.updateProjectionMatrix()
+    } else if (!force) return
+    model.resizeLabels(camera, height)
+    if (!walk && !moved) {
+      const floorVertices = model.panels.map(w => w.base)
       fit(camera, controls, floorVertices, angle)
-      const visible = wallMeshes.filter(w => w.inside.distanceToPoint(camera.position) > 0)
-      fit(camera, controls, [...floorVertices, ...visible.flatMap(w => w.corners)], angle)
+      const facing = model.panels.filter(w => w.inside.distanceToPoint(camera.position) > 0)
+      fit(camera, controls, [...floorVertices, ...facing.flatMap(w => w.corners)], angle)
     }
     schedule()
   }
-  const observer = new ResizeObserver(resize)
+  const observer = new ResizeObserver(() => resize())
   observer.observe(host)
-  resize()
-
+  canvas.addEventListener('webglcontextrestored', schedule)
   return {
-    face(wallId: string) {
-      if (wallId === activeWall) return
-      activeWall = wallId
-      moved = false
-      resize()
+    sync(view: View) {
+      const wasVisible = visible
+      visible = view.visible
+      if (!visible) {
+        setWalk()
+        cancelAnimationFrame(frame)
+        frame = 0
+        return
+      }
+      const { project, walls, colliding } = view
+      const { edited, newRoom, changed } = model.sync(project, walls, colliding, view.walk)
+      if (newRoom) {
+        const bounds = new THREE.Box3().setFromPoints(model.panels.map(w => w.base))
+        bounds.max.y = project.room.ceilingHeightMm
+        const radius = bounds.getSize(new THREE.Vector3()).length() * .54
+        light.fit(bounds.getCenter(new THREE.Vector3()), radius)
+        camera.far = visitor.far = radius * 70
+        camera.updateProjectionMatrix()
+        visitor.updateProjectionMatrix()
+        controls.maxDistance = radius * 50
+      }
+      if (edited) renderer.shadowMap.needsUpdate = true
+      const face = newRoom || activeWall !== view.activeWall
+      if (face) {
+        activeWall = view.activeWall
+        angle = wallAngle(walls.find(w => w.id === activeWall) ?? walls[0])
+        moved = false
+      }
+      const changedMode = !!walk !== !!view.walk
+      setWalk(view.walk)
+      // Showing the unchanged canvas reuses its last composited image. Any
+      // pending camera move, context restore, edit or size change redraws it.
+      const reuse = !wasVisible && orbitDrawn && !walk && !changed && !face && display === project.display
+      display = project.display
+      if (!wasVisible || changedMode || face || edited) resize(!reuse)
+      else schedule()
     },
     zoomBy(factor: number) {
+      if (walk) {
+        walk.stop()
+        walk.change({ fovDeg: zoomFov(walk.getPose().fovDeg, factor) }, true)
+        return
+      }
       moved = true
       camera.position.sub(controls.target).divideScalar(factor).add(controls.target)
       controls.update()
     },
     reset() {
+      if (walk) {
+        walk.stop()
+        walk.change({ pitchDeg: 0, fovDeg: 68 }, true)
+        return
+      }
       moved = false
-      resize()
-    },
-    paint({ wallColor, floorColor, showDoorSwings, showAreas }: Project['display']) {
-      floor.color.set(floorColor)
-      floor.swings.visible = !!showDoorSwings
-      floor.areas.visible = showAreas !== false
-      for (const wall of wallMeshes) wall.paint(wallColor)
-      schedule()
+      resize(true)
     },
     dispose() {
+      visible = false
+      setWalk()
       observer.disconnect()
+      canvas.removeEventListener('webglcontextrestored', schedule)
       cancelAnimationFrame(frame)
       controls.dispose()
-      disposeScene(scene)
-      reflections.dispose()
+      model.dispose()
+      light.reflections.dispose()
       renderer.dispose()
       renderer.forceContextLoss()
       canvas.remove()
@@ -220,17 +270,22 @@ function mount(host: HTMLDivElement, { project, walls, colliding, activeWall }: 
 export default function Room3D(view: View) {
   const host = useRef<HTMLDivElement>(null)
   const viewport = useRef<ReturnType<typeof mount>>(null)
-  const { project, activeWall } = view
   useImperativeHandle(view.controlsRef, () => ({
     zoomBy: factor => viewport.current?.zoomBy(factor),
     reset: () => viewport.current?.reset(),
   }), [])
   useEffect(() => {
-    viewport.current = mount(host.current!, view)
-    if (!viewport.current) view.onUnavailable?.()
-    return () => viewport.current?.dispose()
-  }, [project.room, project.objects, project.couch])
-  useEffect(() => viewport.current?.face(activeWall), [activeWall])
-  useEffect(() => viewport.current?.paint(project.display), [project.display])
-  return <div ref={host} role="img" aria-label="A nappali térbeli nézete" style={{ width: '100%', height: '100%', overflow: 'hidden', touchAction: 'none' }} />
+    if (view.visible && !viewport.current) {
+      viewport.current = mount(host.current!)
+      if (!viewport.current) view.onUnavailable?.()
+    }
+    viewport.current?.sync(view)
+  }, [view.visible, view.walk, view.activeWall, view.walls, view.colliding,
+    view.project.room, view.project.objects, view.project.couch, view.project.decor, view.project.display])
+  useEffect(() => () => {
+    viewport.current?.dispose()
+    viewport.current = null
+  }, [])
+  return <div ref={host} role="img" aria-label={view.walk ? 'Bejárás saját nézőpontból' : 'A nappali térbeli nézete'}
+    style={{ width: '100%', height: '100%', overflow: 'hidden', touchAction: 'none' }} />
 }

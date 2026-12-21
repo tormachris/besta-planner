@@ -8,20 +8,43 @@ import type { Couch, Handle, Item, Leg, Unit } from './types'
 
 type XYZ = [number, number, number]
 
+// RoundedBoxGeometry expands a BoxGeometry's index before shaping its corners.
+// Each side has its own normals and UVs. Restore only the original shared
+// vertices on that side, keeping seams and all triangle positions exact.
+function roundedBox(w: number, h: number, d: number, radius: number, segments: number) {
+  const source = new RoundedBoxGeometry(w, h, d, segments, radius)
+  const divisions = segments * 2 + 1
+  const box = new THREE.BoxGeometry(1, 1, 1, divisions, divisions, divisions)
+  const index = box.index!.array
+  for (const name of ['position', 'normal', 'uv']) {
+    const from = source.getAttribute(name) as THREE.BufferAttribute
+    const to = box.getAttribute(name) as THREE.BufferAttribute
+    for (let i = 0; i < index.length; i++) to.copyAt(index[i], from, i)
+  }
+  return box
+}
+
 // Build each piece from its back, bottom, left corner in mm. The assembled
 // geometry costs only one draw call per finish, even for an entire cabinet.
 export class Piece {
   private seams: number[] = []
   private parts = new Map<THREE.Material, THREE.BufferGeometry[]>()
+  private rounded = new Map<string, THREE.BufferGeometry>()
 
-  private part(material: THREE.Material, geometry: THREE.BufferGeometry) {
+  private shape(w: number, h: number, d: number, radius: number, segments: number) {
+    const key = [w, h, d, radius, segments].join()
+    if (!this.rounded.has(key)) this.rounded.set(key, roundedBox(w, h, d, radius, segments))
+    return new THREE.BufferGeometry().copy(this.rounded.get(key)!)
+  }
+
+  part(material: THREE.Material, geometry: THREE.BufferGeometry) {
     if (!this.parts.has(material)) this.parts.set(material, [])
-    this.parts.get(material)!.push(geometry.index ? geometry.toNonIndexed() : geometry)
+    this.parts.get(material)!.push(geometry)
   }
 
   box(material: THREE.Material, [x, y, z]: XYZ, [w, h, d]: XYZ, radius = 0, tilt = 0) {
     const geometry = radius
-      ? new RoundedBoxGeometry(w, h, d, radius > 8 ? 3 : 1, radius)
+      ? this.shape(w, h, d, radius, radius > 8 ? 3 : 1)
       : new THREE.BoxGeometry(w, h, d)
     geometry.rotateX(tilt)
     this.part(material, geometry.translate(x + w / 2, y + h / 2, z + d / 2))
@@ -31,7 +54,7 @@ export class Piece {
   // letting the fabric roll over a much softer front edge.
   pad(material: THREE.Material, [x, y, z]: XYZ, [w, h, d]: XYZ, [rx, ry, rz]: XYZ) {
     if (w <= 0 || h <= 0 || d <= 0) return
-    const geometry = new RoundedBoxGeometry(w / rx, h / ry, d / rz, 3, 1)
+    const geometry = this.shape(w / rx, h / ry, d / rz, 1, 3)
     geometry.scale(rx, ry, rz)
     this.part(material, geometry.translate(x + w / 2, y + h / 2, z + d / 2))
   }

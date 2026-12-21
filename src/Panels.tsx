@@ -1,4 +1,4 @@
-import { ArrowRight, Check, ChevronRight, DoorOpen, Pentagon, RotateCw, Sofa } from 'lucide-react'
+import { ArrowRight, Check, ChevronRight, DoorOpen, Tags, Pentagon, RotateCw, Sofa } from 'lucide-react'
 import { article, cm, size } from './catalog'
 import { Choices, InspectorActions, titleOf } from './Inspector'
 import { Measure } from './OpeningInspector'
@@ -17,6 +17,13 @@ export function Walls({ walls, active, onWall }: { walls: Wall[]; active: string
   return <div className="wall-buttons" role="group" aria-label="Fal kiválasztása">
     {walls.map(w => <button key={w.id} aria-label={w.id + ' fal'} aria-pressed={active === w.id} onClick={() => onWall(w.id)}>{w.id}</button>)}
   </div>
+}
+
+export function AreaLabels({display,update}:{display:Project['display'];update:(d:Project['display'])=>void}) {
+  return <button className="switch" role="switch" aria-checked={display.showAreaLabels!==false}
+    onClick={()=>update({...display,showAreaLabels:display.showAreaLabels===false})}>
+    <Tags/>Területfeliratok<i/>
+  </button>
 }
 
 export function DisplayPanel({ project, walls, active, onWall, update, preview }: {
@@ -54,6 +61,7 @@ export function DisplayPanel({ project, walls, active, onWall, update, preview }
         onClick={() => update({ ...project.display, showAreas: !(project.display.showAreas ?? true) })}>
         <Pentagon/>Területek megjelenítése<i/>
       </button>
+      <AreaLabels display={project.display} update={update}/>
     </section>
   </>
 }
@@ -75,9 +83,9 @@ export function ProtrusionInspector({ value, height, change, duplicate, remove }
   </>
 }
 
-export function PlanPanel({ project, walls, item, onWall, rotate, selectSofa, setSide, preview, select }: {
+export function PlanPanel({ project, walls, item, onWall, rotate, selectSofa, setSide, preview, select, toggleSofa }: {
   project: Project; walls: Wall[]; item?: Item; onWall: (id: string) => void
-  preview: boolean; select: (id: string) => void
+  preview: boolean; select: (id: string) => void; toggleSofa: () => void
   rotate: () => void; selectSofa: () => void; setSide: (side: 'left' | 'right') => void
 }) {
   return <>
@@ -97,13 +105,16 @@ export function PlanPanel({ project, walls, item, onWall, rotate, selectSofa, se
         <b>{p.wallId}</b> {cm(p.widthMm)} × {cm(p.depthMm)} cm <ChevronRight/>
       </button>)}
     </section>}
-    <fieldset disabled={preview}><section>
+    {project.couch.removed ? !preview && <section>
+      <button className="secondary" onClick={toggleSofa}><Sofa/>Kanapé hozzáadása</button>
+    </section> : <fieldset disabled={preview}><section>
       <button className="sofa-button" onClick={selectSofa}><Sofa/>Apollo L sarokkanapé</button>
       <span>Sarokirány szemből nézve</span>
       <Choices<'left' | 'right'> label="Sarokirány" options={[['left','Balos'],['right','Jobbos']]}
         value={project.couch.shape.side ?? 'left'} onChange={setSide}/>
       <button className="secondary" onClick={rotate}><RotateCw/>90° forgatás</button>
       <span>{cm(project.couch.shape.widthMm)} × {cm(project.couch.shape.chaiseDepthMm)} cm</span>
-    </section></fieldset>
+      {!preview && <button className="secondary" onClick={toggleSofa}>Kanapé eltávolítása</button>}
+    </section></fieldset>}
   </>
 }

@@ -26,7 +26,7 @@ describe('room openings', () => {
     expect(p.room.openings).toHaveLength(4)
     const restored = parseProject(JSON.stringify(p))
     expect(restored).toEqual(p)
-    expect(collisions(p, walls)).toEqual(new Set())
+    expect(collisions(p, solveRoom(p.room)!)).toEqual(new Set())
     const withoutOpenings = parseProject(JSON.stringify({ ...p, room: defaultRoom }))!
     expect(bill(restored!.objects)).toEqual(bill(withoutOpenings.objects))
   })

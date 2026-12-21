@@ -1,5 +1,7 @@
-import { article, catalog, defaultShelf, frameOf, frontOf, frontsFor, legs, shelfRange, shelfSpaces, shelvesFor, stacks } from './catalog'
+import { article, catalog, defaultHardware, defaultShelf, frameOf, frontOf, frontsFor, legs, runnersFor, shelfRange, shelfSpaces, shelvesFor, stacks } from './catalog'
 import { openingPresets, type OpeningPreset } from './openings'
+import { fourChairs } from './decor'
+import { products, sku } from './products'
 import type { Article, Column, Frame, FrontType, Item, Opening, Panel, Pane, Project, Room, Section, Unit, Wall } from './types'
 
 export const newId = () => globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2)
@@ -19,7 +21,8 @@ function blankColumn(frame: Frame): Column {
 export function makeUnit(frame: Frame, wallId: string, offsetMm: number): Unit {
   return {
     id: newId(), kind: 'unit', wallId, offsetMm, mount: 'floor', bottomMm: 0, snap: true,
-    frame: frame.articleNumber, legs: null, handle: null, hinge: 'soft', runner: 'soft',
+    frame: frame.articleNumber, legs: null, handle: null,
+    hinge: defaultHardware(catalog.hinges), runner: defaultHardware(runnersFor(frame)),
     columns: Array.from({ length: frame.w / 600 }, () => blankColumn(frame)),
   }
 }
@@ -164,16 +167,18 @@ export function sampleProject(): Project {
   entrance.finish = 'oak'
   const project = newProject({
     ...defaultRoom,
+    walls:[9680,7250,9680,7250].map((lengthMm,i)=>({id:'ABCD'[i],lengthMm})),
+    cornerAnglesDeg:{...defaultRoom.cornerAnglesDeg,'D/A':90},
     openings: [balcony, fixed, makeOpening('double-window', 'C', 1950), entrance],
     protrusions: [{ id: newId(), wallId: 'A', offsetMm: 0, widthMm: 600, depthMm: 300 }],
     areas: [{
       id: newId(), name: 'Konyha', color: '#078b82', shape: 'polygon', snap: true,
-      points: [{ x: 3800, y: 2370 }, { x: 4730, y: 2370 }, { x: 4730, y: 3940 },
-        { x: 3200, y: 3940 }, { x: 3200, y: 3700 }, { x: 3800, y: 3700 }],
+      points: [{ x: 7680, y: 4750 }, { x: 9680, y: 4750 }, { x: 9680, y: 7250 },
+        { x: 6500, y: 7250 }, { x: 6500, y: 6400 }, { x: 7680, y: 6400 }],
     }],
   })
-  project.couch.xMm = 2250
-  project.couch.yMm = 2670
+  project.couch.xMm = 2700
+  project.couch.yMm = 3150
   const add = (wall: string, x: number, w: number, h: number, colour: string, tv = false) => {
     const frames = catalog.frames.filter(f => f.w === w && f.h === h && f.d === 400 && f.tvBench === tv)
     const unit = makeUnit(frames.find(f => f.finish === colour) ?? frames[0], wall, x)
@@ -217,5 +222,23 @@ export function sampleProject(): Project {
   set(side, 1, [oak(640)])
   const knob = catalog.handles.find(a => a.finish === 'black' && a.shape === 'knob')
   if (knob) side.handle = tall.handle = knob.articleNumber
+  const surround=add('C',5320,600,640,'white')
+  const tabletop=project.objects.find(p=>p.kind==='topPanel')??bench
+  const table={id:newId(),kind:'table' as const,x:6900,y:2830,rotationDeg:0,extended:true,linked:true}
+  project.decor=[
+    {id:newId(),kind:'tv',wallId:'A',inches:55,x:2700,y:650,rotationDeg:0},
+    {id:newId(),kind:'s81',supportId:tabletop.id,x:0,y:45,rotationDeg:0},
+    {id:newId(),kind:'s801',supportId:side.id,x:100,y:0,rotationDeg:-18},
+    {id:newId(),kind:'s801',supportId:surround.id,x:0,y:0,rotationDeg:-18},
+    {id:newId(),kind:'s809',x:1200,y:710,rotationDeg:-13},
+    {id:newId(),kind:'s809',x:4200,y:710,rotationDeg:13},
+    {id:newId(),kind:'s810',x:4740,y:270,rotationDeg:0},
+    table,...fourChairs(table),
+  ]
+  const rug=products.find(p=>p.store==='IKEA'&&p.available&&p.articleNumber==='906.193.99')??
+    products.find(p=>!p.model&&p.available&&p.w>=1600&&p.w<=2300&&p.d>=2300&&p.d<=3200)
+  const bag=products.find(p=>p.model==='xl'&&p.available&&p.color==='Narancs')??products.find(p=>p.model&&p.available)
+  if (rug) project.decor.push({id:newId(),kind:'rug',sku:sku(rug),x:2780,y:1680,rotationDeg:90})
+  if (bag) project.decor.push({id:newId(),kind:'beanbag',sku:sku(bag),x:4920,y:5360,rotationDeg:120})
   return project
 }

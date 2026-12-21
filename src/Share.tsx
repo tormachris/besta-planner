@@ -73,7 +73,7 @@ function ShareDialog({ project, close }: { project: Project; close: () => void }
 
   async function share() {
     try {
-      await navigator.share({ title: 'BESTÅ Tervező', url })
+      await navigator.share({ title: 'Szobarista', url })
     } catch (error) {
       if (error instanceof DOMException && error.name === 'AbortError') return
       setMessage('Nem sikerült megosztani a tervet. Másold ki a hivatkozást.')

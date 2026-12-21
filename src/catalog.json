@@ -264,7 +264,8 @@
       "priceHuf": 12000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-feher-30245850/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-feher-30245850/",
+      "available": true
     },
     {
       "articleNumber": "102.473.79",
@@ -281,7 +282,8 @@
       "priceHuf": 12000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-feherre-pacolt-toelgy-hatas-10247379/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-feherre-pacolt-toelgy-hatas-10247379/",
+      "available": true
     },
     {
       "articleNumber": "605.386.01",
@@ -298,7 +300,8 @@
       "priceHuf": 12000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-soetetszuerke-60538601/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-soetetszuerke-60538601/",
+      "available": true
     },
     {
       "articleNumber": "702.458.48",
@@ -315,7 +318,8 @@
       "priceHuf": 9000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-feher-70245848/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-feher-70245848/",
+      "available": true
     },
     {
       "articleNumber": "502.473.77",
@@ -332,7 +336,8 @@
       "priceHuf": 9000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-feherre-pacolt-toelgy-hatas-50247377/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-feherre-pacolt-toelgy-hatas-50247377/",
+      "available": true
     },
     {
       "articleNumber": "205.385.99",
@@ -349,7 +354,8 @@
       "priceHuf": 9000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-soetetszuerke-20538599/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-soetetszuerke-20538599/",
+      "available": true
     },
     {
       "articleNumber": "402.458.40",
@@ -367,7 +373,8 @@
       "priceHuf": 17000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-feher-40245840/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-feher-40245840/",
+      "available": true
     },
     {
       "articleNumber": "602.473.67",
@@ -385,7 +392,8 @@
       "priceHuf": 17000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-feherre-pacolt-toelgy-hatas-60247367/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-feherre-pacolt-toelgy-hatas-60247367/",
+      "available": true
     },
     {
       "articleNumber": "005.385.95",
@@ -403,7 +411,8 @@
       "priceHuf": 17000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-soetetszuerke-00538595/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-soetetszuerke-00538595/",
+      "available": false
     },
     {
       "articleNumber": "002.458.42",
@@ -421,7 +430,8 @@
       "priceHuf": 22000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-feher-00245842/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-feher-00245842/",
+      "available": true
     },
     {
       "articleNumber": "002.473.70",
@@ -439,7 +449,8 @@
       "priceHuf": 22000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-feherre-pacolt-toelgy-hatas-00247370/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-feherre-pacolt-toelgy-hatas-00247370/",
+      "available": true
     },
     {
       "articleNumber": "605.385.97",
@@ -457,7 +468,8 @@
       "priceHuf": 22000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-soetetszuerke-60538597/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-soetetszuerke-60538597/",
+      "available": false
     },
     {
       "articleNumber": "602.459.19",
@@ -474,7 +486,8 @@
       "priceHuf": 9000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-feher-60245919/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-feher-60245919/",
+      "available": true
     },
     {
       "articleNumber": "802.474.13",
@@ -491,7 +504,8 @@
       "priceHuf": 9000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-feherre-pacolt-toelgy-hatas-80247413/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-feherre-pacolt-toelgy-hatas-80247413/",
+      "available": true
     },
     {
       "articleNumber": "505.385.93",
@@ -508,7 +522,8 @@
       "priceHuf": 9000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-soetetszuerke-50538593/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-soetetszuerke-50538593/",
+      "available": true
     },
     {
       "articleNumber": "002.459.17",
@@ -525,7 +540,8 @@
       "priceHuf": 8000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-feher-00245917/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-feher-00245917/",
+      "available": true
     },
     {
       "articleNumber": "802.474.08",
@@ -542,7 +558,8 @@
       "priceHuf": 8000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-feherre-pacolt-toelgy-hatas-80247408/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-feherre-pacolt-toelgy-hatas-80247408/",
+      "available": true
     },
     {
       "articleNumber": "905.385.91",
@@ -559,7 +576,8 @@
       "priceHuf": 8000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-soetetszuerke-90538591/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-soetetszuerke-90538591/",
+      "available": true
     },
     {
       "articleNumber": "102.458.46",
@@ -576,7 +594,8 @@
       "priceHuf": 20000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-feher-10245846/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-feher-10245846/",
+      "available": true
     },
     {
       "articleNumber": "902.473.75",
@@ -593,7 +612,8 @@
       "priceHuf": 20000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-feherre-pacolt-toelgy-hatas-90247375/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-feherre-pacolt-toelgy-hatas-90247375/",
+      "available": true
     },
     {
       "articleNumber": "305.385.89",
@@ -610,7 +630,8 @@
       "priceHuf": 20000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-soetetszuerke-30538589/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-soetetszuerke-30538589/",
+      "available": false
     },
     {
       "articleNumber": "602.458.44",
@@ -627,7 +648,8 @@
       "priceHuf": 16000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-feher-60245844/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-feher-60245844/",
+      "available": true
     },
     {
       "articleNumber": "402.473.73",
@@ -644,7 +666,8 @@
       "priceHuf": 16000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-feherre-pacolt-toelgy-hatas-40247373/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-feherre-pacolt-toelgy-hatas-40247373/",
+      "available": true
     },
     {
       "articleNumber": "605.385.83",
@@ -661,7 +684,8 @@
       "priceHuf": 16000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-soetetszuerke-60538583/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-soetetszuerke-60538583/",
+      "available": true
     },
     {
       "articleNumber": "402.998.90",
@@ -678,7 +702,8 @@
       "priceHuf": 30000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-tv-allvany-feher-40299890/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-tv-allvany-feher-40299890/",
+      "available": true
     },
     {
       "articleNumber": "302.998.95",
@@ -695,7 +720,8 @@
       "priceHuf": 30000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-tv-allvany-feherre-pacolt-toelgy-hatas-30299895/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-tv-allvany-feherre-pacolt-toelgy-hatas-30299895/",
+      "available": true
     },
     {
       "articleNumber": "405.386.16",
@@ -712,7 +738,8 @@
       "priceHuf": 30000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-tv-allvany-soetetszuerke-40538616/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-tv-allvany-soetetszuerke-40538616/",
+      "available": true
     },
     {
       "articleNumber": "802.945.03",
@@ -729,7 +756,8 @@
       "priceHuf": 20000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-tv-allvany-feher-80294503/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-tv-allvany-feher-80294503/",
+      "available": true
     },
     {
       "articleNumber": "702.945.13",
@@ -746,7 +774,8 @@
       "priceHuf": 20000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-tv-allvany-feherre-pacolt-toelgy-hatas-70294513/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-tv-allvany-feherre-pacolt-toelgy-hatas-70294513/",
+      "available": true
     },
     {
       "articleNumber": "905.386.14",
@@ -763,7 +792,8 @@
       "priceHuf": 20000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-tv-allvany-soetetszuerke-90538614/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-tv-allvany-soetetszuerke-90538614/",
+      "available": false
     },
     {
       "articleNumber": "702.998.79",
@@ -780,7 +810,8 @@
       "priceHuf": 38000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-tv-allvany-feher-70299879/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-tv-allvany-feher-70299879/",
+      "available": true
     },
     {
       "articleNumber": "702.998.84",
@@ -797,7 +828,8 @@
       "priceHuf": 38000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-tv-allvany-feherre-pacolt-toelgy-hatas-70299884/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-tv-allvany-feherre-pacolt-toelgy-hatas-70299884/",
+      "available": true
     },
     {
       "articleNumber": "005.386.18",
@@ -814,7 +846,8 @@
       "priceHuf": 38000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-tv-allvany-soetetszuerke-00538618/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-tv-allvany-soetetszuerke-00538618/",
+      "available": false
     },
     {
       "articleNumber": "004.740.70",
@@ -831,7 +864,8 @@
       "priceHuf": 30000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-tv-allvany-feher-00474070/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-tv-allvany-feher-00474070/",
+      "available": true
     },
     {
       "articleNumber": "604.740.72",
@@ -848,7 +882,8 @@
       "priceHuf": 30000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-tv-allvany-feherre-pacolt-toelgy-hatas-60474072/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-tv-allvany-feherre-pacolt-toelgy-hatas-60474072/",
+      "available": true
     },
     {
       "articleNumber": "505.386.11",
@@ -865,7 +900,8 @@
       "priceHuf": 30000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-tv-allvany-soetetszuerke-50538611/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-tv-allvany-soetetszuerke-50538611/",
+      "available": true
     }
   ],
   "fronts": [
@@ -884,7 +920,8 @@
       "priceHuf": 5000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/lappviken-fiokelolap-feher-10291678/"
+      "source": "https://www.ikea.com/hu/hu/p/lappviken-fiokelolap-feher-10291678/",
+      "available": true
     },
     {
       "articleNumber": "302.916.96",
@@ -901,7 +938,8 @@
       "priceHuf": 5000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/lappviken-fiokelolap-feherre-pacolt-toelgy-hatas-30291696/"
+      "source": "https://www.ikea.com/hu/hu/p/lappviken-fiokelolap-feherre-pacolt-toelgy-hatas-30291696/",
+      "available": true
     },
     {
       "articleNumber": "505.388.14",
@@ -918,7 +956,8 @@
       "priceHuf": 5000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/lappviken-fiokelolap-soetetszuerke-50538814/"
+      "source": "https://www.ikea.com/hu/hu/p/lappviken-fiokelolap-soetetszuerke-50538814/",
+      "available": true
     },
     {
       "articleNumber": "606.287.34",
@@ -935,7 +974,8 @@
       "priceHuf": 5000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/lappviken-fiokelolap-barna-dio-hat-60628734/"
+      "source": "https://www.ikea.com/hu/hu/p/lappviken-fiokelolap-barna-dio-hat-60628734/",
+      "available": true
     },
     {
       "articleNumber": "704.908.54",
@@ -952,7 +992,8 @@
       "priceHuf": 5000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/lappviken-fiokelolap-vilagosszuerke-bezs-70490854/"
+      "source": "https://www.ikea.com/hu/hu/p/lappviken-fiokelolap-vilagosszuerke-bezs-70490854/",
+      "available": true
     },
     {
       "articleNumber": "002.916.74",
@@ -970,7 +1011,8 @@
       "priceHuf": 6000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/lappviken-ajto-fiokelolap-feher-00291674/"
+      "source": "https://www.ikea.com/hu/hu/p/lappviken-ajto-fiokelolap-feher-00291674/",
+      "available": true
     },
     {
       "articleNumber": "902.916.84",
@@ -988,7 +1030,8 @@
       "priceHuf": 6000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/lappviken-ajto-fiokelolap-feherre-pacolt-toelgy-hatas-90291684/"
+      "source": "https://www.ikea.com/hu/hu/p/lappviken-ajto-fiokelolap-feherre-pacolt-toelgy-hatas-90291684/",
+      "available": true
     },
     {
       "articleNumber": "105.388.11",
@@ -1006,7 +1049,8 @@
       "priceHuf": 6000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/lappviken-ajto-fiokelolap-soetetszuerke-10538811/"
+      "source": "https://www.ikea.com/hu/hu/p/lappviken-ajto-fiokelolap-soetetszuerke-10538811/",
+      "available": true
     },
     {
       "articleNumber": "806.287.33",
@@ -1024,7 +1068,8 @@
       "priceHuf": 6000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/lappviken-ajto-fiokelolap-barna-dio-hat-80628733/"
+      "source": "https://www.ikea.com/hu/hu/p/lappviken-ajto-fiokelolap-barna-dio-hat-80628733/",
+      "available": true
     },
     {
       "articleNumber": "104.908.52",
@@ -1042,7 +1087,8 @@
       "priceHuf": 6000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/lappviken-ajto-fiokelolap-vilagosszuerke-bezs-10490852/"
+      "source": "https://www.ikea.com/hu/hu/p/lappviken-ajto-fiokelolap-vilagosszuerke-bezs-10490852/",
+      "available": true
     },
     {
       "articleNumber": "502.916.76",
@@ -1059,7 +1105,8 @@
       "priceHuf": 7000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/lappviken-ajto-feher-50291676/"
+      "source": "https://www.ikea.com/hu/hu/p/lappviken-ajto-feher-50291676/",
+      "available": true
     },
     {
       "articleNumber": "402.916.91",
@@ -1076,7 +1123,8 @@
       "priceHuf": 7000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/lappviken-ajto-feherre-pacolt-toelgy-hatas-40291691/"
+      "source": "https://www.ikea.com/hu/hu/p/lappviken-ajto-feherre-pacolt-toelgy-hatas-40291691/",
+      "available": true
     },
     {
       "articleNumber": "505.388.09",
@@ -1093,7 +1141,8 @@
       "priceHuf": 7000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/lappviken-ajto-soetetszuerke-50538809/"
+      "source": "https://www.ikea.com/hu/hu/p/lappviken-ajto-soetetszuerke-50538809/",
+      "available": true
     },
     {
       "articleNumber": "006.287.32",
@@ -1110,7 +1159,8 @@
       "priceHuf": 7000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/lappviken-ajto-barna-dio-hat-00628732/"
+      "source": "https://www.ikea.com/hu/hu/p/lappviken-ajto-barna-dio-hat-00628732/",
+      "available": true
     },
     {
       "articleNumber": "504.908.50",
@@ -1127,7 +1177,8 @@
       "priceHuf": 7000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/lappviken-ajto-vilagosszuerke-bezs-50490850/"
+      "source": "https://www.ikea.com/hu/hu/p/lappviken-ajto-vilagosszuerke-bezs-50490850/",
+      "available": true
     },
     {
       "articleNumber": "204.684.31",
@@ -1145,7 +1196,8 @@
       "priceHuf": 14000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/lappviken-ajto-feher-20468431/"
+      "source": "https://www.ikea.com/hu/hu/p/lappviken-ajto-feher-20468431/",
+      "available": true
     },
     {
       "articleNumber": "402.918.51",
@@ -1162,7 +1214,8 @@
       "priceHuf": 5000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/hanviken-fiokelolap-feher-40291851/"
+      "source": "https://www.ikea.com/hu/hu/p/hanviken-fiokelolap-feher-40291851/",
+      "available": true
     },
     {
       "articleNumber": "202.948.03",
@@ -1179,7 +1232,8 @@
       "priceHuf": 5000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/hanviken-fiokelolap-feherre-pacolt-toelgy-hatas-20294803/"
+      "source": "https://www.ikea.com/hu/hu/p/hanviken-fiokelolap-feherre-pacolt-toelgy-hatas-20294803/",
+      "available": true
     },
     {
       "articleNumber": "002.918.48",
@@ -1197,7 +1251,8 @@
       "priceHuf": 7000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/hanviken-ajto-fiokelolap-feher-00291848/"
+      "source": "https://www.ikea.com/hu/hu/p/hanviken-ajto-fiokelolap-feher-00291848/",
+      "available": true
     },
     {
       "articleNumber": "602.948.01",
@@ -1215,7 +1270,8 @@
       "priceHuf": 7000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/hanviken-ajto-fiokelolap-feherre-pacolt-toelgy-hatas-60294801/"
+      "source": "https://www.ikea.com/hu/hu/p/hanviken-ajto-fiokelolap-feherre-pacolt-toelgy-hatas-60294801/",
+      "available": true
     },
     {
       "articleNumber": "602.918.45",
@@ -1232,7 +1288,8 @@
       "priceHuf": 9000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/hanviken-ajto-feher-60291845/"
+      "source": "https://www.ikea.com/hu/hu/p/hanviken-ajto-feher-60291845/",
+      "available": true
     },
     {
       "articleNumber": "202.947.99",
@@ -1249,7 +1306,8 @@
       "priceHuf": 9000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/hanviken-ajto-feherre-pacolt-toelgy-hatas-20294799/"
+      "source": "https://www.ikea.com/hu/hu/p/hanviken-ajto-feherre-pacolt-toelgy-hatas-20294799/",
+      "available": true
     },
     {
       "articleNumber": "102.916.35",
@@ -1266,7 +1324,8 @@
       "priceHuf": 9000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/selsviken-fiokelolap-mfenyu-feher-10291635/"
+      "source": "https://www.ikea.com/hu/hu/p/selsviken-fiokelolap-mfenyu-feher-10291635/",
+      "available": true
     },
     {
       "articleNumber": "402.916.29",
@@ -1283,7 +1342,8 @@
       "priceHuf": 9000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/selsviken-fiokelolap-mfenyu-fekete-40291629/"
+      "source": "https://www.ikea.com/hu/hu/p/selsviken-fiokelolap-mfenyu-fekete-40291629/",
+      "available": true
     },
     {
       "articleNumber": "004.886.56",
@@ -1300,7 +1360,8 @@
       "priceHuf": 9000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/selsviken-fiokelolap-mfenyu-vilagos-szuerke-kek-00488656/"
+      "source": "https://www.ikea.com/hu/hu/p/selsviken-fiokelolap-mfenyu-vilagos-szuerke-kek-00488656/",
+      "available": true
     },
     {
       "articleNumber": "202.916.30",
@@ -1318,7 +1379,8 @@
       "priceHuf": 10000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/selsviken-ajto-fiokelolap-mfenyu-feher-20291630/"
+      "source": "https://www.ikea.com/hu/hu/p/selsviken-ajto-fiokelolap-mfenyu-feher-20291630/",
+      "available": true
     },
     {
       "articleNumber": "502.916.24",
@@ -1336,7 +1398,8 @@
       "priceHuf": 10000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/selsviken-ajto-fiokelolap-mfenyu-fekete-50291624/"
+      "source": "https://www.ikea.com/hu/hu/p/selsviken-ajto-fiokelolap-mfenyu-fekete-50291624/",
+      "available": true
     },
     {
       "articleNumber": "704.886.53",
@@ -1354,7 +1417,8 @@
       "priceHuf": 7000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/selsviken-ajto-fiokelolap-mfenyu-vilagos-szuerke-kek-70488653/"
+      "source": "https://www.ikea.com/hu/hu/p/selsviken-ajto-fiokelolap-mfenyu-vilagos-szuerke-kek-70488653/",
+      "available": true
     },
     {
       "articleNumber": "802.916.32",
@@ -1371,7 +1435,8 @@
       "priceHuf": 11000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/selsviken-ajto-mfenyu-feher-80291632/"
+      "source": "https://www.ikea.com/hu/hu/p/selsviken-ajto-mfenyu-feher-80291632/",
+      "available": true
     },
     {
       "articleNumber": "002.916.26",
@@ -1388,7 +1453,8 @@
       "priceHuf": 11000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/selsviken-ajto-mfenyu-fekete-00291626/"
+      "source": "https://www.ikea.com/hu/hu/p/selsviken-ajto-mfenyu-fekete-00291626/",
+      "available": true
     },
     {
       "articleNumber": "504.886.49",
@@ -1405,7 +1471,8 @@
       "priceHuf": 8000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/selsviken-ajto-mfenyu-vilagos-szuerke-kek-50488649/"
+      "source": "https://www.ikea.com/hu/hu/p/selsviken-ajto-mfenyu-vilagos-szuerke-kek-50488649/",
+      "available": true
     },
     {
       "articleNumber": "802.918.54",
@@ -1422,7 +1489,8 @@
       "priceHuf": 9000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/sindvik-uevegajto-feher-atlatszo-ueveg-80291854/"
+      "source": "https://www.ikea.com/hu/hu/p/sindvik-uevegajto-feher-atlatszo-ueveg-80291854/",
+      "available": true
     },
     {
       "articleNumber": "502.963.15",
@@ -1439,7 +1507,8 @@
       "priceHuf": 9000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/sindvik-uevegajto-feherre-pacolt-toelgy-hatas-atlatszo-ueveg-50296315/"
+      "source": "https://www.ikea.com/hu/hu/p/sindvik-uevegajto-feherre-pacolt-toelgy-hatas-atlatszo-ueveg-50296315/",
+      "available": true
     },
     {
       "articleNumber": "805.388.03",
@@ -1456,7 +1525,8 @@
       "priceHuf": 9000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/sindvik-uevegajto-soetetszuerke-atlatszo-ueveg-80538803/"
+      "source": "https://www.ikea.com/hu/hu/p/sindvik-uevegajto-soetetszuerke-atlatszo-ueveg-80538803/",
+      "available": true
     },
     {
       "articleNumber": "902.918.58",
@@ -1473,7 +1543,8 @@
       "priceHuf": 9500,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/sindvik-uevegajto-feher-atlatszo-ueveg-90291858/"
+      "source": "https://www.ikea.com/hu/hu/p/sindvik-uevegajto-feher-atlatszo-ueveg-90291858/",
+      "available": true
     },
     {
       "articleNumber": "102.963.17",
@@ -1490,7 +1561,8 @@
       "priceHuf": 9500,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/sindvik-uevegajto-feherre-pacolt-toelgy-hatas-atlatszo-ueveg-10296317/"
+      "source": "https://www.ikea.com/hu/hu/p/sindvik-uevegajto-feherre-pacolt-toelgy-hatas-atlatszo-ueveg-10296317/",
+      "available": true
     },
     {
       "articleNumber": "105.388.06",
@@ -1507,7 +1579,8 @@
       "priceHuf": 9500,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/sindvik-uevegajto-soetetszuerke-atlatszo-ueveg-10538806/"
+      "source": "https://www.ikea.com/hu/hu/p/sindvik-uevegajto-soetetszuerke-atlatszo-ueveg-10538806/",
+      "available": true
     },
     {
       "articleNumber": "002.916.50",
@@ -1525,7 +1598,8 @@
       "priceHuf": 11000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/glassvik-uevegajto-fekete-atlatszo-ueveg-00291650/"
+      "source": "https://www.ikea.com/hu/hu/p/glassvik-uevegajto-fekete-atlatszo-ueveg-00291650/",
+      "available": true
     },
     {
       "articleNumber": "605.408.97",
@@ -1543,7 +1617,8 @@
       "priceHuf": 11000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/glassvik-uevegajto-feher-vilagoszoeld-atlatszo-ueveg-60540897/"
+      "source": "https://www.ikea.com/hu/hu/p/glassvik-uevegajto-feher-vilagoszoeld-atlatszo-ueveg-60540897/",
+      "available": true
     },
     {
       "articleNumber": "302.916.58",
@@ -1561,7 +1636,8 @@
       "priceHuf": 13000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/glassvik-uevegajto-fekete-atlatszo-ueveg-30291658/"
+      "source": "https://www.ikea.com/hu/hu/p/glassvik-uevegajto-fekete-atlatszo-ueveg-30291658/",
+      "available": true
     },
     {
       "articleNumber": "405.409.02",
@@ -1579,7 +1655,8 @@
       "priceHuf": 13000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/glassvik-uevegajto-feher-vilagoszoeld-atlatszo-ueveg-40540902/"
+      "source": "https://www.ikea.com/hu/hu/p/glassvik-uevegajto-feher-vilagoszoeld-atlatszo-ueveg-40540902/",
+      "available": true
     },
     {
       "articleNumber": "804.917.11",
@@ -1596,7 +1673,8 @@
       "priceHuf": 12000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/hedeviken-fiokelolap-toelgy-furner-80491711/"
+      "source": "https://www.ikea.com/hu/hu/p/hedeviken-fiokelolap-toelgy-furner-80491711/",
+      "available": true
     },
     {
       "articleNumber": "206.386.26",
@@ -1613,7 +1691,8 @@
       "priceHuf": 12000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/hedeviken-fiokelolap-barna-szinezett-toelgyfa-furner-20638626/"
+      "source": "https://www.ikea.com/hu/hu/p/hedeviken-fiokelolap-barna-szinezett-toelgyfa-furner-20638626/",
+      "available": true
     },
     {
       "articleNumber": "404.917.08",
@@ -1630,7 +1709,8 @@
       "priceHuf": 8000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/hedeviken-fiokelolap-soetetbarna-szinezett-toelgyfa-furner-40491708/"
+      "source": "https://www.ikea.com/hu/hu/p/hedeviken-fiokelolap-soetetbarna-szinezett-toelgyfa-furner-40491708/",
+      "available": true
     },
     {
       "articleNumber": "306.275.90",
@@ -1647,7 +1727,8 @@
       "priceHuf": 12000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/hedeviken-fiokelolap-koris-furner-30627590/"
+      "source": "https://www.ikea.com/hu/hu/p/hedeviken-fiokelolap-koris-furner-30627590/",
+      "available": true
     },
     {
       "articleNumber": "004.917.05",
@@ -1665,7 +1746,8 @@
       "priceHuf": 14000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/hedeviken-ajto-fiokelolap-toelgy-furner-00491705/"
+      "source": "https://www.ikea.com/hu/hu/p/hedeviken-ajto-fiokelolap-toelgy-furner-00491705/",
+      "available": true
     },
     {
       "articleNumber": "406.386.25",
@@ -1683,7 +1765,8 @@
       "priceHuf": 14000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/hedeviken-ajto-fiokelolap-barna-szinezett-toelgyfa-furner-40638625/"
+      "source": "https://www.ikea.com/hu/hu/p/hedeviken-ajto-fiokelolap-barna-szinezett-toelgyfa-furner-40638625/",
+      "available": true
     },
     {
       "articleNumber": "106.275.91",
@@ -1701,7 +1784,8 @@
       "priceHuf": 14000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/hedeviken-ajto-fiokelolap-koris-furner-10627591/"
+      "source": "https://www.ikea.com/hu/hu/p/hedeviken-ajto-fiokelolap-koris-furner-10627591/",
+      "available": true
     },
     {
       "articleNumber": "704.916.98",
@@ -1718,7 +1802,8 @@
       "priceHuf": 17000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/hedeviken-ajto-toelgy-furner-70491698/"
+      "source": "https://www.ikea.com/hu/hu/p/hedeviken-ajto-toelgy-furner-70491698/",
+      "available": true
     },
     {
       "articleNumber": "706.386.24",
@@ -1735,7 +1820,8 @@
       "priceHuf": 17000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/hedeviken-ajto-barna-szinezett-toelgyfa-furner-70638624/"
+      "source": "https://www.ikea.com/hu/hu/p/hedeviken-ajto-barna-szinezett-toelgyfa-furner-70638624/",
+      "available": true
     },
     {
       "articleNumber": "806.210.05",
@@ -1752,7 +1838,8 @@
       "priceHuf": 17000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/hedeviken-ajto-koris-furner-80621005/"
+      "source": "https://www.ikea.com/hu/hu/p/hedeviken-ajto-koris-furner-80621005/",
+      "available": true
     },
     {
       "articleNumber": "706.386.19",
@@ -1769,7 +1856,8 @@
       "priceHuf": 12000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/bjoerkoeviken-fiokelolap-toelgy-furner-70638619/"
+      "source": "https://www.ikea.com/hu/hu/p/bjoerkoeviken-fiokelolap-toelgy-furner-70638619/",
+      "available": true
     },
     {
       "articleNumber": "504.909.54",
@@ -1786,7 +1874,8 @@
       "priceHuf": 12000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/bjoerkoeviken-fiokelolap-barna-szinezett-toelgyfa-furner-50490954/"
+      "source": "https://www.ikea.com/hu/hu/p/bjoerkoeviken-fiokelolap-barna-szinezett-toelgyfa-furner-50490954/",
+      "available": true
     },
     {
       "articleNumber": "506.275.89",
@@ -1803,7 +1892,8 @@
       "priceHuf": 12000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/bjoerkoeviken-fiokelolap-koris-furner-50627589/"
+      "source": "https://www.ikea.com/hu/hu/p/bjoerkoeviken-fiokelolap-koris-furner-50627589/",
+      "available": true
     },
     {
       "articleNumber": "106.386.17",
@@ -1821,7 +1911,8 @@
       "priceHuf": 14000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/bjoerkoeviken-ajto-fiokelolap-toelgy-furner-10638617/"
+      "source": "https://www.ikea.com/hu/hu/p/bjoerkoeviken-ajto-fiokelolap-toelgy-furner-10638617/",
+      "available": false
     },
     {
       "articleNumber": "104.909.51",
@@ -1839,7 +1930,8 @@
       "priceHuf": 14000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/bjoerkoeviken-ajto-fiokelolap-barna-szinezett-toelgyfa-furner-10490951/"
+      "source": "https://www.ikea.com/hu/hu/p/bjoerkoeviken-ajto-fiokelolap-barna-szinezett-toelgyfa-furner-10490951/",
+      "available": true
     },
     {
       "articleNumber": "706.275.88",
@@ -1857,7 +1949,8 @@
       "priceHuf": 14000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/bjoerkoeviken-ajto-fiokelolap-koris-furner-70627588/"
+      "source": "https://www.ikea.com/hu/hu/p/bjoerkoeviken-ajto-fiokelolap-koris-furner-70627588/",
+      "available": true
     },
     {
       "articleNumber": "606.386.10",
@@ -1874,7 +1967,8 @@
       "priceHuf": 17000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/bjoerkoeviken-ajto-toelgy-furner-60638610/"
+      "source": "https://www.ikea.com/hu/hu/p/bjoerkoeviken-ajto-toelgy-furner-60638610/",
+      "available": true
     },
     {
       "articleNumber": "704.909.48",
@@ -1891,7 +1985,8 @@
       "priceHuf": 17000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/bjoerkoeviken-ajto-barna-szinezett-toelgyfa-furner-70490948/"
+      "source": "https://www.ikea.com/hu/hu/p/bjoerkoeviken-ajto-barna-szinezett-toelgyfa-furner-70490948/",
+      "available": true
     },
     {
       "articleNumber": "606.210.06",
@@ -1908,7 +2003,8 @@
       "priceHuf": 17000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/bjoerkoeviken-ajto-koris-furner-60621006/"
+      "source": "https://www.ikea.com/hu/hu/p/bjoerkoeviken-ajto-koris-furner-60621006/",
+      "available": true
     },
     {
       "articleNumber": "804.909.57",
@@ -1925,7 +2021,8 @@
       "priceHuf": 12000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/bjoerkoeviken-ajto-nyir-furner-80490957/"
+      "source": "https://www.ikea.com/hu/hu/p/bjoerkoeviken-ajto-nyir-furner-80490957/",
+      "available": true
     },
     {
       "articleNumber": "505.403.22",
@@ -1943,7 +2040,8 @@
       "priceHuf": 14000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/faellsvik-uevegajto-antracit-bordazott-ueveg-50540322/"
+      "source": "https://www.ikea.com/hu/hu/p/faellsvik-uevegajto-antracit-bordazott-ueveg-50540322/",
+      "available": true
     },
     {
       "articleNumber": "705.403.21",
@@ -1961,7 +2059,8 @@
       "priceHuf": 17000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/faellsvik-uevegajto-antracit-bordazott-ueveg-70540321/"
+      "source": "https://www.ikea.com/hu/hu/p/faellsvik-uevegajto-antracit-bordazott-ueveg-70540321/",
+      "available": true
     },
     {
       "articleNumber": "405.959.04",
@@ -1978,7 +2077,8 @@
       "priceHuf": 9000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/foervaltare-fiokelolap-feher-40595904/"
+      "source": "https://www.ikea.com/hu/hu/p/foervaltare-fiokelolap-feher-40595904/",
+      "available": true
     },
     {
       "articleNumber": "605.959.03",
@@ -1996,7 +2096,8 @@
       "priceHuf": 10000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/foervaltare-ajto-fiokelolap-feher-60595903/"
+      "source": "https://www.ikea.com/hu/hu/p/foervaltare-ajto-fiokelolap-feher-60595903/",
+      "available": true
     },
     {
       "articleNumber": "805.959.02",
@@ -2013,7 +2114,8 @@
       "priceHuf": 11000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/foervaltare-ajto-feher-80595902/"
+      "source": "https://www.ikea.com/hu/hu/p/foervaltare-ajto-feher-80595902/",
+      "available": true
     },
     {
       "articleNumber": "605.903.78",
@@ -2031,7 +2133,8 @@
       "priceHuf": 10000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/hammarsmed-fiokelolap-bezs-60590378/"
+      "source": "https://www.ikea.com/hu/hu/p/hammarsmed-fiokelolap-bezs-60590378/",
+      "available": true
     },
     {
       "articleNumber": "805.903.77",
@@ -2050,7 +2153,8 @@
       "priceHuf": 12000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/hammarsmed-ajto-fiokelolap-bezs-80590377/"
+      "source": "https://www.ikea.com/hu/hu/p/hammarsmed-ajto-fiokelolap-bezs-80590377/",
+      "available": true
     },
     {
       "articleNumber": "005.903.76",
@@ -2068,7 +2172,8 @@
       "priceHuf": 14000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/hammarsmed-ajto-bezs-00590376/"
+      "source": "https://www.ikea.com/hu/hu/p/hammarsmed-ajto-bezs-00590376/",
+      "available": true
     },
     {
       "articleNumber": "104.887.74",
@@ -2085,7 +2190,8 @@
       "priceHuf": 10000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/kallviken-fiokelolap-vilagosszuerke-beton-hatasu-10488774/"
+      "source": "https://www.ikea.com/hu/hu/p/kallviken-fiokelolap-vilagosszuerke-beton-hatasu-10488774/",
+      "available": true
     },
     {
       "articleNumber": "104.887.69",
@@ -2103,7 +2209,8 @@
       "priceHuf": 12000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/kallviken-ajto-fiokelolap-vilagosszuerke-beton-hatasu-10488769/"
+      "source": "https://www.ikea.com/hu/hu/p/kallviken-ajto-fiokelolap-vilagosszuerke-beton-hatasu-10488769/",
+      "available": true
     },
     {
       "articleNumber": "504.887.67",
@@ -2120,7 +2227,8 @@
       "priceHuf": 14000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/kallviken-ajto-vilagosszuerke-beton-hatasu-50488767/"
+      "source": "https://www.ikea.com/hu/hu/p/kallviken-ajto-vilagosszuerke-beton-hatasu-50488767/",
+      "available": true
     },
     {
       "articleNumber": "905.959.30",
@@ -2137,7 +2245,8 @@
       "priceHuf": 9000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/krukmakare-fiokelolap-bezs-90595930/"
+      "source": "https://www.ikea.com/hu/hu/p/krukmakare-fiokelolap-bezs-90595930/",
+      "available": true
     },
     {
       "articleNumber": "306.023.30",
@@ -2154,7 +2263,8 @@
       "priceHuf": 9000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/krukmakare-fiokelolap-soetet-szuerkeszoeld-30602330/"
+      "source": "https://www.ikea.com/hu/hu/p/krukmakare-fiokelolap-soetet-szuerkeszoeld-30602330/",
+      "available": true
     },
     {
       "articleNumber": "105.959.29",
@@ -2172,7 +2282,8 @@
       "priceHuf": 10000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/krukmakare-ajto-fiokelolap-bezs-10595929/"
+      "source": "https://www.ikea.com/hu/hu/p/krukmakare-ajto-fiokelolap-bezs-10595929/",
+      "available": true
     },
     {
       "articleNumber": "906.023.27",
@@ -2190,7 +2301,8 @@
       "priceHuf": 10000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/krukmakare-ajto-fiokelolap-soetet-szuerkeszoeld-90602327/"
+      "source": "https://www.ikea.com/hu/hu/p/krukmakare-ajto-fiokelolap-soetet-szuerkeszoeld-90602327/",
+      "available": true
     },
     {
       "articleNumber": "305.959.28",
@@ -2207,7 +2319,8 @@
       "priceHuf": 11000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/krukmakare-ajto-bezs-30595928/"
+      "source": "https://www.ikea.com/hu/hu/p/krukmakare-ajto-bezs-30595928/",
+      "available": true
     },
     {
       "articleNumber": "606.023.24",
@@ -2224,7 +2337,8 @@
       "priceHuf": 11000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/krukmakare-ajto-soetet-szuerkeszoeld-60602324/"
+      "source": "https://www.ikea.com/hu/hu/p/krukmakare-ajto-soetet-szuerkeszoeld-60602324/",
+      "available": true
     },
     {
       "articleNumber": "203.419.89",
@@ -2241,7 +2355,8 @@
       "priceHuf": 9000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/laxviken-fiokelolap-feher-20341989/"
+      "source": "https://www.ikea.com/hu/hu/p/laxviken-fiokelolap-feher-20341989/",
+      "available": true
     },
     {
       "articleNumber": "403.419.88",
@@ -2258,7 +2373,8 @@
       "priceHuf": 9000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/laxviken-fiokelolap-fekete-40341988/"
+      "source": "https://www.ikea.com/hu/hu/p/laxviken-fiokelolap-fekete-40341988/",
+      "available": true
     },
     {
       "articleNumber": "803.419.86",
@@ -2276,7 +2392,8 @@
       "priceHuf": 12000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/laxviken-ajto-fiokelolap-feher-80341986/"
+      "source": "https://www.ikea.com/hu/hu/p/laxviken-ajto-fiokelolap-feher-80341986/",
+      "available": true
     },
     {
       "articleNumber": "603.419.87",
@@ -2294,7 +2411,8 @@
       "priceHuf": 12000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/laxviken-ajto-fiokelolap-fekete-60341987/"
+      "source": "https://www.ikea.com/hu/hu/p/laxviken-ajto-fiokelolap-fekete-60341987/",
+      "available": true
     },
     {
       "articleNumber": "902.916.98",
@@ -2311,7 +2429,8 @@
       "priceHuf": 14000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/laxviken-ajto-feher-90291698/"
+      "source": "https://www.ikea.com/hu/hu/p/laxviken-ajto-feher-90291698/",
+      "available": true
     },
     {
       "articleNumber": "002.992.60",
@@ -2328,7 +2447,8 @@
       "priceHuf": 14000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/laxviken-ajto-fekete-00299260/"
+      "source": "https://www.ikea.com/hu/hu/p/laxviken-ajto-fekete-00299260/",
+      "available": true
     },
     {
       "articleNumber": "104.727.06",
@@ -2345,7 +2465,8 @@
       "priceHuf": 14000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/ostvik-uevegajto-feher-atlatszo-ueveg-10472706/"
+      "source": "https://www.ikea.com/hu/hu/p/ostvik-uevegajto-feher-atlatszo-ueveg-10472706/",
+      "available": true
     },
     {
       "articleNumber": "804.696.54",
@@ -2362,7 +2483,8 @@
       "priceHuf": 17000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/ostvik-uevegajto-feher-atlatszo-ueveg-80469654/"
+      "source": "https://www.ikea.com/hu/hu/p/ostvik-uevegajto-feher-atlatszo-ueveg-80469654/",
+      "available": true
     },
     {
       "articleNumber": "905.958.93",
@@ -2379,7 +2501,8 @@
       "priceHuf": 7000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/pipmakare-fiokelolap-feher-90595893/"
+      "source": "https://www.ikea.com/hu/hu/p/pipmakare-fiokelolap-feher-90595893/",
+      "available": true
     },
     {
       "articleNumber": "105.958.92",
@@ -2397,7 +2520,8 @@
       "priceHuf": 9000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/pipmakare-ajto-fiokelolap-feher-10595892/"
+      "source": "https://www.ikea.com/hu/hu/p/pipmakare-ajto-fiokelolap-feher-10595892/",
+      "available": false
     },
     {
       "articleNumber": "305.958.91",
@@ -2414,7 +2538,8 @@
       "priceHuf": 9500,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/pipmakare-ajto-feher-30595891/"
+      "source": "https://www.ikea.com/hu/hu/p/pipmakare-ajto-feher-30595891/",
+      "available": true
     },
     {
       "articleNumber": "104.728.91",
@@ -2431,7 +2556,8 @@
       "priceHuf": 7000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/sutterviken-fiokelolap-feher-10472891/"
+      "source": "https://www.ikea.com/hu/hu/p/sutterviken-fiokelolap-feher-10472891/",
+      "available": true
     },
     {
       "articleNumber": "304.728.90",
@@ -2449,7 +2575,8 @@
       "priceHuf": 9000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/sutterviken-ajto-fiokelolap-feher-30472890/"
+      "source": "https://www.ikea.com/hu/hu/p/sutterviken-ajto-fiokelolap-feher-30472890/",
+      "available": true
     },
     {
       "articleNumber": "304.682.37",
@@ -2466,7 +2593,8 @@
       "priceHuf": 9500,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/sutterviken-ajto-feher-30468237/"
+      "source": "https://www.ikea.com/hu/hu/p/sutterviken-ajto-feher-30468237/",
+      "available": true
     },
     {
       "articleNumber": "404.957.11",
@@ -2484,7 +2612,8 @@
       "priceHuf": 9000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/vaesterviken-fiokelolap-feher-40495711/"
+      "source": "https://www.ikea.com/hu/hu/p/vaesterviken-fiokelolap-feher-40495711/",
+      "available": true
     },
     {
       "articleNumber": "604.957.10",
@@ -2503,7 +2632,8 @@
       "priceHuf": 10000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/vaesterviken-ajto-fiokelolap-feher-60495710/"
+      "source": "https://www.ikea.com/hu/hu/p/vaesterviken-ajto-fiokelolap-feher-60495710/",
+      "available": true
     },
     {
       "articleNumber": "804.957.09",
@@ -2521,7 +2651,8 @@
       "priceHuf": 11000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/vaesterviken-ajto-feher-80495709/"
+      "source": "https://www.ikea.com/hu/hu/p/vaesterviken-ajto-feher-80495709/",
+      "available": true
     }
   ],
   "topPanels": [
@@ -2536,7 +2667,8 @@
       "priceHuf": 16000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-felso-panel-toelgy-furner-20472918/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-felso-panel-toelgy-furner-20472918/",
+      "available": true
     },
     {
       "articleNumber": "005.978.63",
@@ -2549,7 +2681,8 @@
       "priceHuf": 5000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-felso-panel-barna-dio-hat-00597863/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-felso-panel-barna-dio-hat-00597863/",
+      "available": true
     },
     {
       "articleNumber": "504.963.62",
@@ -2562,7 +2695,8 @@
       "priceHuf": 16000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-felso-panel-tv-hez-toelgy-furner-50496362/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-felso-panel-tv-hez-toelgy-furner-50496362/",
+      "available": true
     },
     {
       "articleNumber": "004.729.19",
@@ -2575,7 +2709,8 @@
       "priceHuf": 20000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-felso-panel-toelgy-furner-00472919/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-felso-panel-toelgy-furner-00472919/",
+      "available": true
     },
     {
       "articleNumber": "805.978.64",
@@ -2588,7 +2723,8 @@
       "priceHuf": 8000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-felso-panel-barna-dio-hat-80597864/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-felso-panel-barna-dio-hat-80597864/",
+      "available": true
     },
     {
       "articleNumber": "804.963.65",
@@ -2601,7 +2737,8 @@
       "priceHuf": 20000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-felso-panel-tv-hez-toelgy-furner-80496365/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-felso-panel-tv-hez-toelgy-furner-80496365/",
+      "available": true
     }
   ],
   "legs": [
@@ -2618,7 +2755,8 @@
       "priceHuf": 3000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/stubbarp-lab-feher-10293564/"
+      "source": "https://www.ikea.com/hu/hu/p/stubbarp-lab-feher-10293564/",
+      "available": true
     },
     {
       "articleNumber": "202.935.68",
@@ -2633,7 +2771,8 @@
       "priceHuf": 3000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/stubbarp-lab-feherre-pacolt-toelgy-hatas-20293568/"
+      "source": "https://www.ikea.com/hu/hu/p/stubbarp-lab-feherre-pacolt-toelgy-hatas-20293568/",
+      "available": false
     },
     {
       "articleNumber": "705.139.16",
@@ -2648,7 +2787,8 @@
       "priceHuf": 3000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/stubbarp-lab-soetetszuerke-70513916/"
+      "source": "https://www.ikea.com/hu/hu/p/stubbarp-lab-soetetszuerke-70513916/",
+      "available": true
     },
     {
       "articleNumber": "304.899.04",
@@ -2663,7 +2803,8 @@
       "priceHuf": 3500,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/oesarp-lab-rozsdamentes-acelszin-30489904/"
+      "source": "https://www.ikea.com/hu/hu/p/oesarp-lab-rozsdamentes-acelszin-30489904/",
+      "available": false
     },
     {
       "articleNumber": "704.899.16",
@@ -2678,7 +2819,8 @@
       "priceHuf": 3500,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/mejarp-lab-nyir-70489916/"
+      "source": "https://www.ikea.com/hu/hu/p/mejarp-lab-nyir-70489916/",
+      "available": true
     },
     {
       "articleNumber": "104.899.19",
@@ -2693,7 +2835,8 @@
       "priceHuf": 3500,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/ullarp-lab-soetetszuerke-10489919/"
+      "source": "https://www.ikea.com/hu/hu/p/ullarp-lab-soetetszuerke-10489919/",
+      "available": true
     },
     {
       "articleNumber": "704.729.30",
@@ -2708,7 +2851,8 @@
       "priceHuf": 3000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/kabbarp-lab-feher-70472930/"
+      "source": "https://www.ikea.com/hu/hu/p/kabbarp-lab-feher-70472930/",
+      "available": true
     },
     {
       "articleNumber": "502.936.04",
@@ -2723,7 +2867,8 @@
       "priceHuf": 2500,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-tamasztolab-szuerke-50293604/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-tamasztolab-szuerke-50293604/",
+      "available": true
     }
   ],
   "handles": [
@@ -2740,7 +2885,8 @@
       "priceHuf": 1990,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/bagganaes-fogantyu-fekete-10338416/"
+      "source": "https://www.ikea.com/hu/hu/p/bagganaes-fogantyu-fekete-10338416/",
+      "available": true
     },
     {
       "articleNumber": "103.384.21",
@@ -2755,7 +2901,8 @@
       "priceHuf": 1990,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/bagganaes-fogantyu-rozsdamentes-10338421/"
+      "source": "https://www.ikea.com/hu/hu/p/bagganaes-fogantyu-rozsdamentes-10338421/",
+      "available": true
     },
     {
       "articleNumber": "803.384.08",
@@ -2770,7 +2917,8 @@
       "priceHuf": 1490,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/bagganaes-fogantyu-sargarez-80338408/"
+      "source": "https://www.ikea.com/hu/hu/p/bagganaes-fogantyu-sargarez-80338408/",
+      "available": true
     },
     {
       "articleNumber": "903.384.17",
@@ -2785,7 +2933,8 @@
       "priceHuf": 1990,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/bagganaes-fogantyu-fekete-90338417/"
+      "source": "https://www.ikea.com/hu/hu/p/bagganaes-fogantyu-fekete-90338417/",
+      "available": true
     },
     {
       "articleNumber": "903.384.22",
@@ -2800,7 +2949,8 @@
       "priceHuf": 1990,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/bagganaes-fogantyu-rozsdamentes-90338422/"
+      "source": "https://www.ikea.com/hu/hu/p/bagganaes-fogantyu-rozsdamentes-90338422/",
+      "available": true
     },
     {
       "articleNumber": "003.384.12",
@@ -2815,7 +2965,8 @@
       "priceHuf": 1990,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/bagganaes-fogantyu-sargarez-00338412/"
+      "source": "https://www.ikea.com/hu/hu/p/bagganaes-fogantyu-sargarez-00338412/",
+      "available": true
     },
     {
       "articleNumber": "803.384.13",
@@ -2830,7 +2981,8 @@
       "priceHuf": 2490,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/bagganaes-fogantyu-fekete-80338413/"
+      "source": "https://www.ikea.com/hu/hu/p/bagganaes-fogantyu-fekete-80338413/",
+      "available": true
     },
     {
       "articleNumber": "703.384.18",
@@ -2845,7 +2997,8 @@
       "priceHuf": 2490,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/bagganaes-fogantyu-rozsdamentes-70338418/"
+      "source": "https://www.ikea.com/hu/hu/p/bagganaes-fogantyu-rozsdamentes-70338418/",
+      "available": true
     },
     {
       "articleNumber": "003.384.07",
@@ -2860,7 +3013,8 @@
       "priceHuf": 2490,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/bagganaes-fogantyu-sargarez-00338407/"
+      "source": "https://www.ikea.com/hu/hu/p/bagganaes-fogantyu-sargarez-00338407/",
+      "available": true
     },
     {
       "articleNumber": "603.384.14",
@@ -2875,7 +3029,8 @@
       "priceHuf": 4490,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/bagganaes-fogantyu-fekete-60338414/"
+      "source": "https://www.ikea.com/hu/hu/p/bagganaes-fogantyu-fekete-60338414/",
+      "available": true
     },
     {
       "articleNumber": "503.384.19",
@@ -2890,7 +3045,8 @@
       "priceHuf": 4490,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/bagganaes-fogantyu-rozsdamentes-50338419/"
+      "source": "https://www.ikea.com/hu/hu/p/bagganaes-fogantyu-rozsdamentes-50338419/",
+      "available": true
     },
     {
       "articleNumber": "203.384.11",
@@ -2905,7 +3061,8 @@
       "priceHuf": 4490,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/bagganaes-fogantyu-sargarez-20338411/"
+      "source": "https://www.ikea.com/hu/hu/p/bagganaes-fogantyu-sargarez-20338411/",
+      "available": true
     },
     {
       "articleNumber": "203.343.14",
@@ -2920,7 +3077,8 @@
       "priceHuf": 1990,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/billsbro-fogantyu-feher-20334314/"
+      "source": "https://www.ikea.com/hu/hu/p/billsbro-fogantyu-feher-20334314/",
+      "available": true
     },
     {
       "articleNumber": "805.761.83",
@@ -2935,7 +3093,8 @@
       "priceHuf": 1990,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/billsbro-fogantyu-antracit-80576183/"
+      "source": "https://www.ikea.com/hu/hu/p/billsbro-fogantyu-antracit-80576183/",
+      "available": true
     },
     {
       "articleNumber": "603.235.92",
@@ -2950,7 +3109,8 @@
       "priceHuf": 1990,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/billsbro-fogantyu-rozsdamentes-acelszin-60323592/"
+      "source": "https://www.ikea.com/hu/hu/p/billsbro-fogantyu-rozsdamentes-acelszin-60323592/",
+      "available": true
     },
     {
       "articleNumber": "503.343.03",
@@ -2965,7 +3125,8 @@
       "priceHuf": 2490,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/billsbro-fogantyu-feher-50334303/"
+      "source": "https://www.ikea.com/hu/hu/p/billsbro-fogantyu-feher-50334303/",
+      "available": true
     },
     {
       "articleNumber": "205.761.81",
@@ -2980,7 +3141,8 @@
       "priceHuf": 2490,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/billsbro-fogantyu-antracit-20576181/"
+      "source": "https://www.ikea.com/hu/hu/p/billsbro-fogantyu-antracit-20576181/",
+      "available": true
     },
     {
       "articleNumber": "703.236.00",
@@ -2995,7 +3157,8 @@
       "priceHuf": 2490,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/billsbro-fogantyu-rozsdamentes-acelszin-70323600/"
+      "source": "https://www.ikea.com/hu/hu/p/billsbro-fogantyu-rozsdamentes-acelszin-70323600/",
+      "available": true
     },
     {
       "articleNumber": "603.343.12",
@@ -3010,7 +3173,8 @@
       "priceHuf": 3490,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/billsbro-fogantyu-feher-60334312/"
+      "source": "https://www.ikea.com/hu/hu/p/billsbro-fogantyu-feher-60334312/",
+      "available": true
     },
     {
       "articleNumber": "005.761.82",
@@ -3025,7 +3189,8 @@
       "priceHuf": 3490,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/billsbro-fogantyu-antracit-00576182/"
+      "source": "https://www.ikea.com/hu/hu/p/billsbro-fogantyu-antracit-00576182/",
+      "available": true
     },
     {
       "articleNumber": "503.235.97",
@@ -3040,7 +3205,8 @@
       "priceHuf": 3490,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/billsbro-fogantyu-rozsdamentes-acelszin-50323597/"
+      "source": "https://www.ikea.com/hu/hu/p/billsbro-fogantyu-rozsdamentes-acelszin-50323597/",
+      "available": true
     },
     {
       "articleNumber": "503.343.17",
@@ -3055,7 +3221,8 @@
       "priceHuf": 4490,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/billsbro-fogantyu-feher-50334317/"
+      "source": "https://www.ikea.com/hu/hu/p/billsbro-fogantyu-feher-50334317/",
+      "available": true
     },
     {
       "articleNumber": "403.235.93",
@@ -3070,7 +3237,8 @@
       "priceHuf": 4490,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/billsbro-fogantyu-rozsdamentes-acelszin-40323593/"
+      "source": "https://www.ikea.com/hu/hu/p/billsbro-fogantyu-rozsdamentes-acelszin-40323593/",
+      "available": true
     },
     {
       "articleNumber": "803.475.06",
@@ -3085,7 +3253,8 @@
       "priceHuf": 2490,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/eneryda-fogantyu-fekete-80347506/"
+      "source": "https://www.ikea.com/hu/hu/p/eneryda-fogantyu-fekete-80347506/",
+      "available": true
     },
     {
       "articleNumber": "003.475.10",
@@ -3100,7 +3269,8 @@
       "priceHuf": 2490,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/eneryda-fogantyu-kromozott-00347510/"
+      "source": "https://www.ikea.com/hu/hu/p/eneryda-fogantyu-kromozott-00347510/",
+      "available": true
     },
     {
       "articleNumber": "506.108.62",
@@ -3115,7 +3285,8 @@
       "priceHuf": 2490,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/eneryda-fogantyu-sargarez-50610862/"
+      "source": "https://www.ikea.com/hu/hu/p/eneryda-fogantyu-sargarez-50610862/",
+      "available": true
     },
     {
       "articleNumber": "003.475.05",
@@ -3130,7 +3301,8 @@
       "priceHuf": 3490,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/eneryda-fogantyu-fekete-00347505/"
+      "source": "https://www.ikea.com/hu/hu/p/eneryda-fogantyu-fekete-00347505/",
+      "available": true
     },
     {
       "articleNumber": "806.108.65",
@@ -3145,7 +3317,8 @@
       "priceHuf": 3490,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/eneryda-fogantyu-sargarez-80610865/"
+      "source": "https://www.ikea.com/hu/hu/p/eneryda-fogantyu-sargarez-80610865/",
+      "available": true
     },
     {
       "articleNumber": "503.475.17",
@@ -3160,7 +3333,8 @@
       "priceHuf": 3490,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/eneryda-fueles-fogantyu-fekete-50347517/"
+      "source": "https://www.ikea.com/hu/hu/p/eneryda-fueles-fogantyu-fekete-50347517/",
+      "available": true
     },
     {
       "articleNumber": "403.475.13",
@@ -3175,7 +3349,8 @@
       "priceHuf": 3490,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/eneryda-fueles-fogantyu-kromozott-40347513/"
+      "source": "https://www.ikea.com/hu/hu/p/eneryda-fueles-fogantyu-kromozott-40347513/",
+      "available": true
     },
     {
       "articleNumber": "706.108.37",
@@ -3190,7 +3365,8 @@
       "priceHuf": 3490,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/eneryda-fueles-fogantyu-sargarez-70610837/"
+      "source": "https://www.ikea.com/hu/hu/p/eneryda-fueles-fogantyu-sargarez-70610837/",
+      "available": false
     },
     {
       "articleNumber": "703.475.16",
@@ -3205,7 +3381,8 @@
       "priceHuf": 3490,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/eneryda-fogantyu-fekete-70347516/"
+      "source": "https://www.ikea.com/hu/hu/p/eneryda-fogantyu-fekete-70347516/",
+      "available": true
     },
     {
       "articleNumber": "603.475.12",
@@ -3220,7 +3397,8 @@
       "priceHuf": 3490,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/eneryda-fogantyu-kromozott-60347512/"
+      "source": "https://www.ikea.com/hu/hu/p/eneryda-fogantyu-kromozott-60347512/",
+      "available": true
     },
     {
       "articleNumber": "306.108.58",
@@ -3235,7 +3413,8 @@
       "priceHuf": 3490,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/eneryda-fogantyu-sargarez-30610858/"
+      "source": "https://www.ikea.com/hu/hu/p/eneryda-fogantyu-sargarez-30610858/",
+      "available": true
     },
     {
       "articleNumber": "503.570.02",
@@ -3250,7 +3429,8 @@
       "priceHuf": 2690,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/kallroer-fogantyu-rozsdamentes-50357002/"
+      "source": "https://www.ikea.com/hu/hu/p/kallroer-fogantyu-rozsdamentes-50357002/",
+      "available": true
     },
     {
       "articleNumber": "103.570.04",
@@ -3265,7 +3445,8 @@
       "priceHuf": 3490,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/kallroer-fogantyu-rozsdamentes-10357004/"
+      "source": "https://www.ikea.com/hu/hu/p/kallroer-fogantyu-rozsdamentes-10357004/",
+      "available": true
     }
   ],
   "shelves": [
@@ -3281,7 +3462,8 @@
       "priceHuf": 1500,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-uevegpolc-ueveg-00295530/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-uevegpolc-ueveg-00295530/",
+      "available": true
     },
     {
       "articleNumber": "602.955.32",
@@ -3295,7 +3477,8 @@
       "priceHuf": 2200,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-uevegpolc-ueveg-60295532/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-uevegpolc-ueveg-60295532/",
+      "available": true
     },
     {
       "articleNumber": "402.955.52",
@@ -3309,7 +3492,8 @@
       "priceHuf": 1500,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-polc-feher-40295552/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-polc-feher-40295552/",
+      "available": true
     },
     {
       "articleNumber": "202.955.48",
@@ -3323,7 +3507,8 @@
       "priceHuf": 1500,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-polc-feherre-pacolt-toelgy-hatas-20295548/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-polc-feherre-pacolt-toelgy-hatas-20295548/",
+      "available": true
     },
     {
       "articleNumber": "805.386.24",
@@ -3337,7 +3522,8 @@
       "priceHuf": 1500,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-polc-soetetszuerke-80538624/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-polc-soetetszuerke-80538624/",
+      "available": false
     },
     {
       "articleNumber": "002.955.54",
@@ -3351,7 +3537,8 @@
       "priceHuf": 2200,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-polc-feher-00295554/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-polc-feher-00295554/",
+      "available": true
     },
     {
       "articleNumber": "002.955.49",
@@ -3365,7 +3552,8 @@
       "priceHuf": 2200,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-polc-feherre-pacolt-toelgy-hatas-00295549/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-polc-feherre-pacolt-toelgy-hatas-00295549/",
+      "available": true
     },
     {
       "articleNumber": "105.386.27",
@@ -3379,7 +3567,8 @@
       "priceHuf": 2200,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-polc-soetetszuerke-10538627/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-polc-soetetszuerke-10538627/",
+      "available": true
     }
   ],
   "drawerBoxes": [
@@ -3396,7 +3585,8 @@
       "priceHuf": 4000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-fiokkeret-feher-70351513/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-fiokkeret-feher-70351513/",
+      "available": true
     },
     {
       "articleNumber": "503.515.14",
@@ -3411,7 +3601,8 @@
       "priceHuf": 4000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-fiokkeret-feherre-pacolt-toelgy-hatas-50351514/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-fiokkeret-feherre-pacolt-toelgy-hatas-50351514/",
+      "available": true
     },
     {
       "articleNumber": "105.389.48",
@@ -3426,7 +3617,8 @@
       "priceHuf": 4000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-fiokkeret-soetetszuerke-10538948/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-fiokkeret-soetetszuerke-10538948/",
+      "available": true
     },
     {
       "articleNumber": "803.515.17",
@@ -3441,7 +3633,8 @@
       "priceHuf": 5000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-fiokkeret-feher-80351517/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-fiokkeret-feher-80351517/",
+      "available": true
     },
     {
       "articleNumber": "603.515.18",
@@ -3456,7 +3649,8 @@
       "priceHuf": 5000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-fiokkeret-feherre-pacolt-toelgy-hatas-60351518/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-fiokkeret-feherre-pacolt-toelgy-hatas-60351518/",
+      "available": true
     },
     {
       "articleNumber": "505.389.51",
@@ -3471,7 +3665,8 @@
       "priceHuf": 5000,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-fiokkeret-soetetszuerke-50538951/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-fiokkeret-soetetszuerke-50538951/",
+      "available": true
     }
   ],
   "runners": [
@@ -3490,7 +3685,8 @@
       "priceHuf": 4500,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-fioknyito-puhan-zarodo-40348715/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-fioknyito-puhan-zarodo-40348715/",
+      "available": true
     },
     {
       "articleNumber": "304.883.15",
@@ -3507,7 +3703,8 @@
       "priceHuf": 4500,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-fioknyito-nyomasra-muk-30488315/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-fioknyito-nyomasra-muk-30488315/",
+      "available": true
     }
   ],
   "rails": [
@@ -3522,7 +3719,8 @@
       "priceHuf": 2300,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-felfueggeszto-sin-ezuestszinu-70488318/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-felfueggeszto-sin-ezuestszinu-70488318/",
+      "available": true
     }
   ],
   "hinges": [
@@ -3541,7 +3739,8 @@
       "priceHuf": 2400,
       "priceDate": "2026-12-21",
       "verified": true,
-      "source": "https://www.ikea.com/hu/hu/p/besta-puhan-zaro-erintesre-ny-sarokpant-80261258/"
+      "source": "https://www.ikea.com/hu/hu/p/besta-puhan-zaro-erintesre-ny-sarokpant-80261258/",
+      "available": true
     }
   ],
   "rules": {

@@ -55,7 +55,7 @@ describe('Apollo L', () => {
     const rows = bill(sample.objects)
     for (const side of ['left','right'] as const) {
       sample.couch.shape.side = side
-      expect(collisions(sample,walls).size).toBe(0)
+      expect(collisions(sample,solveRoom(sample.room)!).size).toBe(0)
       expect(roundTrip(sample)).toEqual(sample)
       expect(bill(sample.objects)).toEqual(rows)
     }

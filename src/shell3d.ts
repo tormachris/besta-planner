@@ -1,10 +1,12 @@
 import * as THREE from 'three'
 import { areaLabelText } from './areaTransforms'
+import { localPoint, outline, placedDecor, type PlacedDecor } from './decor'
 import { labelPoint, protrusionPoints } from './floorGeometry'
 import { couchFootprints, footprint } from './geometry'
 import { dimensions } from './model'
-import { collisionRed, floorBoards, paint, type Materials } from './materials3d'
+import { collisionRed, paint, Materials } from './materials3d'
 import { makeOpening, makeSwing } from './openings3d'
+import { makeRug, pileAt } from './rug3d'
 import type { FloorArea, Opening, Point, Project, Wall } from './types'
 
 const thickness = 92
@@ -146,8 +148,7 @@ function path(ctx: CanvasRenderingContext2D, points: Point[]) {
 
 const labelWidth = 190, labelHeight = 42
 
-function areaLabel(area: FloorArea) {
-  const { x, y } = labelPoint(area.points)
+function areaLabel(area: FloorArea, { x, y }: Point) {
   const { title, size } = areaLabelText(area)
   const map = paint(labelWidth * 2, labelHeight * 2, ctx => {
     ctx.scale(2, 2)
@@ -167,14 +168,40 @@ function areaLabel(area: FloorArea) {
   })
   map.colorSpace = THREE.SRGBColorSpace
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
-    map, sizeAttenuation: false, depthTest: false, depthWrite: false, toneMapped: false,
+    map, sizeAttenuation: false, depthTest: true, depthWrite: false, toneMapped: false,
   }))
+  // The foot of the billboard sits on the floor, avoiding a clipped lower
+  // half while opaque furniture nearer the camera still occludes the text.
+  sprite.center.y = 0
   sprite.position.set(x, 4, y)
   sprite.renderOrder = 10
   return sprite
 }
 
-export function makeFloor(project: Project, walls: Wall[]) {
+function contacts(ctx: CanvasRenderingContext2D, decor: PlacedDecor[], scale: number) {
+  for (const p of decor) {
+    if (p.bottom > 0 || p.item.wallId || p.item.kind === 'rug') continue
+    const legs = p.item.kind === 'table' ? 360 : p.item.kind === 'chair' ? 230 : 0
+    if (legs) {
+      ctx.shadowBlur = 62 * scale
+      ctx.fillStyle = '#777'
+      for (const i of [-legs, legs]) for (const j of [-legs, legs]) {
+        const { x, y } = localPoint(p, i, j)
+        ctx.beginPath()
+        ctx.arc(x, y, 15, 0, Math.PI * 2)
+        ctx.fill()
+      }
+    } else {
+      ctx.shadowBlur = 110 * scale
+      ctx.fillStyle = '#666'
+      path(ctx, outline(p, p.w * .83, p.d * .83))
+      ctx.fill()
+    }
+  }
+}
+
+export function makeFloor(project: Project, walls: Wall[], palette = new Materials(),
+  decor = placedDecor(project, walls), hits = new Set<string>()) {
   const points = walls.map(w => w.start)
   const bounds = new THREE.Box2().setFromPoints(points.map(({ x, y }) => new THREE.Vector2(x, y)))
   const { x, y } = bounds.min
@@ -205,7 +232,7 @@ export function makeFloor(project: Project, walls: Wall[]) {
       path(ctx, protrusionPoints(p, walls))
       ctx.fill()
     }
-    for (const arm of couchFootprints(project.couch)) {
+    if (!project.couch.removed) for (const arm of couchFootprints(project.couch)) {
       path(ctx, arm)
       ctx.fill()
     }
@@ -216,12 +243,31 @@ export function makeFloor(project: Project, walls: Wall[]) {
       path(ctx, footprint(wall, item.offsetMm, w, d))
       ctx.fill()
     }
+    contacts(ctx, decor, scale)
   })
 
   const floor = new THREE.Group()
   const areas = new THREE.Group()
   const regions = project.room.areas ?? []
-  const labels = regions.map(areaLabel)
+  // Give coincident surfaces a millimetre of separation. Without this, a
+  // grazing camera shows fragments of the textile underneath an oval rug.
+  const rugs = decor.filter(p => p.item.kind === 'rug').sort((a, b) => a.h - b.h)
+  const extents = rugs.map(r => new THREE.Box2().setFromPoints(outline(r).map(q => new THREE.Vector2(q.x, q.y))))
+  let pile = 0
+  for (const [i, rug] of rugs.entries()) {
+    let h = rug.h
+    for (let j = 0; j < i; j++) {
+      if (rugs[j].h >= h && extents[i].intersectsBox(extents[j])) h = rugs[j].h + 1
+    }
+    pile = Math.max(pile, h)
+    if (h !== rug.h) rugs[i] = { ...rug, h }
+  }
+  const floorHeight = (x: number, z: number) => pileAt(rugs, x, z)
+  const labels = regions.flatMap(area => {
+    const p = labelPoint(area.points)
+    return floorHeight(p.x, p.y) ? [] : [areaLabel(area, p)]
+  })
+  let tint: THREE.MeshBasicMaterial | undefined
   if (regions.length) {
     // Reuse the board's UVs so the overlay is clipped to the floor perimeter.
     const map = paint(Math.ceil(width * scale), Math.ceil(depth * scale), ctx => {
@@ -239,15 +285,22 @@ export function makeFloor(project: Project, walls: Wall[]) {
       }
     })
     map.colorSpace = THREE.SRGBColorSpace
-    const overlay = new THREE.Mesh(board.clone(), new THREE.MeshBasicMaterial({
-      map, transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetUnits: -1,
-    }))
+    tint = new THREE.MeshBasicMaterial({
+      map, transparent: true, depthWrite: false, toneMapped: false,
+      depthFunc: THREE.EqualDepth,
+    })
+    const overlay = new THREE.Mesh(board, tint)
     overlay.rotation.x = -Math.PI / 2
-    overlay.position.y = 1
     overlay.renderOrder = -1
     areas.add(overlay, ...labels)
     areas.visible = project.display.showAreas !== false
     floor.add(areas)
+  }
+  palette.keepRugs(new Set(rugs.map(p => p.item.sku!)))
+  for (const [i, rug] of rugs.entries()) {
+    const surface = makeRug(rug, i, palette, hits.has(rug.item.id), bounds, occlusion, tint)
+    floor.add(surface.mesh)
+    if (surface.tint) areas.add(surface.tint)
   }
   const swings = new THREE.Group()
   for (const door of project.room.openings ?? []) {
@@ -255,14 +308,14 @@ export function makeFloor(project: Project, walls: Wall[]) {
     const wall = walls.find(w => w.id === door.wallId)
     if (!wall) continue
     const swing = makeSwing(door)
-    swing.position.set(wall.start.x, 3, wall.start.y)
+    swing.position.set(wall.start.x, 3 + pile, wall.start.y)
     swing.rotation.y = -wallAngle(wall)
     swing.translateX(door.offsetMm)
     swings.add(swing)
   }
   swings.visible = !!project.display.showDoorSwings
   floor.add(swings)
-  const boards = floorBoards(width, depth)
+  const boards = palette.floorBoards(width, depth)
   const top = new THREE.Mesh(board, new THREE.MeshStandardMaterial({
     color: project.display.floorColor,
     map: boards, bumpMap: boards, bumpScale: .32, roughness: .75, aoMap: occlusion,
@@ -270,6 +323,13 @@ export function makeFloor(project: Project, walls: Wall[]) {
   top.rotation.x = -Math.PI / 2
   top.receiveShadow = true
   floor.add(top)
+  const ceiling = new THREE.Mesh(board, new THREE.MeshStandardMaterial({
+    side: THREE.BackSide, color: '#fcfbf7', emissive: '#302d25',
+  }))
+  ceiling.rotation.x = -Math.PI / 2
+  ceiling.position.y = project.room.ceilingHeightMm
+  ceiling.visible = false
+  floor.add(ceiling)
   const base = new THREE.Mesh(
     new THREE.ExtrudeGeometry(shape, { depth: slab, bevelEnabled: false }),
     new THREE.MeshStandardMaterial({ color: '#b7aa99' }),
@@ -300,7 +360,7 @@ export function makeFloor(project: Project, walls: Wall[]) {
   shadow.position.set(x + width / 2, -slab - 3, y + depth / 2)
   floor.add(shadow)
   return {
-    mesh: floor, color: top.material.color, swings, areas,
+    mesh: floor, color: top.material.color, swings, areas, ceiling, labels, floorHeight,
     resizeLabels(camera: THREE.PerspectiveCamera, height: number) {
       // Sprites without distance attenuation use the camera's unit-depth plane.
       const pixel = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) / height

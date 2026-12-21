@@ -1,14 +1,17 @@
-import { useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
+import { memo, useLayoutEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { article, cm, finish, frameOf } from './catalog'
-import { couchFootprints, footprint } from './geometry'
+import { couchFootprints } from './geometry'
 import { protrusionPoints } from './floorGeometry'
-import { dimensions } from './model'
+import { degrees as deg, heading as angle, movableItem, planItems, planObstacles, rotatedBounds, slideAssembly, slideOpening } from './planGeometry'
 import { openingFinishes, openingLayout, openingTitle } from './openings'
-import type { Couch, Opening, Point, Project, Protrusion, Wall } from './types'
+import { dragDecor, outline, type PlacedDecor } from './decor'
+import { nextLayer, planLayers } from './planSelection'
+import { DecorPlan } from './DecorDrawing'
+import type { Decor, Couch, Item, Opening, Point, Project, Protrusion, Wall } from './types'
 
+const narrow = () => window.matchMedia('(max-width: 760px)').matches
 const coords = (pts: Point[]) => pts.map(p => p.x + ',' + p.y).join(' ')
-const angle = (w: Wall) => Math.atan2(w.end.y - w.start.y, w.end.x - w.start.x)
-const deg = (r: number) => r * 180/Math.PI
+const angleLabel = new Intl.NumberFormat('hu-HU',{ maximumFractionDigits:1 })
 
 export function bounds(walls: Wall[]) {
   const x = walls.map(w => w.start.x), y = walls.map(w => w.start.y)
@@ -16,8 +19,8 @@ export function bounds(walls: Wall[]) {
   return { left, top, width: Math.max(...x) - left, height: Math.max(...y) - top }
 }
 
-function PlanOpening({ opening, wall, px, red, select }: {
-  opening: Opening; wall: Wall; px: number; red: boolean; select: () => void
+function PlanOpening({ opening, wall, px, red, select, start }: {
+  opening: Opening; wall: Wall; px: number; red: boolean; select: () => void; start: (e: PointerEvent) => void
 }) {
   const { widthMm: w } = opening
   const { panes } = openingLayout(opening)
@@ -25,7 +28,7 @@ function PlanOpening({ opening, wall, px, red, select }: {
   const glass = red ? '#ff8791' : '#b5e3f7'
   const radius = w / panes.length
   return <g transform={`translate(${wall.start.x} ${wall.start.y}) rotate(${deg(angle(wall))}) translate(${opening.offsetMm} 0)`}
-    cursor="pointer" onClick={select}>
+    cursor="grab" onPointerDown={start} onClick={e => { if (!e.detail) select() }}>
     {opening.kind === 'door' && panes.map(hinge =>
       <g key={hinge} transform={`translate(${hinge === 'right' ? w : 0} 0) scale(${hinge === 'right' ? -1 : 1} ${opening.swing === 'in' ? 1 : -1})`}>
         <path data-door-swing={opening.id} d={`M${radius} 0 A${radius} ${radius} 0 0 1 0 ${radius}`}
@@ -48,112 +51,149 @@ function PlanOpening({ opening, wall, px, red, select }: {
   </g>
 }
 
+const PlanItem = memo(function PlanItem({ item, points, red, selected, preview }: {
+  item:Item; points:string; red:boolean; selected:boolean; preview:boolean
+}) {
+  const part = item.kind === 'unit' ? frameOf(item) : article(item.article)
+  const suspended = item.kind === 'unit' && item.mount === 'wall'
+  return <g tabIndex={0} role="button" aria-label={part.nameHu} data-object={item.id}
+    style={{ cursor: !preview && item.kind === 'unit' && !suspended ? 'grab' : 'pointer' }}>
+    <polygon points={points}
+      fill={red ? '#fb4853' : finish(part.finish).rgb} fillOpacity={item.kind === 'topPanel' ? .8 : 1}
+      stroke={red ? '#c61426' : selected ? '#315ce8' : '#697483'}
+      strokeDasharray={suspended ? '6 3' : undefined}
+      vectorEffect="non-scaling-stroke" strokeWidth={selected ? 3.5 : 1.5}/>
+  </g>
+})
+
 type Props = {
-  project: Project; walls: Wall[]; selected: string | null; colliding: Set<string>
+  placed:PlacedDecor[]; project: Project; walls: Wall[]; selected: string | null; colliding: Set<string>
   onSelect: (id: string | null) => void; onWall: (id: string) => void; onMove: (couch: Couch) => void
   onOpening: (id: string) => void; onProtrusionChange: (p: Protrusion) => void; preview: boolean
+  rotation: number; aligning: boolean; onAlign: (wall: Wall) => void
+  onDecor: (item:Decor) => void
+  onSlide: (objects: Item[]) => void; onOpeningMove: (o: Opening) => void
   layer: (px: number) => ReactNode; overlay: (px: number) => ReactNode
 }
 
-export function Plan({ project, walls, colliding, selected, onSelect, onWall, onMove, onOpening,
-  layer, overlay, onProtrusionChange, preview }: Props) {
+export function Plan({ placed, project, walls, colliding, selected, onSelect, onWall, onMove, onOpening,
+  layer, overlay, onProtrusionChange, preview, rotation, aligning, onAlign, onDecor, onSlide, onOpeningMove }: Props) {
   const ref = useRef<SVGSVGElement>(null)
   const [size, setSize] = useState({ w: 800, h: 650 })
-  const drag = useRef<{ couch: Couch; p: Point; rotate: boolean; pointerId: number } | null>(null)
-  const [bumpDrag,setBumpDrag] = useState<{ original: Protrusion; start: Point; resize: boolean; pointerId: number } | null>(null)
+  const world = useRef<SVGGElement>(null)
+  type Drag = { pointerId:number; start:Point; fit:ReturnType<typeof rotatedBounds>; target:Target }
+  type Target = { type:'couch'; rotate:boolean; original:Couch }
+    | { type:'decor'; original:Decor; center:Point; rotate:boolean }
+    | { type:'bump'; resize:boolean; original:Protrusion }
+    | { type:'opening'; original:Opening }
+    | { type:'item'; original:Item; assembly:ReturnType<typeof movableItem> }
+  const [drag,setDrag] = useState<Drag | null>(null)
+  const moved = useRef(false)
   useLayoutEffect(() => {
     const observer = new ResizeObserver(([entry]) => setSize({ w: entry.contentRect.width, h: entry.contentRect.height }))
     observer.observe(ref.current!)
     return () => observer.disconnect()
   }, [])
   const { couch, objects } = project
-  // Keep the couch reachable after a room edit. Freeze the scale during a drag.
-  const [held, setHeld] = useState<Couch | null>(null)
-  const corners = couchFootprints(held ?? couch).flat()
   const protrusions = project.room.protrusions ?? []
-  for (const p of protrusions) {
-    const original = bumpDrag?.original
-    corners.push(...protrusionPoints(original?.id === p.id ? original : p,walls))
-  }
   const openings = project.room.openings ?? []
-  const outward = new Map<string, number>()
-  for (const o of openings) {
-    const wall = walls.find(w => w.id === o.wallId)!
-    const depth = o.kind === 'door' ? o.widthMm / o.leaves * (o.swing === 'in' ? 1 : -1) : 0
-    corners.push(...footprint(wall, o.offsetMm, o.widthMm, depth))
-    if (depth < 0) outward.set(wall.id, Math.max(-depth, outward.get(wall.id) ?? 0))
-  }
-  const room = bounds(walls)
-  const left = Math.min(room.left, ...corners.map(p => p.x))
-  const top = Math.min(room.top, ...corners.map(p => p.y))
-  const width = Math.max(room.left+room.width, ...corners.map(p => p.x)) - left
-  const height = Math.max(room.top+room.height, ...corners.map(p => p.y)) - top
+  const items = useMemo(() => planItems(objects,walls),[objects,walls])
+  const objectAt = (target: EventTarget) => (target as Element).closest<SVGGElement>('[data-object]')?.dataset.object
+  const { points: perimeter, outward } = useMemo(() => planObstacles(project.room,walls),
+    [walls,project.room.protrusions,project.room.openings])
+  // A fixed transform keeps the pointer anchored while an item crosses a wall.
+  const { left, top, width, height } = useMemo(() => drag?.fit ?? rotatedBounds([
+    ...perimeter,...couchFootprints(couch).flat(),...items.flatMap(item => item.points), ...placed.flatMap(p => outline(p)),
+  ],rotation), [drag,perimeter,couch,items,placed,rotation])
   const px = Math.max(width / Math.max(100, size.w-154), height / Math.max(100, size.h-128))
   const { shape: s, xMm, yMm, rotationDeg } = couch
   const { widthMm: w, depthMm: d, chaiseWidthMm: cw, chaiseDepthMm: cd, armWidthMm: arm } = s
   const back = s.seatDepthMm ? d - s.seatDepthMm : arm
   const returnLength = s.sideBackLengthMm ?? d
   const red = colliding.has('couch')
-  const point = (e: PointerEvent) => new DOMPoint(e.clientX, e.clientY).matrixTransform(ref.current!.getScreenCTM()!.inverse())
-  function down(e: PointerEvent, rotate: boolean) {
-    if (preview) return onSelect('couch')
-    if (drag.current || bumpDrag || e.button !== 0) return
+  const point = (e: PointerEvent) => new DOMPoint(e.clientX,e.clientY).matrixTransform(world.current!.getScreenCTM()!.inverse())
+  function start(e: PointerEvent, target: Target) {
+    if (drag || !e.isPrimary || e.button !== 0 || aligning) return
     e.stopPropagation()
-    e.currentTarget.setPointerCapture(e.pointerId)
-    drag.current = { couch, p: point(e), rotate, pointerId: e.pointerId }
-    setHeld(couch)
-    onSelect('couch')
-  }
-  function startBump(e: PointerEvent, original: Protrusion, resize: boolean) {
-    if (drag.current || bumpDrag || e.button !== 0) return
-    e.stopPropagation()
-    if (!preview) {
-      ref.current!.setPointerCapture(e.pointerId)
-      setBumpDrag({ original, start: point(e), resize, pointerId: e.pointerId })
+    const active = selected && placed.find(p=>p.item.id===selected)
+    if (active && target.type!=='opening' && !('rotate' in target && target.rotate) &&
+      !(target.type==='bump' && target.resize) && planLayers(e.clientX,e.clientY).includes(selected)) {
+      target={type:'decor',original:active.item,center:active,rotate:false}
     }
-    onSelect(original.id)
+    ref.current!.setPointerCapture(e.pointerId)
+    setDrag({ target, start:point(e), pointerId:e.pointerId, fit:{left,top,width,height} })
+    moved.current = false
   }
   function release(e: PointerEvent) {
-    if (e.pointerId === bumpDrag?.pointerId) setBumpDrag(null)
-    if (e.pointerId !== drag.current?.pointerId) return
-    drag.current = null
-    setHeld(null)
+    if (!drag || e.pointerId !== drag.pointerId) return
+    setDrag(null)
+    if (e.type !== 'pointerup') return
+    const { target } = drag
+    if (target.type === 'opening') {
+      if (!moved.current) onOpening(target.original.id)
+    } else if (!moved.current) {
+      onSelect(nextLayer(e.clientX,e.clientY,selected) ?? (target.type === 'couch' ? 'couch' : target.original.id))
+    } else if (!narrow() && target.type !== 'item') {
+      onSelect(target.type === 'couch' ? 'couch' : target.original.id)
+    }
   }
   function move(e: PointerEvent) {
-    const d = bumpDrag
-    if (d && d.pointerId === e.pointerId) {
-      const p = point(e), a = angle(walls.find(w => w.id === d.original.wallId)!)
-      const dx = p.x-d.start.x, dy = p.y-d.start.y
-      onProtrusionChange(d.resize ?
-        { ...d.original, depthMm: Math.max(1,Math.round(d.original.depthMm-dx*Math.sin(a)+dy*Math.cos(a))) } :
-        { ...d.original, offsetMm: Math.round(d.original.offsetMm+dx*Math.cos(a)+dy*Math.sin(a)) })
+    if (!drag || drag.pointerId !== e.pointerId) return
+    const p = point(e), { start:a, target } = drag
+    const dx = p.x-a.x, dy = p.y-a.y
+    if (!moved.current && Math.hypot(dx,dy) < 3*px) return
+    moved.current = true
+    if (preview) return
+    if (target.type === 'couch') {
+      const o = target.original
+      if (target.rotate) {
+        const diff = deg(Math.atan2(p.y-o.yMm,p.x-o.xMm)-Math.atan2(a.y-o.yMm,a.x-o.xMm))
+        onMove({ ...o, rotationDeg:(o.rotationDeg+diff+720)%360 })
+      } else onMove({ ...o, xMm:Math.round(o.xMm+dx), yMm:Math.round(o.yMm+dy) })
       return
     }
-    const start = drag.current
-    if (!start || e.pointerId !== start.pointerId) return
-    const p = point(e)
-    const { couch: original, p: a } = start
-    if (start.rotate) {
-      const diff = deg(Math.atan2(p.y-yMm,p.x-xMm) - Math.atan2(a.y-yMm,a.x-xMm))
-      onMove({ ...original, rotationDeg: (original.rotationDeg + diff + 720) % 360 })
-    } else {
-      onMove({ ...original, xMm: Math.round(original.xMm+p.x-a.x), yMm: Math.round(original.yMm+p.y-a.y) })
+    if (target.type === 'decor') {
+      const { original,center:c } = target
+      if (target.rotate) {
+        const angle = deg(Math.atan2(p.y-c.y,p.x-c.x)-Math.atan2(a.y-c.y,a.x-c.x))
+        onDecor({ ...original, rotationDeg: (original.rotationDeg+angle+720)%360 })
+      } else onDecor(dragDecor(original,project,walls,dx,dy,12*px))
+      return
     }
+    const wall = walls.find(w => w.id === target.original.wallId)!
+    const ux = (wall.end.x-wall.start.x)/wall.lengthMm, uy = (wall.end.y-wall.start.y)/wall.lengthMm
+    const distance = dx*ux+dy*uy
+    if (target.type === 'bump') {
+      const o = target.original
+      onProtrusionChange(target.resize ?
+        { ...o, depthMm:Math.max(1,Math.round(o.depthMm-dx*uy+dy*ux)) } :
+        { ...o, offsetMm:Math.round(o.offsetMm+distance) })
+    } else if (target.type === 'opening') {
+      onOpeningMove(slideOpening(target.original,openings,distance,12*px))
+    } else if (target.assembly) {
+      onSlide(slideAssembly(target.assembly,objects,distance,12*px))
+    }
+  }
+  function decoration(p:PlacedDecor) {
+    return <DecorPlan key={p.item.id} p={p} red={colliding.has(p.item.id)} selected={p.item.id===selected}
+      px={px} preview={preview} start={(e,rotate)=>start(e,{type:'decor',original:p.item,center:p,rotate})}
+      select={()=>onSelect(p.item.id)}/>
   }
   const points = coords(walls.map(w => w.start))
   const viewW = size.w * px, viewH = size.h * px
-  return <svg ref={ref} className="drawing plan" role="group" aria-label="Alaprajz"
+  return <svg ref={ref} className={'drawing plan'+(aligning ? ' aligning' : '')} role="group" aria-label="Alaprajz"
     viewBox={[left+(width-viewW)/2, top+(height-viewH)/2, viewW, viewH].join(' ')}
-    onPointerMove={move} onPointerUp={release} onPointerCancel={release}
+    onPointerMove={move} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release}
     onPointerDown={e => { if (e.target === e.currentTarget) onSelect(null) }}>
     <defs>
       <pattern id="wall-hatch" width={px*7} height={px*7} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
         <line y2={px*7} stroke="#435268" strokeOpacity=".36" strokeWidth={px*2}/>
       </pattern>
     </defs>
+    <g data-plan-world="" ref={world} transform={`rotate(${rotation})`}>
     <polygon points={points} fill="white" stroke="#435268" strokeWidth={px*17} strokeLinejoin="miter"/>
     <polygon points={points} fill="#fcfcfb" onPointerDown={() => onSelect(null)}/>
-    {layer(px)}
+    {!aligning && layer(px)}
     {walls.map((wall,i) => {
       const a = angle(wall), b = angle(walls[(i+1)%walls.length])
       const end = wall.end, middle = b + wall.angleDeg / 360 * Math.PI
@@ -161,9 +201,10 @@ export function Plan({ project, walls, colliding, selected, onSelect, onWall, on
       const x = (wall.start.x+end.x)/2 + Math.sin(a)*offset
       const y = (wall.start.y+end.y)/2 - Math.cos(a)*offset
       return <g key={wall.id} className="wall-label" role="button" aria-label={wall.id + ' fal'} tabIndex={0}
-        onClick={() => onWall(wall.id)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') onWall(wall.id) }}>
+        onClick={() => aligning ? onAlign(wall) : onWall(wall.id)}
+        onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') aligning ? onAlign(wall) : onWall(wall.id) }}>
         <line x1={wall.start.x} y1={wall.start.y} x2={end.x} y2={end.y} stroke="transparent" strokeWidth={px*25}/>
-        <g transform={`translate(${x},${y}) rotate(${deg(a) + (Math.cos(a)<-.01 ? 180 : 0)}) scale(${px})`}>
+        <g transform={`translate(${x},${y}) rotate(${deg(a) + (Math.cos(a+rotation*Math.PI/180)<-.01 ? 180 : 0)}) scale(${px})`}>
           <rect x="-63" y="-22" width="126" height="44" rx="12" fill="transparent"/>
           <rect className="marker" x="-54" y="-15" width="30" height="30" rx="9" fill="#315ce8"/>
           <text x="-39" y="5" textAnchor="middle" fill="#fff" fontSize="15" fontWeight="800">{wall.id}</text>
@@ -172,48 +213,47 @@ export function Plan({ project, walls, colliding, selected, onSelect, onWall, on
         <g transform={`translate(${end.x},${end.y}) scale(${px})`}>
           <path d={`M${-17*Math.cos(a)},${-17*Math.sin(a)} A17 17 0 0 0 ${17*Math.cos(b)} ${17*Math.sin(b)}`}
             stroke="#a1acb9" strokeWidth="1.5" fill="none"/>
-          <text x={Math.cos(middle)*46} y={Math.sin(middle)*46+4} fill="#5a677c" fontSize="12" textAnchor="middle"
-            fontWeight="600">{wall.angleDeg.toLocaleString('hu-HU',{ maximumFractionDigits: 1 })}°</text>
+          <text transform={`translate(${Math.cos(middle)*46} ${Math.sin(middle)*46}) rotate(${-rotation})`} y="4" fill="#5a677c" fontSize="12" textAnchor="middle"
+            fontWeight="600">{angleLabel.format(wall.angleDeg)}°</text>
         </g>
       </g>
     })}
+    <g className="plan-content" pointerEvents={aligning ? 'none' : undefined}>
+    {placed.filter(p=>p.item.kind==='rug').map(decoration)}
     {protrusions.map(p => {
       const hit = colliding.has(p.id)
       const points = coords(protrusionPoints(p,walls))
       const stroke = hit ? '#c61426' : p.id === selected ? '#315ce8' : '#435268'
       return <g key={p.id} data-protrusion={p.id} role="button" tabIndex={0} aria-label={`Falkiugrás, ${p.wallId} fal`}
-        cursor={preview ? 'pointer' : 'grab'} onPointerDown={e => startBump(e,p,false)}
+        cursor={preview ? 'pointer' : 'grab'} onPointerDown={e => start(e,{type:'bump',original:p,resize:false})}
         onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') onSelect(p.id) }}>
         <polygon points={points} fill={hit ? '#fb4853' : project.display.wallColor}
           stroke={stroke} strokeWidth={px*(selected === p.id ? 4 : 2)}/>
         <polygon points={points} fill="url(#wall-hatch)" pointerEvents="none"/>
       </g>
     })}
-    {openings.map(o => <PlanOpening key={o.id} opening={o} wall={walls.find(w => w.id === o.wallId)!}
-      px={px} red={colliding.has(o.id)} select={() => onOpening(o.id)}/>)}
-    {[...objects].sort((a,b) => Number(colliding.has(a.id))-Number(colliding.has(b.id)) ||
-      Number(a.id === selected)-Number(b.id === selected)).map(o => {
-      const wall = walls.find(w => w.id === o.wallId)!
-      const box = dimensions(o, objects)
-      const part = o.kind === 'unit' ? frameOf(o) : article(o.article)
-      const hit = colliding.has(o.id)
-      return <g key={o.id} tabIndex={0} role="button" aria-label={part.nameHu} data-object={o.id}
-        onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') onSelect(o.id) }}
-        onClick={e => {
-          const layers = document.elementsFromPoint(e.clientX,e.clientY).map(el => el.parentElement?.dataset.object)
-          const ids = objects.map(obj => obj.id).filter(id => layers.includes(id)).reverse()
-          const next = selected ? ids.indexOf(selected)+1 : 0
-          onSelect(ids[next] ?? ids[0] ?? o.id)
-        }}>
-        <polygon points={coords(footprint(wall,o.offsetMm,box.w,box.d))}
-          fill={hit ? '#fb4853' : finish(part.finish).rgb} fillOpacity={o.kind === 'topPanel' ? .8 : 1}
-          stroke={hit ? '#c61426' : o.id === selected ? '#315ce8' : '#697483'}
-          strokeDasharray={o.kind === 'unit' && o.mount === 'wall' ? '6 3' : undefined}
-          vectorEffect="non-scaling-stroke" strokeWidth={o.id === selected ? 3.5 : 1.5}/>
-      </g>
-    })}
-    <g transform={`translate(${xMm},${yMm}) rotate(${rotationDeg}) translate(${-w/2},${-cd/2})`}
-      role="button" tabIndex={0} aria-label="Kanapé" className="sofa" onPointerDown={e => down(e,false)}
+    {[...openings].sort((a,b) => a.bottomMm-b.bottomMm || a.heightMm-b.heightMm).map(o => <PlanOpening key={o.id} opening={o} wall={walls.find(w => w.id === o.wallId)!}
+      px={px} red={colliding.has(o.id)} start={e => start(e,{type:'opening', original:o})} select={() => onOpening(o.id)}/>)}
+    <g onPointerDown={e => {
+        const id = objectAt(e.target)
+        const original = objects.find(o => o.id === id)
+        if (original) start(e,{type:'item',original,assembly:movableItem(original,objects)})
+      }}
+      onKeyDown={e => {
+        if (e.key !== 'Enter' && e.key !== ' ') return
+        e.preventDefault()
+        const id = objectAt(e.target)
+        if (id) onSelect(id)
+      }}
+      onClick={e => { if (!e.detail && objectAt(e.target)) onSelect(objectAt(e.target)!) }}>
+      {[
+        ...items.map(({item,points,box}) => ({ top:box.bottom+box.h, node:<PlanItem key={item.id} item={item}
+          points={coords(points)} red={colliding.has(item.id)} selected={item.id === selected} preview={preview}/> })),
+        ...placed.filter(p=>p.item.kind!=='rug').map(p=>({top:p.bottom+p.h,node:decoration(p)})),
+      ].sort((a,b)=>a.top-b.top).map(layer=>layer.node)}
+    </g>
+    {!couch.removed && <g transform={`translate(${xMm},${yMm}) rotate(${rotationDeg}) translate(${-w/2},${-cd/2})`}
+      role="button" tabIndex={0} aria-label="Kanapé" className="sofa" onPointerDown={e => start(e,{type:'couch',original:couch,rotate:false})}
       onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') onSelect('couch') }}>
       <g transform={s.side === 'right' ? `translate(${w} 0) scale(-1 1)` : undefined}>
         <path d={`M0 0H${w}V${d}H${cw}V${cd}H0Z`} fill={red ? '#d0202b' : '#7b9489'}
@@ -229,21 +269,23 @@ export function Plan({ project, walls, colliding, selected, onSelect, onWall, on
         </g>
       </g>
       {!preview && selected === 'couch' && <g transform={`translate(${w/2},${-px*37}) scale(${px})`}
-        aria-label="Szabad forgatás" role="button" onPointerDown={e => down(e,true)}>
+        aria-label="Szabad forgatás" role="button" onPointerDown={e => start(e,{type:'couch',original:couch,rotate:true})}>
         <path d="M0 12V37" stroke="#315ce8" strokeWidth="2"/>
         <circle r="19" fill="white" stroke="#315ce8" strokeWidth="2"/>
         <path d="M7 1A7.5 7.5 0 1 1 5 -5L8 -2M8 -8V-2H2" stroke="#315ce8" strokeWidth="2" fill="none"/>
       </g>}
-    </g>
+    </g>}
     {!preview && protrusions.filter(p => p.id === selected).map(p => {
       const [,,a,b] = protrusionPoints(p,walls)
       const rotation = deg(angle(walls.find(w => w.id === p.wallId)!))
-      return <g key={p.id} data-depth={p.id} cursor="move" onPointerDown={e => startBump(e,p,true)}
+      return <g key={p.id} data-depth={p.id} cursor="move" onPointerDown={e => start(e,{type:'bump',original:p,resize:true})}
         transform={`translate(${(a.x+b.x)/2} ${(a.y+b.y)/2}) rotate(${rotation}) scale(${px})`}>
         <circle r="14" fill="white" stroke="#315ce8" strokeWidth="2"/>
         <path d="M0 -8V8 M-4 -4L0 -8L4 -4 M-4 4L0 8L4 4" stroke="#315ce8" strokeWidth="2" fill="none"/>
       </g>
     })}
-    {overlay(px)}
+    </g>
+    {!aligning && overlay(px)}
+    </g>
   </svg>
 }

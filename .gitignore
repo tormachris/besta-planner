@@ -11,3 +11,5 @@ playwright-report/
 *.key
 besta-terv*.json
 besta-anyaglista*.csv
+szobarista-terv*.json
+szobarista-anyaglista*.csv

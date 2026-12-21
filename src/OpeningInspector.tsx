@@ -75,9 +75,12 @@ function WindowOptions({ opening, change }: { opening: RoomWindow; change: (next
   </section>
 }
 
-export function OpeningInspector({ opening, onChange, duplicate, remove }: {
+export function OpeningInspector({ opening, wallLength, onChange, duplicate, remove }: {
+  wallLength: number
   opening: Opening; onChange: (opening: Opening) => void; duplicate: () => void; remove: () => void
 }) {
+  const [edge,setEdge] = useState<'left' | 'right'>('left')
+  const fromEdge = (mm: number) => edge === 'left' ? mm : wallLength-opening.widthMm-mm
   return <>
     <InspectorActions snap={opening.snap} toggleSnap={() => onChange({ ...opening, snap: !opening.snap })} duplicate={duplicate} remove={remove}/>
     <section className="opening-controls">
@@ -86,10 +89,16 @@ export function OpeningInspector({ opening, onChange, duplicate, remove }: {
       <div className="opening-measures">
         <Measure label="Szélesség" mm={opening.widthMm} change={widthMm => onChange({ ...opening, widthMm })}/>
         <Measure label="Magasság" mm={opening.heightMm} change={heightMm => onChange({ ...opening, heightMm })}/>
-        <Measure label="Bal széltől" mm={opening.offsetMm} min={-Infinity} change={offsetMm => onChange({ ...opening, offsetMm })}/>
         {opening.kind === 'window' && <Measure label="Párkánymagasság" mm={opening.bottomMm} min={0}
           change={bottomMm => onChange({ ...opening, bottomMm })}/>}
       </div>
+      <Choices<'left' | 'right'> label="Mérés kezdőpontja" options={[['left','Bal szél'],['right','Jobb szél']]}
+        value={edge} onChange={setEdge}/>
+      <Measure key={edge} label={edge === 'left' ? 'Bal széltől' : 'Jobb széltől'} min={-Infinity}
+        mm={fromEdge(opening.offsetMm)} change={mm => {
+          const offsetMm = fromEdge(mm)
+          if (Number.isSafeInteger(offsetMm)) onChange({ ...opening, offsetMm })
+        }}/>
     </section>
     {opening.kind === 'door' ? <DoorOptions door={opening} change={onChange}/> : <WindowOptions opening={opening} change={onChange}/>}
     <section>

@@ -9,7 +9,8 @@ const areas = (page: Page): Promise<FloorArea[]> => page.evaluate(() => {
 
 async function screen(page: Page, point: Point) {
   return page.locator('svg.plan').evaluate((el,p) => {
-    const { x, y } = new DOMPoint(p.x,p.y).matrixTransform((el as SVGSVGElement).getScreenCTM()!)
+    const world = el.querySelector<SVGGElement>('[data-plan-world]')!
+    const { x, y } = new DOMPoint(p.x,p.y).matrixTransform(world.getScreenCTM()!)
     return { x, y }
   },point)
 }
@@ -122,4 +123,96 @@ test('draw with the sidebar closed on a phone and close by tapping the first poi
   const [area] = await areas(page)
   expect(area.points).toHaveLength(3)
   expect(area.snap).toBe(false)
+})
+
+test('draw and move an area in rotated screen coordinates', async ({ page }) => {
+  await page.getByLabel('Alaprajz szöge').fill('90')
+  await button(page,'Sokszög').tap()
+  await button(page,'Illesztés').tap()
+  for (const [x,y] of [[1000,1000],[2700,1000],[2700,2400],[1000,2400]]) await tapPoint(page,x,y)
+  await button(page,'Befejezés').tap()
+  const [before] = await areas(page)
+  expect(Math.abs(before.points[0].x-1000)).toBeLessThan(20)
+  expect(Math.abs(before.points[0].y-1000)).toBeLessThan(20)
+  await expect(page.locator('[data-area-label="0"]')).toHaveAttribute('transform',/rotate\(-90\)/)
+  await drag(page,'[data-area-move]',30,0)
+  const [moved] = await areas(page)
+  expect(moved.points[0].x).toBeCloseTo(before.points[0].x)
+  expect(moved.points[0].y).toBeLessThan(before.points[0].y)
+})
+
+test('create a measured triangle, check invalid input, then change the editing mode', async ({ page }) => {
+  await button(page,'Méretek megadása').tap()
+  await page.getByLabel('Élek száma',{exact:true}).fill('3')
+  const field = page.getByLabel('B él hossza',{exact:true})
+  await field.fill('200')
+  await expect(page.locator('[data-preview-edge="B"]')).toHaveAttribute('data-highlighted','true')
+  await expect(field).toHaveAttribute('aria-invalid','true')
+  await expect(button(page,'Alkalmaz')).toBeDisabled()
+  await expect(page.getByRole('alert')).toBeVisible()
+  expect(await areas(page)).toEqual([])
+  await field.fill('150,5')
+  await page.getByLabel('Rögzített csúcs').selectOption('1')
+  await button(page,'Alkalmaz').tap()
+  const [triangle] = await areas(page)
+  expect(triangle).toMatchObject({shape:'polygon', mode:'locked', reference:1})
+  const [,b,c] = triangle.points
+  expect(Math.hypot(c.x-b.x,c.y-b.y)).toBeCloseTo(1505)
+  await expect(page.locator('[data-area-vertex]')).toHaveCount(0)
+  await button(page,'Szabad').tap()
+  await expect(page.locator('[data-area-vertex]')).toHaveCount(3)
+  await button(page,'Fix élhossz').tap()
+  await expect(page.locator('[data-area-vertex]')).toHaveCount(0)
+  await expect(page.locator('[data-area-edge]')).toHaveCount(0)
+  await button(page,'Rögzített').tap()
+  await button(page,'Élek és szögek').tap()
+  await expect(field).toHaveValue('150,5')
+  await field.fill('140.5')
+  await expect(button(page,'Alkalmaz')).toBeDisabled()
+  await button(page,'Mégse').tap()
+  expect((await areas(page))[0].points).toEqual(triangle.points)
+})
+
+test('enter a concave floor area and flex a joint without altering lengths', async ({page}) => {
+  await button(page,'Méretek megadása').tap()
+  await page.getByLabel('Élek száma',{exact:true}).fill('6')
+  const lengths = [300,60,200,140,100,200]
+  for (const [i,length] of lengths.entries())
+    await page.getByLabel('ABCDEF'[i]+' él hossza',{exact:true}).fill(String(length))
+  for (const [i,angle] of [90,90,270].entries()) {
+    await page.getByLabel(['A/B','B/C','C/D'][i]+' szög',{exact:true}).focus()
+    await button(page,angle+'°').tap()
+  }
+  await expect(page.locator('.dimension-result')).toContainText('3,2 m²')
+  await button(page,'Alkalmaz').tap()
+  await button(page,'Fix élhossz').tap()
+  await page.getByRole('switch',{name:'Illesztés'}).tap()
+  const [before] = await areas(page)
+  await drag(page,'[data-area-vertex="2"]',-12,16)
+  const [after] = await areas(page)
+  expect(after.points[2]).not.toEqual(before.points[2])
+  for (const [i,p] of after.points.entries()) {
+    const q = after.points[(i+1)%after.points.length]
+    expect(Math.hypot(p.x-q.x,p.y-q.y)).toBeCloseTo(lengths[i]*10,5)
+  }
+  await page.reload()
+  await expect.poll(() => areas(page)).toEqual([after])
+})
+
+test('link opposite rectangle edges, pin a corner and scale oversized dimensions to fit', async ({page}) => {
+  await button(page,'Téglalap').tap()
+  const [original] = await areas(page)
+  await button(page,'Élek és szögek').tap()
+  await page.getByLabel('Rögzített csúcs').selectOption('2')
+  await page.getByLabel('A él hossza',{exact:true}).fill('142.7')
+  await expect(page.getByLabel('C él hossza',{exact:true})).toHaveValue('142,7')
+  await button(page,'Alkalmaz').tap()
+  const [smaller] = await areas(page)
+  expect(smaller.points[2]).toEqual(original.points[2])
+  await button(page,'Élek és szögek').tap()
+  await page.getByLabel('A él hossza',{exact:true}).fill('1234')
+  await expect(page.getByText(/kicsinyítettük/)).toBeVisible()
+  await button(page,'Alkalmaz').tap()
+  const [{points:[a,b,c]}] = await areas(page)
+  expect((b.x-a.x)/(c.y-b.y)).toBeCloseTo(1234/120,6)
 })

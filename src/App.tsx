@@ -1,33 +1,47 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
-import { Box, ChevronDown, ChevronLeft, ClipboardList, Download, FilePlus2, FolderOpen, Hand,
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Box, ChevronDown, ChevronLeft, ClipboardList, Download, FilePlus2, FolderOpen, Footprints, Hand,
   LayoutPanelTop, Maximize, Minus, Move, Orbit, PanelRightClose, PanelRightOpen, Pencil,
-  Plus, Scan, Upload } from 'lucide-react'
-import { bill } from './bom'
+  Plus, Scan, Tv, Upload } from 'lucide-react'
+import { DecorInspector, Furnish, OnSurface, type Collection } from './DecorPanel'
+import { changeDecor, copyItem, decorName, deleteItem, fourChairs, newDecor, onSurface, onTop, placedDecor, removeDecor, supports, tvSize } from './decor'
+import { productFor, sku } from './products'
+import { bill, newUnavailable } from './bom'
 import { cm } from './catalog'
 import { exportFile, parseProject, restore, save } from './files'
 import { collisions, solveRoom } from './geometry'
-import { defaultRoom, dimensions, makeOpening, makePanel, makeUnit, newId, newProject, openingPlacement, placement, sampleProject } from './model'
+import { defaultRoom, makeOpening, makePanel, makeUnit, newId, newProject, openingPlacement, placement, sampleProject } from './model'
 import { openingTitle, type OpeningPreset } from './openings'
 import { resizeFeatures, usableFloorArea } from './floorGeometry'
+import './RoomSetup.css'
 import { useAreaEditor } from './AreaEditor'
 import { PreviewBanner, ShareButton, useSharedProject } from './Share'
 import { Elevation } from './Elevation'
 import { CatalogPanel, Inspector, titleOf, type Group } from './Inspector'
 import { OpeningInspector } from './OpeningInspector'
-import MaterialsList from './MaterialsList'
-import { DisplayPanel, PlanPanel, ProtrusionInspector, Walls } from './Panels'
+import { AreaLabels, DisplayPanel, PlanPanel, ProtrusionInspector, Walls } from './Panels'
 import { Plan } from './Plan'
-import RoomSetup from './RoomSetup'
-import type { Article, Frame, Item, Opening, Project, Protrusion } from './types'
+import { PlanControls } from './PlanControls'
+import { alignWall, resolveOrientation } from './planGeometry'
+import { useWalk } from './Walk'
+import { relocateWalk } from './walkGeometry'
+import type { Article, Decor, DecorKind, Product, Frame, Item, Opening, PlanOrientation, Project, Protrusion, WalkPose } from './types'
 
+const RoomSetup=lazy(()=>import('./RoomSetup'))
+const MaterialsList=lazy(()=>import('./MaterialsList'))
+const Shop = lazy(()=>import('./Shop'))
+const noDecor:Decor[]=[]
 const Room3D = lazy(() => import('./Room3D'))
 const tabs = [
   { id: 'plan', name: 'Alaprajz', Icon: Scan },
   { id: 'wall', name: 'Falnézet', Icon: LayoutPanelTop },
   { id: '3d', name: '3D', Icon: Box },
+  { id: 'walk', name: 'Bejárás', Icon: Footprints },
 ] as const
 type View = typeof tabs[number]['id']
 type Page = 'main' | 'new' | 'edit' | 'list'
+const noOpenings: Opening[] = []
+const noProtrusions: Protrusion[] = []
+const squareMetres = new Intl.NumberFormat('hu-HU',{ maximumFractionDigits:2 })
 const narrow = () => window.matchMedia('(max-width: 760px)').matches
 
 function FileMenu({ project, load, create }: { project: Project; load: (p: Project) => void; create: () => void }) {
@@ -48,7 +62,7 @@ function FileMenu({ project, load, create }: { project: Project; load: (p: Proje
     {visible && <div className="menu-options" onClick={() => setVisible(false)}>
       <button onClick={create}><FilePlus2/>Új projekt</button>
       <button onClick={() => file.current?.click()}><Upload/>Projekt megnyitása</button>
-      <button onClick={() => exportFile('besta-terv.json','application/json', JSON.stringify(project,null,2))}><Download/>Projekt mentése</button>
+      <button onClick={() => exportFile('szobarista-terv.json','application/json', JSON.stringify(project,null,2))}><Download/>Projekt mentése</button>
     </div>}
     <input ref={file} type="file" accept=".json,application/json" hidden onChange={async e => {
       const current = e.target.files?.[0]
@@ -83,28 +97,96 @@ function Planner({ snapshot, restoreLocal, leave, persist }: {
   const [active,setActive] = useState('A')
   const [selected,setSelected] = useState<string | null>(null)
   const [group,setGroup] = useState<Group>('frames')
+  const [shop,setShop]=useState<Collection>()
+  const [warning,warn]=useState('')
   const [panel,setPanel] = useState(() => !narrow())
   const [webgl,setWebgl] = useState(true)
+  const [aligning,setAligning] = useState(false)
+  const [held,setHeld] = useState(false)
   const controls = useRef<{ zoomBy: (factor:number) => void; reset: () => void }>(null)
-  const walls = useMemo(() => solveRoom(project.room)!, [project.room])
+  const { room, objects, couch } = project
+  const walls = useMemo(() => solveRoom(room)!, [room.walls,room.cornerAnglesDeg,room.ceilingHeightMm])
+  const orientation = useMemo(() => resolveOrientation(project.plan,walls),[project.plan,walls])
+  const rotationDeg = orientation?.rotationDeg ?? 0
   const wall = walls.find(w => w.id === active) ?? walls[0]
-  const wallItems = project.objects.filter(o => o.wallId === wall.id)
-  const openings = project.room.openings ?? []
+  const wallItems = useMemo(() => objects.filter(o => o.wallId === wall.id),[objects,wall])
+  const openings = room.openings ?? noOpenings
   const wallOpenings = openings.filter(o => o.wallId === wall.id)
-  const protrusions = project.room.protrusions ?? []
+  const protrusions = room.protrusions ?? noProtrusions
   const protrusion = protrusions.find(o => o.id === selected)
   const item = project.objects.find(o => o.id === selected)
   const opening = openings.find(o => o.id === selected)
+  const decor=project.decor??noDecor
+  const decoration=decor.find(o=>o.id===selected)
+  const mountedWall=decoration?.wallId??objects.find(o=>o.id===decoration?.supportId)?.wallId
   const chosen = view === 'wall' && item
-  const lines = useMemo(() => bill(project.objects), [project.objects])
-  const hits = useMemo(() => collisions(project,walls), [project,walls])
+  const saved = useRef(existing)
+  const purchases = held && saved.current ? saved.current : project
+  const lines = useMemo(() => bill(purchases.objects,purchases.decor), [purchases.objects,purchases.decor])
+  const placed = useMemo(()=>placedDecor(project,walls),[objects,decor,walls])
+  const hits = useMemo(() => collisions(project,walls,placed), [objects,placed,couch,openings,protrusions,walls])
   const area = useMemo(() => usableFloorArea(walls,protrusions), [walls,protrusions])
   const update = (patch: Partial<Project>) => {
     if (!preview) setProject(old => ({ ...old, ...patch }))
   }
-  useEffect(() => { if (!preview && project !== existing) persist(project) }, [project,preview,existing])
+  function configure(next:Item[],extras=project.decor) {
+    const missing=newUnavailable(objects,next)
+    if (missing) {
+      warn(missing.nameHu+' ('+missing.articleNumber+') nincs készleten.')
+      return false
+    }
+    warn('')
+    update({objects:next,decor:extras})
+    return true
+  }
+  const saveWalk = useCallback((walk: WalkPose | undefined) => setProject(p => ({ ...p, walk })),[])
+  const walk = useWalk({ project, walls, rotationDeg, controls, active: page === 'main' && view === 'walk', save:saveWalk })
+  const sceneVisible = view === '3d' || (view === 'walk' && !!walk.bridge)
+  function changePlan(plan: PlanOrientation) {
+    setProject(p => ({ ...p, plan }))
+    setAligning(false)
+  }
+  useEffect(() => {
+    if (!aligning) return
+    const escape = (e: KeyboardEvent) => { if (e.key === 'Escape') setAligning(false) }
+    window.addEventListener('keydown',escape)
+    return () => window.removeEventListener('keydown',escape)
+  }, [aligning])
+  // Keep the drag responsive. Check the observer position and write the final project once on release.
+  const pending = useRef(project)
+  useEffect(() => {
+    const release = () => setHeld(false)
+    const flush = () => {
+      if (!preview && pending.current !== saved.current) persist(pending.current)
+    }
+    window.addEventListener('pointerup',release,true)
+    window.addEventListener('pointercancel',release,true)
+    window.addEventListener('blur',release)
+    window.addEventListener('pagehide',flush)
+    return () => {
+      window.removeEventListener('pointerup',release,true)
+      window.removeEventListener('pointercancel',release,true)
+      window.removeEventListener('blur',release)
+      window.removeEventListener('pagehide',flush)
+    }
+  },[preview,persist])
+  useLayoutEffect(() => {
+    pending.current = project
+    if (held || preview || saved.current === project) return
+    if (project.walk && (saved.current?.room !== room || saved.current.objects !== objects || saved.current.couch !== couch || saved.current.decor !== project.decor)) {
+      const pose = relocateWalk(project,walls)
+      if (pose !== project.walk) {
+        saveWalk(pose)
+        return
+      }
+    }
+    persist(project)
+    saved.current = project
+  }, [held,project,preview,walls,persist,saveWalk])
 
   const select = (id: string | null) => {
+    setAligning(false)
+    warn('')
     setSelected(id)
     if (openings.some(o => o.id === id)) setGroup('openings')
     if (protrusions.some(o => o.id === id)) setGroup('protrusions')
@@ -112,18 +194,24 @@ function Planner({ snapshot, restoreLocal, leave, persist }: {
     if (!id && narrow()) setPanel(false)
   }
   const editor = useAreaEditor({
-    project, walls, selected, select, preview, active: page === 'main' && view === 'plan',
+    project, walls, selected, select, preview, rotationDeg, active: page === 'main' && view === 'plan',
     update: areas => update({ room: { ...project.room, areas } }),
   })
-  const selectedWall = item?.wallId ?? opening?.wallId ?? protrusion?.wallId
+  const selectedWall = mountedWall ?? item?.wallId ?? opening?.wallId ?? protrusion?.wallId
   function show(next: View, wallId = selectedWall ?? active) {
+    if (view === 'walk' && next !== 'walk') walk.bridge?.stop()
+    warn('')
     setActive(wallId)
     setView(next)
-    if (next === '3d' || selectedWall !== wallId) setSelected(null)
+    setAligning(false)
+    if (next === '3d' || next === 'walk' || selectedWall !== wallId) setSelected(null)
     if (narrow()) setPanel(false)
   }
   const load = (p: Project) => {
     setProject(p)
+    warn('')
+    setShop(undefined)
+    setAligning(false)
     setPage('main')
     setSelected(null)
     setGroup('frames')
@@ -135,11 +223,51 @@ function Planner({ snapshot, restoreLocal, leave, persist }: {
     const panel = part.category === 'topPanels'
     const x = placement(wallItems,wall,part,panel)
     const next = panel ? makePanel(part,wall.id,x) : makeUnit(part as Frame,wall.id,x)
-    update({ objects: [...project.objects,next] })
-    select(next.id)
+    const combined=[...objects,next]
+    const bases=supports(next,combined)
+    const extras=bases.length?decor.map(o=>{
+      const base=bases.find(b=>b.id===o.supportId)
+      if(!base)return o
+      return onSurface(o,base,combined)
+    }):project.decor
+    if(configure(combined,extras))select(next.id)
   }
   function change(next: Item) {
-    update({ objects: project.objects.map(o => o.id === next.id ? next : o) })
+    configure(objects.map(o => o.id === next.id ? next : o))
+  }
+  function addDecor(kind:DecorKind,support?:Item,product?:Product) {
+    if(preview || product?.available===false)return
+    const next=newDecor(kind,walls,product)
+    if(!support && onTop(kind))support=objects.find(o=>o.kind==='topPanel')??objects[0]
+    if(support) {
+      Object.assign(next,onSurface({...next,x:0,y:0},support,objects))
+    } else if(onTop(kind)) return
+    else if(kind==='tv'&&view==='wall') {
+      Object.assign(next,{wallId:wall.id,x:wall.lengthMm/2,y:1100-tvSize(55,true).h/2})
+    }
+    update({decor:[...decor,next]})
+    select(next.id)
+  }
+  function changeDecoration(next:Decor) {
+    update({decor:changeDecor(decor,next)})
+    if(view==='wall') {
+      const wallId=next.wallId??objects.find(o=>o.id===next.supportId)?.wallId
+      if(wallId)setActive(wallId)
+      else setView('plan')
+    }
+  }
+  function chooseProduct(p:Product) {
+    if(!shop||!p.available)return
+    if(decoration?.kind===shop)changeDecoration({...decoration,sku:sku(p)})
+    else addDecor(shop,undefined,p)
+    setShop(undefined)
+  }
+  function arrange() {
+    if(decoration?.kind!=='table')return
+    const group=decor.filter(o=>o.tableId===decoration.id)
+    const seats=fourChairs(decoration)
+    update({decor:[...decor.filter(o=>o.tableId!==decoration.id).map(o=>o===decoration?{...o,linked:true}:o),
+      ...seats.map((s,i)=>group[i]?{...s,id:group[i].id}:s)]})
   }
   function updateOpenings(next: Opening[]) {
     update({ room: { ...project.room, openings: next } })
@@ -181,35 +309,45 @@ function Planner({ snapshot, restoreLocal, leave, persist }: {
       select(copy.id)
       return
     }
+    if(decoration) {
+      if(productFor(decoration.sku)?.available===false)return
+      const id=newId(), dy=decoration.wallId||decoration.supportId?0:200
+      const copy={...decoration,id,tableId:undefined,x:decoration.x+200,y:decoration.y+dy}
+      const extra=decor.filter(o=>o.tableId===decoration.id).map(o=>({...o,id:newId(),tableId:id,x:o.x+200,y:o.y+dy}))
+      update({decor:[...decor,copy,...extra]})
+      select(copy.id)
+      return
+    }
     if (!item) return
-    const copy = { ...structuredClone(item), id: newId(), offsetMm: item.offsetMm + dimensions(item,project.objects).w }
-    update({ objects: [...project.objects,copy] })
-    select(copy.id)
+    const copy=copyItem(project,item)
+    if(configure(copy.objects,copy.decor))select(copy.id)
   }
   function remove() {
     if (protrusion) updateProtrusions(protrusions.filter(o => o.id !== selected))
     else if (opening) updateOpenings(openings.filter(o => o.id !== selected))
-    else update({ objects: project.objects.filter(o => o.id !== selected) })
+    else if(decoration)update({decor:removeDecor(decor,decoration.id)})
+    else if(item)update(deleteItem(project,item.id))
     select(null)
   }
   function rotate() {
     select('couch')
     update({ couch: { ...project.couch, rotationDeg: (project.couch.rotationDeg + 90) % 360 } })
   }
-  const heading = view === '3d' ? 'Megjelenés' : protrusion ? 'Falkiugrás' :
+  const heading = view === 'walk' ? 'Bejárás' : view === '3d' ? 'Megjelenés' : decoration ? decorName(decoration) : protrusion ? 'Falkiugrás' :
     editor.editing || editor.drawing ? 'Terület' : view === 'plan' ? 'Szoba' :
     opening ? openingTitle(opening) : chosen ? titleOf(chosen) : preview ? wall.id + ' fal' : 'Katalógus'
   const occupied = new Set([...project.objects,...openings,...protrusions].map(o => o.wallId))
+  for(const d of decor)if(d.wallId)occupied.add(d.wallId)
   const minWalls = 1 + walls.findLastIndex(w => occupied.has(w.id))
   return <>
-    <header>
+    <header onPointerDownCapture={() => walk.bridge?.stop()} onFocusCapture={() => walk.bridge?.stop()}>
       <div className="start">
-        <div className="brand"><img src="./mark.svg" alt="" width="34" height="36"/><strong>BESTÅ</strong><span>Tervező</span></div>
+        <div className="brand"><img src="./mark.svg" alt="" width="34" height="36"/><strong>Szobarista</strong></div>
         {page === 'main' && !preview && <FileMenu project={project} load={load} create={() => setPage('new')}/>}
       </div>
       {page === 'main' && <>
         <nav aria-label="Nézetek">{tabs.map(({ id,name,Icon }) =>
-          <button key={id} disabled={id === '3d' && !webgl} aria-pressed={id === view}
+          <button key={id} disabled={(id === '3d' || id === 'walk') && !webgl} aria-pressed={id === view}
             onClick={() => show(id)}><Icon/>{name}</button>)}</nav>
         <div className="header-actions">
           <ShareButton project={snapshot ?? project}/>
@@ -219,34 +357,47 @@ function Planner({ snapshot, restoreLocal, leave, persist }: {
         </div>
       </>}
     </header>
+    {shop&&<Suspense fallback={<div className="shop-loading" role="status">Katalógus betöltése…</div>}>
+      <Shop kind={shop} choose={chooseProduct} close={()=>setShop(undefined)} current={decoration?.sku}/>
+    </Suspense>}
     {snapshot && <PreviewBanner leave={leave} adopt={() => { persist(snapshot); leave() }}/>}
+    <Suspense fallback={<div className="loading" role="status">Betöltés…</div>}>
     {page === 'list' ? <MaterialsList lines={lines} back={() => setPage('main')}/> :
     page === 'edit' || page === 'new' ?
       <RoomSetup isNew={page === 'new'} initial={page === 'new' ? defaultRoom : project.room} minWalls={page === 'new' ? 3 : minWalls}
         onCancel={() => setPage('main')} onSave={(room,geometry) => load(page === 'new' ? newProject(room,geometry)
-          : { ...project, room: resizeFeatures(project.room,room,geometry) })}/> :
+          : { ...project, plan:resolveOrientation(project.plan,geometry), room: resizeFeatures(project.room,room,geometry) })}/> :
     <main className="workspace">
-      <div className={'stage ' + (view === '3d' ? 'scene' : 'dots')}>
-        {view === 'wall' ? <>
+      <div className={'stage ' + (sceneVisible ? 'scene' : 'dots') + (view === 'walk' ? ' walk' : '')}
+        onPointerDownCapture={e => {
+          if (e.isPrimary && (e.target as Element).closest('.drawing,.plan-dial')) setHeld(true)
+        }}>
+        <div className="scene-host" hidden={!sceneVisible}>
+          <Suspense fallback={<div className="loading"><Box/></div>}>
+            <Room3D project={project} walls={walls} colliding={hits} activeWall={active} controlsRef={controls}
+              visible={sceneVisible} walk={view === 'walk' ? walk.bridge : undefined}
+              onUnavailable={() => { setWebgl(false); show('plan') }}/>
+          </Suspense>
+        </div>
+        {view === 'walk' ? <>
+          {walk.stage}
+          <div className="bottom-tools">{walk.toolbar}</div>
+        </> : view === 'wall' ? <>
           <div className="wall-toolbar"><Walls walls={walls} active={active} onWall={id => show('wall',id)}/></div>
-          <Elevation key={wall.id} project={project} wall={wall} selected={selected} colliding={hits}
+          <Elevation placed={placed} key={wall.id} project={project} wall={wall} walls={walls} onDecor={changeDecoration} selected={selected} colliding={hits}
             onSelect={select} onChange={change} onOpeningChange={changeOpening} preview={preview} onProtrusionChange={changeProtrusion}/>
         </> : <>
           <div className="room-info">
             {preview ? <h2>Nappali</h2> :
               <button onClick={() => setPage('edit')} aria-label="Szoba szerkesztése">Nappali <Pencil size={16}/></button>}
-            <span>{area.toLocaleString('hu-HU',{ maximumFractionDigits: 2 })} m² · {cm(project.room.ceilingHeightMm)} cm belmagasság</span>
+            <span>{squareMetres.format(area)} m² · {cm(project.room.ceilingHeightMm)} cm belmagasság</span>
           </div>
-          {view === 'plan' ?
-            <Plan project={project} walls={walls} selected={selected} colliding={hits} onSelect={select} onOpening={inspectOpening}
+          {view === 'plan' &&
+            <Plan placed={placed} project={project} walls={walls} selected={selected} colliding={hits} onSelect={select} onOpening={inspectOpening}
               preview={preview} layer={editor.layer} overlay={editor.overlay} onProtrusionChange={changeProtrusion}
-              onWall={id => show('wall',id)} onMove={couch => update({ couch })}/> :
-            <div className="scene-host">
-              <Suspense fallback={<div className="loading"><Box/></div>}>
-                <Room3D project={project} walls={walls} colliding={hits} activeWall={active} controlsRef={controls}
-                  onUnavailable={() => { setWebgl(false); show('plan') }}/>
-              </Suspense>
-            </div>}
+              rotation={rotationDeg} aligning={aligning} onAlign={w => changePlan(alignWall(w))}
+              onDecor={changeDecoration} onSlide={objects => update({objects})} onOpeningMove={changeOpening}
+              onWall={id => show('wall',id)} onMove={couch => update({ couch })}/>}
           <div className="bottom-tools">
             {view === '3d' ? <>
               <div className="tool-group">
@@ -255,44 +406,63 @@ function Planner({ snapshot, restoreLocal, leave, persist }: {
                 <button className="icon" aria-label="Nézet alaphelyzetbe" onClick={() => controls.current?.reset()}><Maximize/></button>
               </div>
               <span className="hint"><Orbit/>Forgatás <Hand/>Mozgatás</span>
-            </> : editor.drawing ? editor.toolbar : !preview && <span className="hint"><Move/>
-              {editor.editing ? 'A területet húzással mozgathatod.' : protrusion ?
-                'A kék fogantyúval állíthatod a mélységet.' : 'A kanapét húzással mozgathatod.'}
-            </span>}
+            </> : editor.drawing ? editor.toolbar : <>
+              <PlanControls angle={rotationDeg} orientation={orientation} walls={walls} change={changePlan}
+                aligning={aligning} toggle={() => setAligning(!aligning)}/>
+              {!preview && !aligning && <span className="hint"><Move/>
+                {editor.editing ? 'A területet húzással mozgathatod.' : protrusion ?
+                  'A kék fogantyúval állíthatod a mélységet.' : couch.removed ?
+                  'A falra koppintva megnyílik a falnézet.' : 'A kanapét húzással mozgathatod.'}
+              </span>}
+            </>}
           </div>
         </>}
         {!panel && <button className="icon expand" aria-label="Oldalsáv megnyitása" onClick={() => setPanel(true)}><PanelRightOpen/></button>}
       </div>
       {panel && <aside>
         <div className="panel-title">
-          {(chosen || protrusion || editor.editing || (opening && view === 'wall')) &&
+          {(decoration || chosen || protrusion || editor.editing || (opening && view === 'wall')) &&
             <button className="icon" aria-label={view === 'plan' ? 'Szoba' : preview ? 'A falon' : 'Katalógus'}
               onClick={() => setSelected(null)}><ChevronLeft/></button>}
           <h2>{heading}</h2>
           <button className="icon" aria-label="Oldalsáv bezárása" onClick={() => setPanel(false)}><PanelRightClose/></button>
         </div>
         <div className="scroll" key={view + (selected ?? '')}>
-          {view === '3d' ? <DisplayPanel project={project} walls={walls} active={active} preview={preview}
+          {warning&&<p role="alert" className="conflict">{warning}</p>}
+          {view === 'walk' ? walk.panel : view === '3d' ? <DisplayPanel project={project} walls={walls} active={active} preview={preview}
             onWall={id => { if (id === active) controls.current?.reset(); else setActive(id) }}
             update={display => setProject({ ...project, display })}/> :
+          decoration ? <fieldset disabled={preview}><DecorInspector key={decoration.id} project={project} walls={walls}
+            p={placed.find(p=>p.item.id===decoration.id)!} red={hits.has(decoration.id)}
+            change={changeDecoration} duplicate={duplicate} remove={remove} chairs={arrange} shop={setShop}/></fieldset> :
           protrusion ? <fieldset disabled={preview}><ProtrusionInspector value={protrusion} height={project.room.ceilingHeightMm}
             change={changeProtrusion} remove={remove} duplicate={duplicate}/></fieldset> :
           view === 'plan' ? <>
+            {!editor.editing&&!editor.drawing&&selected!=='couch'&&<Furnish project={project} item={item} preview={preview}
+              hits={hits} select={id=>openings.some(o=>o.id===id)?inspectOpening(id):select(id)} add={addDecor} shop={setShop}/>}
             {editor.panel}
+            {!editor.editing&&!editor.drawing&&<AreaLabels display={project.display} update={display=>setProject({...project,display})}/>}
             {!editor.editing && !editor.drawing && <PlanPanel project={project} walls={walls} item={item} preview={preview} select={select}
-              onWall={id => show('wall',id)} rotate={rotate} selectSofa={() => select('couch')} setSide={side => {
+              toggleSofa={() => {
+                if (!couch.removed && selected === 'couch') select(null)
+                update({ couch:{ ...couch, removed:!couch.removed } })
+              }}
+              onWall={id => aligning ? changePlan(alignWall(walls.find(w => w.id === id)!)) : show('wall',id)} rotate={rotate} selectSofa={() => select('couch')} setSide={side => {
                 select('couch')
                 update({ couch: { ...project.couch, shape: { ...project.couch.shape, side } } })
               }}/>}
           </> : opening || chosen ? <fieldset disabled={preview}>
-            {opening ? <OpeningInspector opening={opening} onChange={changeOpening} remove={remove} duplicate={duplicate}/> :
-              chosen && <Inspector item={chosen} onChange={change} remove={remove} duplicate={duplicate}/>}
+            {opening ? <OpeningInspector opening={opening} wallLength={wall.lengthMm} onChange={changeOpening} remove={remove} duplicate={duplicate}/> :
+              chosen && <><Inspector item={chosen} onChange={change} remove={remove} duplicate={duplicate}/>
+              {!preview&&<OnSurface item={chosen} add={addDecor}/>}</>}
           </fieldset> :
+            <>{!preview&&<button className="secondary mount-tv" onClick={()=>addDecor('tv')}><Tv/>TV a falra</button>}
             <CatalogPanel add={add} items={wallItems} select={select} openings={wallOpenings} preview={preview}
               protrusions={protrusions.filter(o => o.wallId === wall.id)} addProtrusion={() => addProtrusion()}
-              addOpening={addOpening} selectedGroup={group} onGroup={setGroup}/>}
+              addOpening={addOpening} selectedGroup={group} onGroup={setGroup}/></>}
         </div>
       </aside>}
     </main>}
+    </Suspense>
   </>
 }

@@ -68,5 +68,5 @@ test('the 3D area switch persists independently from plan labels and shopping li
   await expect(page.locator('.plan')).toContainText('Konyha')
   await expect(page.locator('[data-protrusion]')).toHaveCount(1)
   await button(page,'Anyaglista').tap()
-  await expect(page.locator('table')).not.toContainText(/Konyha|Falkiugrás/)
+  await expect(page.locator('.materials-list')).not.toContainText(/Konyha|Falkiugrás/)
 })
