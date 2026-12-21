@@ -1,0 +1,3569 @@
+{
+  "catalogVersion": "2026-12-21",
+  "finishes": [
+    {
+      "id": "white",
+      "nameHu": "fehér",
+      "rgb": "#f3f2ee",
+      "gloss": 0.1
+    },
+    {
+      "id": "oak",
+      "nameHu": "fehérre pácolt tölgy hatás",
+      "rgb": "#deceba",
+      "gloss": 0.12,
+      "texture": "wood"
+    },
+    {
+      "id": "grey",
+      "nameHu": "sötétszürke",
+      "rgb": "#424344",
+      "gloss": 0.1
+    },
+    {
+      "id": "black",
+      "nameHu": "fekete",
+      "rgb": "#202023",
+      "gloss": 0.1
+    },
+    {
+      "id": "walnut",
+      "nameHu": "barna dió hatás",
+      "rgb": "#855c43",
+      "gloss": 0.13,
+      "texture": "wood"
+    },
+    {
+      "id": "greige",
+      "nameHu": "világosszürke-bézs",
+      "rgb": "#c9c4b8",
+      "gloss": 0.1
+    },
+    {
+      "id": "oak-veneer",
+      "nameHu": "tölgy furnér",
+      "rgb": "#cca879",
+      "gloss": 0.22,
+      "texture": "wood"
+    },
+    {
+      "id": "brown-oak",
+      "nameHu": "barna színezett tölgyfa furnér",
+      "rgb": "#77533d",
+      "gloss": 0.2,
+      "texture": "wood"
+    },
+    {
+      "id": "dark-oak",
+      "nameHu": "sötétbarna színezett tölgyfa furnér",
+      "rgb": "#564233",
+      "gloss": 0.2,
+      "texture": "wood"
+    },
+    {
+      "id": "ash",
+      "nameHu": "kőris furnér",
+      "rgb": "#ddcba9",
+      "gloss": 0.2,
+      "texture": "wood"
+    },
+    {
+      "id": "birch-veneer",
+      "nameHu": "nyír furnér",
+      "rgb": "#e4caa2",
+      "gloss": 0.2,
+      "texture": "wood"
+    },
+    {
+      "id": "birch",
+      "nameHu": "nyír",
+      "rgb": "#e7c793",
+      "gloss": 0.18,
+      "texture": "wood"
+    },
+    {
+      "id": "gloss-white",
+      "nameHu": "magasfényű fehér",
+      "rgb": "#f8f8f4",
+      "gloss": 0.96
+    },
+    {
+      "id": "gloss-black",
+      "nameHu": "magasfényű fekete",
+      "rgb": "#17171a",
+      "gloss": 0.96
+    },
+    {
+      "id": "gloss-blue",
+      "nameHu": "magasfényű világos szürkéskék",
+      "rgb": "#acbec8",
+      "gloss": 0.96
+    },
+    {
+      "id": "beige",
+      "nameHu": "bézs",
+      "rgb": "#d1c2ac",
+      "gloss": 0.1
+    },
+    {
+      "id": "green",
+      "nameHu": "sötét szürkészöld",
+      "rgb": "#4e5e55",
+      "gloss": 0.1
+    },
+    {
+      "id": "concrete",
+      "nameHu": "világosszürke betonhatás",
+      "rgb": "#bdbbb5",
+      "gloss": 0.04,
+      "texture": "stone"
+    },
+    {
+      "id": "anthracite",
+      "nameHu": "antracit",
+      "rgb": "#303236",
+      "gloss": 0.25
+    },
+    {
+      "id": "glass",
+      "nameHu": "üveg",
+      "rgb": "#c1dfdf",
+      "gloss": 0.9,
+      "texture": "glass"
+    },
+    {
+      "id": "mint",
+      "nameHu": "fehér, világoszöld üveg",
+      "rgb": "#dce9e2",
+      "gloss": 0.65
+    },
+    {
+      "id": "steel",
+      "nameHu": "rozsdamentes acélszín",
+      "rgb": "#b2b4b1",
+      "gloss": 0.58,
+      "texture": "metal"
+    },
+    {
+      "id": "silver",
+      "nameHu": "ezüstszínű",
+      "rgb": "#d0d2d3",
+      "gloss": 0.35,
+      "texture": "metal"
+    },
+    {
+      "id": "chrome",
+      "nameHu": "krómozott",
+      "rgb": "#c7cbce",
+      "gloss": 0.9,
+      "texture": "metal"
+    },
+    {
+      "id": "brass",
+      "nameHu": "sárgaréz",
+      "rgb": "#c29e58",
+      "gloss": 0.72,
+      "texture": "metal"
+    },
+    {
+      "id": "light-grey",
+      "nameHu": "szürke",
+      "rgb": "#838487",
+      "gloss": 0.18
+    },
+    {
+      "id": "none",
+      "nameHu": "–",
+      "rgb": "#999999",
+      "gloss": 0.1
+    }
+  ],
+  "frontLines": [
+    {
+      "line": "LAPPVIKEN",
+      "profile": "flat"
+    },
+    {
+      "line": "HANVIKEN",
+      "profile": "recessed"
+    },
+    {
+      "line": "SELSVIKEN",
+      "profile": "gloss"
+    },
+    {
+      "line": "SINDVIK",
+      "profile": "glass"
+    },
+    {
+      "line": "GLASSVIK",
+      "profile": "glass"
+    },
+    {
+      "line": "HEDEVIKEN",
+      "profile": "diagonal"
+    },
+    {
+      "line": "BJÖRKÖVIKEN",
+      "profile": "ribbed"
+    },
+    {
+      "line": "FÄLLSVIK",
+      "profile": "frosted"
+    },
+    {
+      "line": "FÖRVALTARE",
+      "profile": "ribbed"
+    },
+    {
+      "line": "HAMMARSMED",
+      "profile": "slotted"
+    },
+    {
+      "line": "KALLVIKEN",
+      "profile": "flat"
+    },
+    {
+      "line": "KRUKMAKARE",
+      "profile": "recessed"
+    },
+    {
+      "line": "LAXVIKEN",
+      "profile": "pleated"
+    },
+    {
+      "line": "OSTVIK",
+      "profile": "glass"
+    },
+    {
+      "line": "PIPMAKARE",
+      "profile": "recessed"
+    },
+    {
+      "line": "SUTTERVIKEN",
+      "profile": "recessed"
+    },
+    {
+      "line": "VÄSTERVIKEN",
+      "profile": "slotted"
+    }
+  ],
+  "frames": [
+    {
+      "articleNumber": "302.458.50",
+      "nameHu": "BESTÅ váz 60×40×64 cm",
+      "category": "frames",
+      "w": 600,
+      "d": 400,
+      "h": 640,
+      "finish": "white",
+      "tvBench": false,
+      "wallMountable": true,
+      "includedShelves": 0,
+      "legCompatible": true,
+      "priceHuf": 12000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-feher-30245850/"
+    },
+    {
+      "articleNumber": "102.473.79",
+      "nameHu": "BESTÅ váz 60×40×64 cm",
+      "category": "frames",
+      "w": 600,
+      "d": 400,
+      "h": 640,
+      "finish": "oak",
+      "tvBench": false,
+      "wallMountable": true,
+      "includedShelves": 0,
+      "legCompatible": true,
+      "priceHuf": 12000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-feherre-pacolt-toelgy-hatas-10247379/"
+    },
+    {
+      "articleNumber": "605.386.01",
+      "nameHu": "BESTÅ váz 60×40×64 cm",
+      "category": "frames",
+      "w": 600,
+      "d": 400,
+      "h": 640,
+      "finish": "grey",
+      "tvBench": false,
+      "wallMountable": true,
+      "includedShelves": 0,
+      "legCompatible": true,
+      "priceHuf": 12000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-soetetszuerke-60538601/"
+    },
+    {
+      "articleNumber": "702.458.48",
+      "nameHu": "BESTÅ váz 60×40×38 cm",
+      "category": "frames",
+      "w": 600,
+      "d": 400,
+      "h": 380,
+      "finish": "white",
+      "tvBench": false,
+      "wallMountable": true,
+      "includedShelves": 0,
+      "legCompatible": true,
+      "priceHuf": 9000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-feher-70245848/"
+    },
+    {
+      "articleNumber": "502.473.77",
+      "nameHu": "BESTÅ váz 60×40×38 cm",
+      "category": "frames",
+      "w": 600,
+      "d": 400,
+      "h": 380,
+      "finish": "oak",
+      "tvBench": false,
+      "wallMountable": true,
+      "includedShelves": 0,
+      "legCompatible": true,
+      "priceHuf": 9000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-feherre-pacolt-toelgy-hatas-50247377/"
+    },
+    {
+      "articleNumber": "205.385.99",
+      "nameHu": "BESTÅ váz 60×40×38 cm",
+      "category": "frames",
+      "w": 600,
+      "d": 400,
+      "h": 380,
+      "finish": "grey",
+      "tvBench": false,
+      "wallMountable": true,
+      "includedShelves": 0,
+      "legCompatible": true,
+      "priceHuf": 9000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-soetetszuerke-20538599/"
+    },
+    {
+      "articleNumber": "402.458.40",
+      "nameHu": "BESTÅ váz 60×40×128 cm",
+      "category": "frames",
+      "w": 600,
+      "d": 400,
+      "h": 1280,
+      "finish": "white",
+      "tvBench": false,
+      "wallMountable": false,
+      "includedShelves": 0,
+      "legCompatible": true,
+      "requiredShelves": 1,
+      "priceHuf": 17000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-feher-40245840/"
+    },
+    {
+      "articleNumber": "602.473.67",
+      "nameHu": "BESTÅ váz 60×40×128 cm",
+      "category": "frames",
+      "w": 600,
+      "d": 400,
+      "h": 1280,
+      "finish": "oak",
+      "tvBench": false,
+      "wallMountable": false,
+      "includedShelves": 0,
+      "legCompatible": true,
+      "requiredShelves": 1,
+      "priceHuf": 17000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-feherre-pacolt-toelgy-hatas-60247367/"
+    },
+    {
+      "articleNumber": "005.385.95",
+      "nameHu": "BESTÅ váz 60×40×128 cm",
+      "category": "frames",
+      "w": 600,
+      "d": 400,
+      "h": 1280,
+      "finish": "grey",
+      "tvBench": false,
+      "wallMountable": false,
+      "includedShelves": 0,
+      "legCompatible": true,
+      "requiredShelves": 1,
+      "priceHuf": 17000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-soetetszuerke-00538595/"
+    },
+    {
+      "articleNumber": "002.458.42",
+      "nameHu": "BESTÅ váz 60×40×192 cm",
+      "category": "frames",
+      "w": 600,
+      "d": 400,
+      "h": 1920,
+      "finish": "white",
+      "tvBench": false,
+      "wallMountable": false,
+      "includedShelves": 0,
+      "legCompatible": true,
+      "requiredShelves": 2,
+      "priceHuf": 22000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-feher-00245842/"
+    },
+    {
+      "articleNumber": "002.473.70",
+      "nameHu": "BESTÅ váz 60×40×192 cm",
+      "category": "frames",
+      "w": 600,
+      "d": 400,
+      "h": 1920,
+      "finish": "oak",
+      "tvBench": false,
+      "wallMountable": false,
+      "includedShelves": 0,
+      "legCompatible": true,
+      "requiredShelves": 2,
+      "priceHuf": 22000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-feherre-pacolt-toelgy-hatas-00247370/"
+    },
+    {
+      "articleNumber": "605.385.97",
+      "nameHu": "BESTÅ váz 60×40×192 cm",
+      "category": "frames",
+      "w": 600,
+      "d": 400,
+      "h": 1920,
+      "finish": "grey",
+      "tvBench": false,
+      "wallMountable": false,
+      "includedShelves": 0,
+      "legCompatible": true,
+      "requiredShelves": 2,
+      "priceHuf": 22000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-soetetszuerke-60538597/"
+    },
+    {
+      "articleNumber": "602.459.19",
+      "nameHu": "BESTÅ váz 60×20×64 cm",
+      "category": "frames",
+      "w": 600,
+      "d": 200,
+      "h": 640,
+      "finish": "white",
+      "tvBench": false,
+      "wallMountable": true,
+      "includedShelves": 0,
+      "legCompatible": true,
+      "priceHuf": 9000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-feher-60245919/"
+    },
+    {
+      "articleNumber": "802.474.13",
+      "nameHu": "BESTÅ váz 60×20×64 cm",
+      "category": "frames",
+      "w": 600,
+      "d": 200,
+      "h": 640,
+      "finish": "oak",
+      "tvBench": false,
+      "wallMountable": true,
+      "includedShelves": 0,
+      "legCompatible": true,
+      "priceHuf": 9000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-feherre-pacolt-toelgy-hatas-80247413/"
+    },
+    {
+      "articleNumber": "505.385.93",
+      "nameHu": "BESTÅ váz 60×20×64 cm",
+      "category": "frames",
+      "w": 600,
+      "d": 200,
+      "h": 640,
+      "finish": "grey",
+      "tvBench": false,
+      "wallMountable": true,
+      "includedShelves": 0,
+      "legCompatible": true,
+      "priceHuf": 9000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-soetetszuerke-50538593/"
+    },
+    {
+      "articleNumber": "002.459.17",
+      "nameHu": "BESTÅ váz 60×20×38 cm",
+      "category": "frames",
+      "w": 600,
+      "d": 200,
+      "h": 380,
+      "finish": "white",
+      "tvBench": false,
+      "wallMountable": true,
+      "includedShelves": 0,
+      "legCompatible": true,
+      "priceHuf": 8000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-feher-00245917/"
+    },
+    {
+      "articleNumber": "802.474.08",
+      "nameHu": "BESTÅ váz 60×20×38 cm",
+      "category": "frames",
+      "w": 600,
+      "d": 200,
+      "h": 380,
+      "finish": "oak",
+      "tvBench": false,
+      "wallMountable": true,
+      "includedShelves": 0,
+      "legCompatible": true,
+      "priceHuf": 8000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-feherre-pacolt-toelgy-hatas-80247408/"
+    },
+    {
+      "articleNumber": "905.385.91",
+      "nameHu": "BESTÅ váz 60×20×38 cm",
+      "category": "frames",
+      "w": 600,
+      "d": 200,
+      "h": 380,
+      "finish": "grey",
+      "tvBench": false,
+      "wallMountable": true,
+      "includedShelves": 0,
+      "legCompatible": true,
+      "priceHuf": 8000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-soetetszuerke-90538591/"
+    },
+    {
+      "articleNumber": "102.458.46",
+      "nameHu": "BESTÅ váz 120×40×64 cm",
+      "category": "frames",
+      "w": 1200,
+      "d": 400,
+      "h": 640,
+      "finish": "white",
+      "tvBench": false,
+      "wallMountable": true,
+      "includedShelves": 0,
+      "legCompatible": true,
+      "priceHuf": 20000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-feher-10245846/"
+    },
+    {
+      "articleNumber": "902.473.75",
+      "nameHu": "BESTÅ váz 120×40×64 cm",
+      "category": "frames",
+      "w": 1200,
+      "d": 400,
+      "h": 640,
+      "finish": "oak",
+      "tvBench": false,
+      "wallMountable": true,
+      "includedShelves": 0,
+      "legCompatible": true,
+      "priceHuf": 20000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-feherre-pacolt-toelgy-hatas-90247375/"
+    },
+    {
+      "articleNumber": "305.385.89",
+      "nameHu": "BESTÅ váz 120×40×64 cm",
+      "category": "frames",
+      "w": 1200,
+      "d": 400,
+      "h": 640,
+      "finish": "grey",
+      "tvBench": false,
+      "wallMountable": true,
+      "includedShelves": 0,
+      "legCompatible": true,
+      "priceHuf": 20000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-soetetszuerke-30538589/"
+    },
+    {
+      "articleNumber": "602.458.44",
+      "nameHu": "BESTÅ váz 120×40×38 cm",
+      "category": "frames",
+      "w": 1200,
+      "d": 400,
+      "h": 380,
+      "finish": "white",
+      "tvBench": false,
+      "wallMountable": true,
+      "includedShelves": 0,
+      "legCompatible": true,
+      "priceHuf": 16000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-feher-60245844/"
+    },
+    {
+      "articleNumber": "402.473.73",
+      "nameHu": "BESTÅ váz 120×40×38 cm",
+      "category": "frames",
+      "w": 1200,
+      "d": 400,
+      "h": 380,
+      "finish": "oak",
+      "tvBench": false,
+      "wallMountable": true,
+      "includedShelves": 0,
+      "legCompatible": true,
+      "priceHuf": 16000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-feherre-pacolt-toelgy-hatas-40247373/"
+    },
+    {
+      "articleNumber": "605.385.83",
+      "nameHu": "BESTÅ váz 120×40×38 cm",
+      "category": "frames",
+      "w": 1200,
+      "d": 400,
+      "h": 380,
+      "finish": "grey",
+      "tvBench": false,
+      "wallMountable": true,
+      "includedShelves": 0,
+      "legCompatible": true,
+      "priceHuf": 16000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-vaz-soetetszuerke-60538583/"
+    },
+    {
+      "articleNumber": "402.998.90",
+      "nameHu": "BESTÅ TV-állvány 120×40×64 cm",
+      "category": "frames",
+      "w": 1200,
+      "d": 400,
+      "h": 640,
+      "finish": "white",
+      "tvBench": true,
+      "wallMountable": false,
+      "includedShelves": 0,
+      "legCompatible": true,
+      "priceHuf": 30000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-tv-allvany-feher-40299890/"
+    },
+    {
+      "articleNumber": "302.998.95",
+      "nameHu": "BESTÅ TV-állvány 120×40×64 cm",
+      "category": "frames",
+      "w": 1200,
+      "d": 400,
+      "h": 640,
+      "finish": "oak",
+      "tvBench": true,
+      "wallMountable": false,
+      "includedShelves": 0,
+      "legCompatible": true,
+      "priceHuf": 30000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-tv-allvany-feherre-pacolt-toelgy-hatas-30299895/"
+    },
+    {
+      "articleNumber": "405.386.16",
+      "nameHu": "BESTÅ TV-állvány 120×40×64 cm",
+      "category": "frames",
+      "w": 1200,
+      "d": 400,
+      "h": 640,
+      "finish": "grey",
+      "tvBench": true,
+      "wallMountable": false,
+      "includedShelves": 0,
+      "legCompatible": true,
+      "priceHuf": 30000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-tv-allvany-soetetszuerke-40538616/"
+    },
+    {
+      "articleNumber": "802.945.03",
+      "nameHu": "BESTÅ TV-állvány 120×40×38 cm",
+      "category": "frames",
+      "w": 1200,
+      "d": 400,
+      "h": 380,
+      "finish": "white",
+      "tvBench": true,
+      "wallMountable": false,
+      "includedShelves": 0,
+      "legCompatible": true,
+      "priceHuf": 20000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-tv-allvany-feher-80294503/"
+    },
+    {
+      "articleNumber": "702.945.13",
+      "nameHu": "BESTÅ TV-állvány 120×40×38 cm",
+      "category": "frames",
+      "w": 1200,
+      "d": 400,
+      "h": 380,
+      "finish": "oak",
+      "tvBench": true,
+      "wallMountable": false,
+      "includedShelves": 0,
+      "legCompatible": true,
+      "priceHuf": 20000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-tv-allvany-feherre-pacolt-toelgy-hatas-70294513/"
+    },
+    {
+      "articleNumber": "905.386.14",
+      "nameHu": "BESTÅ TV-állvány 120×40×38 cm",
+      "category": "frames",
+      "w": 1200,
+      "d": 400,
+      "h": 380,
+      "finish": "grey",
+      "tvBench": true,
+      "wallMountable": false,
+      "includedShelves": 0,
+      "legCompatible": true,
+      "priceHuf": 20000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-tv-allvany-soetetszuerke-90538614/"
+    },
+    {
+      "articleNumber": "702.998.79",
+      "nameHu": "BESTÅ TV-állvány 180×40×64 cm",
+      "category": "frames",
+      "w": 1800,
+      "d": 400,
+      "h": 640,
+      "finish": "white",
+      "tvBench": true,
+      "wallMountable": false,
+      "includedShelves": 0,
+      "legCompatible": true,
+      "priceHuf": 38000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-tv-allvany-feher-70299879/"
+    },
+    {
+      "articleNumber": "702.998.84",
+      "nameHu": "BESTÅ TV-állvány 180×40×64 cm",
+      "category": "frames",
+      "w": 1800,
+      "d": 400,
+      "h": 640,
+      "finish": "oak",
+      "tvBench": true,
+      "wallMountable": false,
+      "includedShelves": 0,
+      "legCompatible": true,
+      "priceHuf": 38000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-tv-allvany-feherre-pacolt-toelgy-hatas-70299884/"
+    },
+    {
+      "articleNumber": "005.386.18",
+      "nameHu": "BESTÅ TV-állvány 180×40×64 cm",
+      "category": "frames",
+      "w": 1800,
+      "d": 400,
+      "h": 640,
+      "finish": "grey",
+      "tvBench": true,
+      "wallMountable": false,
+      "includedShelves": 0,
+      "legCompatible": true,
+      "priceHuf": 38000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-tv-allvany-soetetszuerke-00538618/"
+    },
+    {
+      "articleNumber": "004.740.70",
+      "nameHu": "BESTÅ TV-állvány 180×40×38 cm",
+      "category": "frames",
+      "w": 1800,
+      "d": 400,
+      "h": 380,
+      "finish": "white",
+      "tvBench": true,
+      "wallMountable": false,
+      "includedShelves": 0,
+      "legCompatible": true,
+      "priceHuf": 30000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-tv-allvany-feher-00474070/"
+    },
+    {
+      "articleNumber": "604.740.72",
+      "nameHu": "BESTÅ TV-állvány 180×40×38 cm",
+      "category": "frames",
+      "w": 1800,
+      "d": 400,
+      "h": 380,
+      "finish": "oak",
+      "tvBench": true,
+      "wallMountable": false,
+      "includedShelves": 0,
+      "legCompatible": true,
+      "priceHuf": 30000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-tv-allvany-feherre-pacolt-toelgy-hatas-60474072/"
+    },
+    {
+      "articleNumber": "505.386.11",
+      "nameHu": "BESTÅ TV-állvány 180×40×38 cm",
+      "category": "frames",
+      "w": 1800,
+      "d": 400,
+      "h": 380,
+      "finish": "grey",
+      "tvBench": true,
+      "wallMountable": false,
+      "includedShelves": 0,
+      "legCompatible": true,
+      "priceHuf": 30000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-tv-allvany-soetetszuerke-50538611/"
+    }
+  ],
+  "fronts": [
+    {
+      "articleNumber": "102.916.78",
+      "nameHu": "LAPPVIKEN fiókelőlap 60×26 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 16,
+      "h": 260,
+      "finish": "white",
+      "line": "LAPPVIKEN",
+      "types": [
+        "drawer"
+      ],
+      "priceHuf": 5000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/lappviken-fiokelolap-feher-10291678/"
+    },
+    {
+      "articleNumber": "302.916.96",
+      "nameHu": "LAPPVIKEN fiókelőlap 60×26 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 16,
+      "h": 260,
+      "finish": "oak",
+      "line": "LAPPVIKEN",
+      "types": [
+        "drawer"
+      ],
+      "priceHuf": 5000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/lappviken-fiokelolap-feherre-pacolt-toelgy-hatas-30291696/"
+    },
+    {
+      "articleNumber": "505.388.14",
+      "nameHu": "LAPPVIKEN fiókelőlap 60×26 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 16,
+      "h": 260,
+      "finish": "grey",
+      "line": "LAPPVIKEN",
+      "types": [
+        "drawer"
+      ],
+      "priceHuf": 5000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/lappviken-fiokelolap-soetetszuerke-50538814/"
+    },
+    {
+      "articleNumber": "606.287.34",
+      "nameHu": "LAPPVIKEN fiókelőlap 60×26 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 16,
+      "h": 260,
+      "finish": "walnut",
+      "line": "LAPPVIKEN",
+      "types": [
+        "drawer"
+      ],
+      "priceHuf": 5000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/lappviken-fiokelolap-barna-dio-hat-60628734/"
+    },
+    {
+      "articleNumber": "704.908.54",
+      "nameHu": "LAPPVIKEN fiókelőlap 60×26 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 16,
+      "h": 260,
+      "finish": "greige",
+      "line": "LAPPVIKEN",
+      "types": [
+        "drawer"
+      ],
+      "priceHuf": 5000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/lappviken-fiokelolap-vilagosszuerke-bezs-70490854/"
+    },
+    {
+      "articleNumber": "002.916.74",
+      "nameHu": "LAPPVIKEN ajtó/fiókelőlap 60×38 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 16,
+      "h": 380,
+      "finish": "white",
+      "line": "LAPPVIKEN",
+      "types": [
+        "door",
+        "drawer"
+      ],
+      "priceHuf": 6000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/lappviken-ajto-fiokelolap-feher-00291674/"
+    },
+    {
+      "articleNumber": "902.916.84",
+      "nameHu": "LAPPVIKEN ajtó/fiókelőlap 60×38 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 16,
+      "h": 380,
+      "finish": "oak",
+      "line": "LAPPVIKEN",
+      "types": [
+        "door",
+        "drawer"
+      ],
+      "priceHuf": 6000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/lappviken-ajto-fiokelolap-feherre-pacolt-toelgy-hatas-90291684/"
+    },
+    {
+      "articleNumber": "105.388.11",
+      "nameHu": "LAPPVIKEN ajtó/fiókelőlap 60×38 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 16,
+      "h": 380,
+      "finish": "grey",
+      "line": "LAPPVIKEN",
+      "types": [
+        "door",
+        "drawer"
+      ],
+      "priceHuf": 6000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/lappviken-ajto-fiokelolap-soetetszuerke-10538811/"
+    },
+    {
+      "articleNumber": "806.287.33",
+      "nameHu": "LAPPVIKEN ajtó/fiókelőlap 60×38 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 16,
+      "h": 380,
+      "finish": "walnut",
+      "line": "LAPPVIKEN",
+      "types": [
+        "door",
+        "drawer"
+      ],
+      "priceHuf": 6000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/lappviken-ajto-fiokelolap-barna-dio-hat-80628733/"
+    },
+    {
+      "articleNumber": "104.908.52",
+      "nameHu": "LAPPVIKEN ajtó/fiókelőlap 60×38 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 16,
+      "h": 380,
+      "finish": "greige",
+      "line": "LAPPVIKEN",
+      "types": [
+        "door",
+        "drawer"
+      ],
+      "priceHuf": 6000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/lappviken-ajto-fiokelolap-vilagosszuerke-bezs-10490852/"
+    },
+    {
+      "articleNumber": "502.916.76",
+      "nameHu": "LAPPVIKEN ajtó 60×64 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 16,
+      "h": 640,
+      "finish": "white",
+      "line": "LAPPVIKEN",
+      "types": [
+        "door"
+      ],
+      "priceHuf": 7000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/lappviken-ajto-feher-50291676/"
+    },
+    {
+      "articleNumber": "402.916.91",
+      "nameHu": "LAPPVIKEN ajtó 60×64 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 16,
+      "h": 640,
+      "finish": "oak",
+      "line": "LAPPVIKEN",
+      "types": [
+        "door"
+      ],
+      "priceHuf": 7000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/lappviken-ajto-feherre-pacolt-toelgy-hatas-40291691/"
+    },
+    {
+      "articleNumber": "505.388.09",
+      "nameHu": "LAPPVIKEN ajtó 60×64 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 16,
+      "h": 640,
+      "finish": "grey",
+      "line": "LAPPVIKEN",
+      "types": [
+        "door"
+      ],
+      "priceHuf": 7000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/lappviken-ajto-soetetszuerke-50538809/"
+    },
+    {
+      "articleNumber": "006.287.32",
+      "nameHu": "LAPPVIKEN ajtó 60×64 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 16,
+      "h": 640,
+      "finish": "walnut",
+      "line": "LAPPVIKEN",
+      "types": [
+        "door"
+      ],
+      "priceHuf": 7000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/lappviken-ajto-barna-dio-hat-00628732/"
+    },
+    {
+      "articleNumber": "504.908.50",
+      "nameHu": "LAPPVIKEN ajtó 60×64 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 16,
+      "h": 640,
+      "finish": "greige",
+      "line": "LAPPVIKEN",
+      "types": [
+        "door"
+      ],
+      "priceHuf": 7000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/lappviken-ajto-vilagosszuerke-bezs-50490850/"
+    },
+    {
+      "articleNumber": "204.684.31",
+      "nameHu": "LAPPVIKEN ajtó 60×192 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 16,
+      "h": 1920,
+      "finish": "white",
+      "line": "LAPPVIKEN",
+      "types": [
+        "door"
+      ],
+      "hingePacks": 2,
+      "priceHuf": 14000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/lappviken-ajto-feher-20468431/"
+    },
+    {
+      "articleNumber": "402.918.51",
+      "nameHu": "HANVIKEN fiókelőlap 60×26 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 18,
+      "h": 260,
+      "finish": "white",
+      "line": "HANVIKEN",
+      "types": [
+        "drawer"
+      ],
+      "priceHuf": 5000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/hanviken-fiokelolap-feher-40291851/"
+    },
+    {
+      "articleNumber": "202.948.03",
+      "nameHu": "HANVIKEN fiókelőlap 60×26 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 18,
+      "h": 260,
+      "finish": "oak",
+      "line": "HANVIKEN",
+      "types": [
+        "drawer"
+      ],
+      "priceHuf": 5000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/hanviken-fiokelolap-feherre-pacolt-toelgy-hatas-20294803/"
+    },
+    {
+      "articleNumber": "002.918.48",
+      "nameHu": "HANVIKEN ajtó/fiókelőlap 60×38 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 18,
+      "h": 380,
+      "finish": "white",
+      "line": "HANVIKEN",
+      "types": [
+        "door",
+        "drawer"
+      ],
+      "priceHuf": 7000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/hanviken-ajto-fiokelolap-feher-00291848/"
+    },
+    {
+      "articleNumber": "602.948.01",
+      "nameHu": "HANVIKEN ajtó/fiókelőlap 60×38 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 18,
+      "h": 380,
+      "finish": "oak",
+      "line": "HANVIKEN",
+      "types": [
+        "door",
+        "drawer"
+      ],
+      "priceHuf": 7000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/hanviken-ajto-fiokelolap-feherre-pacolt-toelgy-hatas-60294801/"
+    },
+    {
+      "articleNumber": "602.918.45",
+      "nameHu": "HANVIKEN ajtó 60×64 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 18,
+      "h": 640,
+      "finish": "white",
+      "line": "HANVIKEN",
+      "types": [
+        "door"
+      ],
+      "priceHuf": 9000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/hanviken-ajto-feher-60291845/"
+    },
+    {
+      "articleNumber": "202.947.99",
+      "nameHu": "HANVIKEN ajtó 60×64 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 18,
+      "h": 640,
+      "finish": "oak",
+      "line": "HANVIKEN",
+      "types": [
+        "door"
+      ],
+      "priceHuf": 9000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/hanviken-ajto-feherre-pacolt-toelgy-hatas-20294799/"
+    },
+    {
+      "articleNumber": "102.916.35",
+      "nameHu": "SELSVIKEN fiókelőlap 60×26 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 18,
+      "h": 260,
+      "finish": "gloss-white",
+      "line": "SELSVIKEN",
+      "types": [
+        "drawer"
+      ],
+      "priceHuf": 9000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/selsviken-fiokelolap-mfenyu-feher-10291635/"
+    },
+    {
+      "articleNumber": "402.916.29",
+      "nameHu": "SELSVIKEN fiókelőlap 60×26 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 18,
+      "h": 260,
+      "finish": "gloss-black",
+      "line": "SELSVIKEN",
+      "types": [
+        "drawer"
+      ],
+      "priceHuf": 9000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/selsviken-fiokelolap-mfenyu-fekete-40291629/"
+    },
+    {
+      "articleNumber": "004.886.56",
+      "nameHu": "SELSVIKEN fiókelőlap 60×26 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 18,
+      "h": 260,
+      "finish": "gloss-blue",
+      "line": "SELSVIKEN",
+      "types": [
+        "drawer"
+      ],
+      "priceHuf": 9000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/selsviken-fiokelolap-mfenyu-vilagos-szuerke-kek-00488656/"
+    },
+    {
+      "articleNumber": "202.916.30",
+      "nameHu": "SELSVIKEN ajtó/fiókelőlap 60×38 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 18,
+      "h": 380,
+      "finish": "gloss-white",
+      "line": "SELSVIKEN",
+      "types": [
+        "door",
+        "drawer"
+      ],
+      "priceHuf": 10000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/selsviken-ajto-fiokelolap-mfenyu-feher-20291630/"
+    },
+    {
+      "articleNumber": "502.916.24",
+      "nameHu": "SELSVIKEN ajtó/fiókelőlap 60×38 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 18,
+      "h": 380,
+      "finish": "gloss-black",
+      "line": "SELSVIKEN",
+      "types": [
+        "door",
+        "drawer"
+      ],
+      "priceHuf": 10000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/selsviken-ajto-fiokelolap-mfenyu-fekete-50291624/"
+    },
+    {
+      "articleNumber": "704.886.53",
+      "nameHu": "SELSVIKEN ajtó/fiókelőlap 60×38 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 18,
+      "h": 380,
+      "finish": "gloss-blue",
+      "line": "SELSVIKEN",
+      "types": [
+        "door",
+        "drawer"
+      ],
+      "priceHuf": 7000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/selsviken-ajto-fiokelolap-mfenyu-vilagos-szuerke-kek-70488653/"
+    },
+    {
+      "articleNumber": "802.916.32",
+      "nameHu": "SELSVIKEN ajtó 60×64 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 18,
+      "h": 640,
+      "finish": "gloss-white",
+      "line": "SELSVIKEN",
+      "types": [
+        "door"
+      ],
+      "priceHuf": 11000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/selsviken-ajto-mfenyu-feher-80291632/"
+    },
+    {
+      "articleNumber": "002.916.26",
+      "nameHu": "SELSVIKEN ajtó 60×64 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 18,
+      "h": 640,
+      "finish": "gloss-black",
+      "line": "SELSVIKEN",
+      "types": [
+        "door"
+      ],
+      "priceHuf": 11000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/selsviken-ajto-mfenyu-fekete-00291626/"
+    },
+    {
+      "articleNumber": "504.886.49",
+      "nameHu": "SELSVIKEN ajtó 60×64 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 18,
+      "h": 640,
+      "finish": "gloss-blue",
+      "line": "SELSVIKEN",
+      "types": [
+        "door"
+      ],
+      "priceHuf": 8000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/selsviken-ajto-mfenyu-vilagos-szuerke-kek-50488649/"
+    },
+    {
+      "articleNumber": "802.918.54",
+      "nameHu": "SINDVIK üvegajtó 60×38 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 20,
+      "h": 380,
+      "finish": "white",
+      "line": "SINDVIK",
+      "types": [
+        "glass"
+      ],
+      "priceHuf": 9000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/sindvik-uevegajto-feher-atlatszo-ueveg-80291854/"
+    },
+    {
+      "articleNumber": "502.963.15",
+      "nameHu": "SINDVIK üvegajtó 60×38 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 20,
+      "h": 380,
+      "finish": "oak",
+      "line": "SINDVIK",
+      "types": [
+        "glass"
+      ],
+      "priceHuf": 9000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/sindvik-uevegajto-feherre-pacolt-toelgy-hatas-atlatszo-ueveg-50296315/"
+    },
+    {
+      "articleNumber": "805.388.03",
+      "nameHu": "SINDVIK üvegajtó 60×38 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 20,
+      "h": 380,
+      "finish": "grey",
+      "line": "SINDVIK",
+      "types": [
+        "glass"
+      ],
+      "priceHuf": 9000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/sindvik-uevegajto-soetetszuerke-atlatszo-ueveg-80538803/"
+    },
+    {
+      "articleNumber": "902.918.58",
+      "nameHu": "SINDVIK üvegajtó 60×64 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 20,
+      "h": 640,
+      "finish": "white",
+      "line": "SINDVIK",
+      "types": [
+        "glass"
+      ],
+      "priceHuf": 9500,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/sindvik-uevegajto-feher-atlatszo-ueveg-90291858/"
+    },
+    {
+      "articleNumber": "102.963.17",
+      "nameHu": "SINDVIK üvegajtó 60×64 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 20,
+      "h": 640,
+      "finish": "oak",
+      "line": "SINDVIK",
+      "types": [
+        "glass"
+      ],
+      "priceHuf": 9500,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/sindvik-uevegajto-feherre-pacolt-toelgy-hatas-atlatszo-ueveg-10296317/"
+    },
+    {
+      "articleNumber": "105.388.06",
+      "nameHu": "SINDVIK üvegajtó 60×64 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 20,
+      "h": 640,
+      "finish": "grey",
+      "line": "SINDVIK",
+      "types": [
+        "glass"
+      ],
+      "priceHuf": 9500,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/sindvik-uevegajto-soetetszuerke-atlatszo-ueveg-10538806/"
+    },
+    {
+      "articleNumber": "002.916.50",
+      "nameHu": "GLASSVIK üvegajtó 60×38 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 20,
+      "h": 380,
+      "finish": "black",
+      "line": "GLASSVIK",
+      "types": [
+        "glass"
+      ],
+      "builtInHandle": true,
+      "priceHuf": 11000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/glassvik-uevegajto-fekete-atlatszo-ueveg-00291650/"
+    },
+    {
+      "articleNumber": "605.408.97",
+      "nameHu": "GLASSVIK üvegajtó 60×38 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 20,
+      "h": 380,
+      "finish": "mint",
+      "line": "GLASSVIK",
+      "types": [
+        "glass"
+      ],
+      "builtInHandle": true,
+      "priceHuf": 11000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/glassvik-uevegajto-feher-vilagoszoeld-atlatszo-ueveg-60540897/"
+    },
+    {
+      "articleNumber": "302.916.58",
+      "nameHu": "GLASSVIK üvegajtó 60×64 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 20,
+      "h": 640,
+      "finish": "black",
+      "line": "GLASSVIK",
+      "types": [
+        "glass"
+      ],
+      "builtInHandle": true,
+      "priceHuf": 13000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/glassvik-uevegajto-fekete-atlatszo-ueveg-30291658/"
+    },
+    {
+      "articleNumber": "405.409.02",
+      "nameHu": "GLASSVIK üvegajtó 60×64 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 20,
+      "h": 640,
+      "finish": "mint",
+      "line": "GLASSVIK",
+      "types": [
+        "glass"
+      ],
+      "builtInHandle": true,
+      "priceHuf": 13000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/glassvik-uevegajto-feher-vilagoszoeld-atlatszo-ueveg-40540902/"
+    },
+    {
+      "articleNumber": "804.917.11",
+      "nameHu": "HEDEVIKEN fiókelőlap 60×26 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 17,
+      "h": 260,
+      "finish": "oak-veneer",
+      "line": "HEDEVIKEN",
+      "types": [
+        "drawer"
+      ],
+      "priceHuf": 12000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/hedeviken-fiokelolap-toelgy-furner-80491711/"
+    },
+    {
+      "articleNumber": "206.386.26",
+      "nameHu": "HEDEVIKEN fiókelőlap 60×26 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 17,
+      "h": 260,
+      "finish": "brown-oak",
+      "line": "HEDEVIKEN",
+      "types": [
+        "drawer"
+      ],
+      "priceHuf": 12000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/hedeviken-fiokelolap-barna-szinezett-toelgyfa-furner-20638626/"
+    },
+    {
+      "articleNumber": "404.917.08",
+      "nameHu": "HEDEVIKEN fiókelőlap 60×26 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 17,
+      "h": 260,
+      "finish": "dark-oak",
+      "line": "HEDEVIKEN",
+      "types": [
+        "drawer"
+      ],
+      "priceHuf": 8000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/hedeviken-fiokelolap-soetetbarna-szinezett-toelgyfa-furner-40491708/"
+    },
+    {
+      "articleNumber": "306.275.90",
+      "nameHu": "HEDEVIKEN fiókelőlap 60×26 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 17,
+      "h": 260,
+      "finish": "ash",
+      "line": "HEDEVIKEN",
+      "types": [
+        "drawer"
+      ],
+      "priceHuf": 12000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/hedeviken-fiokelolap-koris-furner-30627590/"
+    },
+    {
+      "articleNumber": "004.917.05",
+      "nameHu": "HEDEVIKEN ajtó/fiókelőlap 60×38 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 17,
+      "h": 380,
+      "finish": "oak-veneer",
+      "line": "HEDEVIKEN",
+      "types": [
+        "door",
+        "drawer"
+      ],
+      "priceHuf": 14000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/hedeviken-ajto-fiokelolap-toelgy-furner-00491705/"
+    },
+    {
+      "articleNumber": "406.386.25",
+      "nameHu": "HEDEVIKEN ajtó/fiókelőlap 60×38 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 17,
+      "h": 380,
+      "finish": "brown-oak",
+      "line": "HEDEVIKEN",
+      "types": [
+        "door",
+        "drawer"
+      ],
+      "priceHuf": 14000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/hedeviken-ajto-fiokelolap-barna-szinezett-toelgyfa-furner-40638625/"
+    },
+    {
+      "articleNumber": "106.275.91",
+      "nameHu": "HEDEVIKEN ajtó/fiókelőlap 60×38 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 17,
+      "h": 380,
+      "finish": "ash",
+      "line": "HEDEVIKEN",
+      "types": [
+        "door",
+        "drawer"
+      ],
+      "priceHuf": 14000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/hedeviken-ajto-fiokelolap-koris-furner-10627591/"
+    },
+    {
+      "articleNumber": "704.916.98",
+      "nameHu": "HEDEVIKEN ajtó 60×64 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 17,
+      "h": 640,
+      "finish": "oak-veneer",
+      "line": "HEDEVIKEN",
+      "types": [
+        "door"
+      ],
+      "priceHuf": 17000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/hedeviken-ajto-toelgy-furner-70491698/"
+    },
+    {
+      "articleNumber": "706.386.24",
+      "nameHu": "HEDEVIKEN ajtó 60×64 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 17,
+      "h": 640,
+      "finish": "brown-oak",
+      "line": "HEDEVIKEN",
+      "types": [
+        "door"
+      ],
+      "priceHuf": 17000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/hedeviken-ajto-barna-szinezett-toelgyfa-furner-70638624/"
+    },
+    {
+      "articleNumber": "806.210.05",
+      "nameHu": "HEDEVIKEN ajtó 60×64 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 17,
+      "h": 640,
+      "finish": "ash",
+      "line": "HEDEVIKEN",
+      "types": [
+        "door"
+      ],
+      "priceHuf": 17000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/hedeviken-ajto-koris-furner-80621005/"
+    },
+    {
+      "articleNumber": "706.386.19",
+      "nameHu": "BJÖRKÖVIKEN fiókelőlap 60×26 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 16,
+      "h": 260,
+      "finish": "oak-veneer",
+      "line": "BJÖRKÖVIKEN",
+      "types": [
+        "drawer"
+      ],
+      "priceHuf": 12000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/bjoerkoeviken-fiokelolap-toelgy-furner-70638619/"
+    },
+    {
+      "articleNumber": "504.909.54",
+      "nameHu": "BJÖRKÖVIKEN fiókelőlap 60×26 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 17,
+      "h": 260,
+      "finish": "brown-oak",
+      "line": "BJÖRKÖVIKEN",
+      "types": [
+        "drawer"
+      ],
+      "priceHuf": 12000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/bjoerkoeviken-fiokelolap-barna-szinezett-toelgyfa-furner-50490954/"
+    },
+    {
+      "articleNumber": "506.275.89",
+      "nameHu": "BJÖRKÖVIKEN fiókelőlap 60×26 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 16,
+      "h": 260,
+      "finish": "ash",
+      "line": "BJÖRKÖVIKEN",
+      "types": [
+        "drawer"
+      ],
+      "priceHuf": 12000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/bjoerkoeviken-fiokelolap-koris-furner-50627589/"
+    },
+    {
+      "articleNumber": "106.386.17",
+      "nameHu": "BJÖRKÖVIKEN ajtó/fiókelőlap 60×38 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 16,
+      "h": 380,
+      "finish": "oak-veneer",
+      "line": "BJÖRKÖVIKEN",
+      "types": [
+        "door",
+        "drawer"
+      ],
+      "priceHuf": 14000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/bjoerkoeviken-ajto-fiokelolap-toelgy-furner-10638617/"
+    },
+    {
+      "articleNumber": "104.909.51",
+      "nameHu": "BJÖRKÖVIKEN ajtó/fiókelőlap 60×38 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 17,
+      "h": 380,
+      "finish": "brown-oak",
+      "line": "BJÖRKÖVIKEN",
+      "types": [
+        "door",
+        "drawer"
+      ],
+      "priceHuf": 14000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/bjoerkoeviken-ajto-fiokelolap-barna-szinezett-toelgyfa-furner-10490951/"
+    },
+    {
+      "articleNumber": "706.275.88",
+      "nameHu": "BJÖRKÖVIKEN ajtó/fiókelőlap 60×38 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 17,
+      "h": 380,
+      "finish": "ash",
+      "line": "BJÖRKÖVIKEN",
+      "types": [
+        "door",
+        "drawer"
+      ],
+      "priceHuf": 14000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/bjoerkoeviken-ajto-fiokelolap-koris-furner-70627588/"
+    },
+    {
+      "articleNumber": "606.386.10",
+      "nameHu": "BJÖRKÖVIKEN ajtó 60×64 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 17,
+      "h": 640,
+      "finish": "oak-veneer",
+      "line": "BJÖRKÖVIKEN",
+      "types": [
+        "door"
+      ],
+      "priceHuf": 17000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/bjoerkoeviken-ajto-toelgy-furner-60638610/"
+    },
+    {
+      "articleNumber": "704.909.48",
+      "nameHu": "BJÖRKÖVIKEN ajtó 60×64 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 17,
+      "h": 640,
+      "finish": "brown-oak",
+      "line": "BJÖRKÖVIKEN",
+      "types": [
+        "door"
+      ],
+      "priceHuf": 17000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/bjoerkoeviken-ajto-barna-szinezett-toelgyfa-furner-70490948/"
+    },
+    {
+      "articleNumber": "606.210.06",
+      "nameHu": "BJÖRKÖVIKEN ajtó 60×64 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 17,
+      "h": 640,
+      "finish": "ash",
+      "line": "BJÖRKÖVIKEN",
+      "types": [
+        "door"
+      ],
+      "priceHuf": 17000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/bjoerkoeviken-ajto-koris-furner-60621006/"
+    },
+    {
+      "articleNumber": "804.909.57",
+      "nameHu": "BJÖRKÖVIKEN ajtó 60×64 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 17,
+      "h": 640,
+      "finish": "birch-veneer",
+      "line": "BJÖRKÖVIKEN",
+      "types": [
+        "door"
+      ],
+      "priceHuf": 12000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/bjoerkoeviken-ajto-nyir-furner-80490957/"
+    },
+    {
+      "articleNumber": "505.403.22",
+      "nameHu": "FÄLLSVIK üvegajtó 60×38 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 20,
+      "h": 380,
+      "finish": "anthracite",
+      "line": "FÄLLSVIK",
+      "types": [
+        "glass"
+      ],
+      "builtInHandle": true,
+      "priceHuf": 14000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/faellsvik-uevegajto-antracit-bordazott-ueveg-50540322/"
+    },
+    {
+      "articleNumber": "705.403.21",
+      "nameHu": "FÄLLSVIK üvegajtó 60×64 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 20,
+      "h": 640,
+      "finish": "anthracite",
+      "line": "FÄLLSVIK",
+      "types": [
+        "glass"
+      ],
+      "builtInHandle": true,
+      "priceHuf": 17000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/faellsvik-uevegajto-antracit-bordazott-ueveg-70540321/"
+    },
+    {
+      "articleNumber": "405.959.04",
+      "nameHu": "FÖRVALTARE fiókelőlap 60×26 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 16,
+      "h": 260,
+      "finish": "white",
+      "line": "FÖRVALTARE",
+      "types": [
+        "drawer"
+      ],
+      "priceHuf": 9000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/foervaltare-fiokelolap-feher-40595904/"
+    },
+    {
+      "articleNumber": "605.959.03",
+      "nameHu": "FÖRVALTARE ajtó/fiókelőlap 60×38 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 16,
+      "h": 380,
+      "finish": "white",
+      "line": "FÖRVALTARE",
+      "types": [
+        "door",
+        "drawer"
+      ],
+      "priceHuf": 10000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/foervaltare-ajto-fiokelolap-feher-60595903/"
+    },
+    {
+      "articleNumber": "805.959.02",
+      "nameHu": "FÖRVALTARE ajtó 60×64 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 16,
+      "h": 640,
+      "finish": "white",
+      "line": "FÖRVALTARE",
+      "types": [
+        "door"
+      ],
+      "priceHuf": 11000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/foervaltare-ajto-feher-80595902/"
+    },
+    {
+      "articleNumber": "605.903.78",
+      "nameHu": "HAMMARSMED fiókelőlap 60×26 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 19,
+      "h": 260,
+      "finish": "beige",
+      "line": "HAMMARSMED",
+      "types": [
+        "drawer"
+      ],
+      "builtInHandle": true,
+      "priceHuf": 10000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/hammarsmed-fiokelolap-bezs-60590378/"
+    },
+    {
+      "articleNumber": "805.903.77",
+      "nameHu": "HAMMARSMED ajtó/fiókelőlap 60×38 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 19,
+      "h": 380,
+      "finish": "beige",
+      "line": "HAMMARSMED",
+      "types": [
+        "door",
+        "drawer"
+      ],
+      "builtInHandle": true,
+      "priceHuf": 12000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/hammarsmed-ajto-fiokelolap-bezs-80590377/"
+    },
+    {
+      "articleNumber": "005.903.76",
+      "nameHu": "HAMMARSMED ajtó 60×64 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 19,
+      "h": 640,
+      "finish": "beige",
+      "line": "HAMMARSMED",
+      "types": [
+        "door"
+      ],
+      "builtInHandle": true,
+      "priceHuf": 14000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/hammarsmed-ajto-bezs-00590376/"
+    },
+    {
+      "articleNumber": "104.887.74",
+      "nameHu": "KALLVIKEN fiókelőlap 60×26 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 17,
+      "h": 260,
+      "finish": "concrete",
+      "line": "KALLVIKEN",
+      "types": [
+        "drawer"
+      ],
+      "priceHuf": 10000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/kallviken-fiokelolap-vilagosszuerke-beton-hatasu-10488774/"
+    },
+    {
+      "articleNumber": "104.887.69",
+      "nameHu": "KALLVIKEN ajtó/fiókelőlap 60×38 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 17,
+      "h": 380,
+      "finish": "concrete",
+      "line": "KALLVIKEN",
+      "types": [
+        "door",
+        "drawer"
+      ],
+      "priceHuf": 12000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/kallviken-ajto-fiokelolap-vilagosszuerke-beton-hatasu-10488769/"
+    },
+    {
+      "articleNumber": "504.887.67",
+      "nameHu": "KALLVIKEN ajtó 60×64 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 17,
+      "h": 640,
+      "finish": "concrete",
+      "line": "KALLVIKEN",
+      "types": [
+        "door"
+      ],
+      "priceHuf": 14000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/kallviken-ajto-vilagosszuerke-beton-hatasu-50488767/"
+    },
+    {
+      "articleNumber": "905.959.30",
+      "nameHu": "KRUKMAKARE fiókelőlap 60×26 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 19,
+      "h": 260,
+      "finish": "beige",
+      "line": "KRUKMAKARE",
+      "types": [
+        "drawer"
+      ],
+      "priceHuf": 9000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/krukmakare-fiokelolap-bezs-90595930/"
+    },
+    {
+      "articleNumber": "306.023.30",
+      "nameHu": "KRUKMAKARE fiókelőlap 60×26 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 19,
+      "h": 260,
+      "finish": "green",
+      "line": "KRUKMAKARE",
+      "types": [
+        "drawer"
+      ],
+      "priceHuf": 9000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/krukmakare-fiokelolap-soetet-szuerkeszoeld-30602330/"
+    },
+    {
+      "articleNumber": "105.959.29",
+      "nameHu": "KRUKMAKARE ajtó/fiókelőlap 60×38 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 19,
+      "h": 380,
+      "finish": "beige",
+      "line": "KRUKMAKARE",
+      "types": [
+        "door",
+        "drawer"
+      ],
+      "priceHuf": 10000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/krukmakare-ajto-fiokelolap-bezs-10595929/"
+    },
+    {
+      "articleNumber": "906.023.27",
+      "nameHu": "KRUKMAKARE ajtó/fiókelőlap 60×38 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 19,
+      "h": 380,
+      "finish": "green",
+      "line": "KRUKMAKARE",
+      "types": [
+        "door",
+        "drawer"
+      ],
+      "priceHuf": 10000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/krukmakare-ajto-fiokelolap-soetet-szuerkeszoeld-90602327/"
+    },
+    {
+      "articleNumber": "305.959.28",
+      "nameHu": "KRUKMAKARE ajtó 60×64 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 19,
+      "h": 640,
+      "finish": "beige",
+      "line": "KRUKMAKARE",
+      "types": [
+        "door"
+      ],
+      "priceHuf": 11000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/krukmakare-ajto-bezs-30595928/"
+    },
+    {
+      "articleNumber": "606.023.24",
+      "nameHu": "KRUKMAKARE ajtó 60×64 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 19,
+      "h": 640,
+      "finish": "green",
+      "line": "KRUKMAKARE",
+      "types": [
+        "door"
+      ],
+      "priceHuf": 11000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/krukmakare-ajto-soetet-szuerkeszoeld-60602324/"
+    },
+    {
+      "articleNumber": "203.419.89",
+      "nameHu": "LAXVIKEN fiókelőlap 60×26 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 17,
+      "h": 260,
+      "finish": "white",
+      "line": "LAXVIKEN",
+      "types": [
+        "drawer"
+      ],
+      "priceHuf": 9000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/laxviken-fiokelolap-feher-20341989/"
+    },
+    {
+      "articleNumber": "403.419.88",
+      "nameHu": "LAXVIKEN fiókelőlap 60×26 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 17,
+      "h": 260,
+      "finish": "black",
+      "line": "LAXVIKEN",
+      "types": [
+        "drawer"
+      ],
+      "priceHuf": 9000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/laxviken-fiokelolap-fekete-40341988/"
+    },
+    {
+      "articleNumber": "803.419.86",
+      "nameHu": "LAXVIKEN ajtó/fiókelőlap 60×38 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 17,
+      "h": 380,
+      "finish": "white",
+      "line": "LAXVIKEN",
+      "types": [
+        "door",
+        "drawer"
+      ],
+      "priceHuf": 12000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/laxviken-ajto-fiokelolap-feher-80341986/"
+    },
+    {
+      "articleNumber": "603.419.87",
+      "nameHu": "LAXVIKEN ajtó/fiókelőlap 60×38 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 17,
+      "h": 380,
+      "finish": "black",
+      "line": "LAXVIKEN",
+      "types": [
+        "door",
+        "drawer"
+      ],
+      "priceHuf": 12000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/laxviken-ajto-fiokelolap-fekete-60341987/"
+    },
+    {
+      "articleNumber": "902.916.98",
+      "nameHu": "LAXVIKEN ajtó 60×64 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 17,
+      "h": 640,
+      "finish": "white",
+      "line": "LAXVIKEN",
+      "types": [
+        "door"
+      ],
+      "priceHuf": 14000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/laxviken-ajto-feher-90291698/"
+    },
+    {
+      "articleNumber": "002.992.60",
+      "nameHu": "LAXVIKEN ajtó 60×64 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 17,
+      "h": 640,
+      "finish": "black",
+      "line": "LAXVIKEN",
+      "types": [
+        "door"
+      ],
+      "priceHuf": 14000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/laxviken-ajto-fekete-00299260/"
+    },
+    {
+      "articleNumber": "104.727.06",
+      "nameHu": "OSTVIK üvegajtó 60×38 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 20,
+      "h": 380,
+      "finish": "white",
+      "line": "OSTVIK",
+      "types": [
+        "glass"
+      ],
+      "priceHuf": 14000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/ostvik-uevegajto-feher-atlatszo-ueveg-10472706/"
+    },
+    {
+      "articleNumber": "804.696.54",
+      "nameHu": "OSTVIK üvegajtó 60×64 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 20,
+      "h": 640,
+      "finish": "white",
+      "line": "OSTVIK",
+      "types": [
+        "glass"
+      ],
+      "priceHuf": 17000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/ostvik-uevegajto-feher-atlatszo-ueveg-80469654/"
+    },
+    {
+      "articleNumber": "905.958.93",
+      "nameHu": "PIPMAKARE fiókelőlap 60×26 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 18,
+      "h": 260,
+      "finish": "white",
+      "line": "PIPMAKARE",
+      "types": [
+        "drawer"
+      ],
+      "priceHuf": 7000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/pipmakare-fiokelolap-feher-90595893/"
+    },
+    {
+      "articleNumber": "105.958.92",
+      "nameHu": "PIPMAKARE ajtó/fiókelőlap 60×38 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 18,
+      "h": 380,
+      "finish": "white",
+      "line": "PIPMAKARE",
+      "types": [
+        "door",
+        "drawer"
+      ],
+      "priceHuf": 9000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/pipmakare-ajto-fiokelolap-feher-10595892/"
+    },
+    {
+      "articleNumber": "305.958.91",
+      "nameHu": "PIPMAKARE ajtó 60×64 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 18,
+      "h": 640,
+      "finish": "white",
+      "line": "PIPMAKARE",
+      "types": [
+        "door"
+      ],
+      "priceHuf": 9500,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/pipmakare-ajto-feher-30595891/"
+    },
+    {
+      "articleNumber": "104.728.91",
+      "nameHu": "SUTTERVIKEN fiókelőlap 60×26 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 18,
+      "h": 260,
+      "finish": "white",
+      "line": "SUTTERVIKEN",
+      "types": [
+        "drawer"
+      ],
+      "priceHuf": 7000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/sutterviken-fiokelolap-feher-10472891/"
+    },
+    {
+      "articleNumber": "304.728.90",
+      "nameHu": "SUTTERVIKEN ajtó/fiókelőlap 60×38 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 18,
+      "h": 380,
+      "finish": "white",
+      "line": "SUTTERVIKEN",
+      "types": [
+        "door",
+        "drawer"
+      ],
+      "priceHuf": 9000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/sutterviken-ajto-fiokelolap-feher-30472890/"
+    },
+    {
+      "articleNumber": "304.682.37",
+      "nameHu": "SUTTERVIKEN ajtó 60×64 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 18,
+      "h": 640,
+      "finish": "white",
+      "line": "SUTTERVIKEN",
+      "types": [
+        "door"
+      ],
+      "priceHuf": 9500,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/sutterviken-ajto-feher-30468237/"
+    },
+    {
+      "articleNumber": "404.957.11",
+      "nameHu": "VÄSTERVIKEN fiókelőlap 60×26 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 19,
+      "h": 260,
+      "finish": "white",
+      "line": "VÄSTERVIKEN",
+      "types": [
+        "drawer"
+      ],
+      "builtInHandle": true,
+      "priceHuf": 9000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/vaesterviken-fiokelolap-feher-40495711/"
+    },
+    {
+      "articleNumber": "604.957.10",
+      "nameHu": "VÄSTERVIKEN ajtó/fiókelőlap 60×38 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 19,
+      "h": 380,
+      "finish": "white",
+      "line": "VÄSTERVIKEN",
+      "types": [
+        "door",
+        "drawer"
+      ],
+      "builtInHandle": true,
+      "priceHuf": 10000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/vaesterviken-ajto-fiokelolap-feher-60495710/"
+    },
+    {
+      "articleNumber": "804.957.09",
+      "nameHu": "VÄSTERVIKEN ajtó 60×64 cm",
+      "category": "fronts",
+      "w": 600,
+      "d": 19,
+      "h": 640,
+      "finish": "white",
+      "line": "VÄSTERVIKEN",
+      "types": [
+        "door"
+      ],
+      "builtInHandle": true,
+      "priceHuf": 11000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/vaesterviken-ajto-feher-80495709/"
+    }
+  ],
+  "topPanels": [
+    {
+      "articleNumber": "204.729.18",
+      "nameHu": "BESTÅ felső panel 120×42 cm",
+      "category": "topPanels",
+      "w": 1200,
+      "d": 420,
+      "h": 22,
+      "finish": "oak-veneer",
+      "priceHuf": 16000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-felso-panel-toelgy-furner-20472918/"
+    },
+    {
+      "articleNumber": "005.978.63",
+      "nameHu": "BESTÅ felső panel 120×42 cm",
+      "category": "topPanels",
+      "w": 1200,
+      "d": 420,
+      "h": 12,
+      "finish": "walnut",
+      "priceHuf": 5000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-felso-panel-barna-dio-hat-00597863/"
+    },
+    {
+      "articleNumber": "504.963.62",
+      "nameHu": "BESTÅ felső panel TV-hez 120×42 cm",
+      "category": "topPanels",
+      "w": 1200,
+      "d": 420,
+      "h": 22,
+      "finish": "oak-veneer",
+      "priceHuf": 16000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-felso-panel-tv-hez-toelgy-furner-50496362/"
+    },
+    {
+      "articleNumber": "004.729.19",
+      "nameHu": "BESTÅ felső panel 180×42 cm",
+      "category": "topPanels",
+      "w": 1800,
+      "d": 420,
+      "h": 22,
+      "finish": "oak-veneer",
+      "priceHuf": 20000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-felso-panel-toelgy-furner-00472919/"
+    },
+    {
+      "articleNumber": "805.978.64",
+      "nameHu": "BESTÅ felső panel 180×42 cm",
+      "category": "topPanels",
+      "w": 1800,
+      "d": 420,
+      "h": 12,
+      "finish": "walnut",
+      "priceHuf": 8000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-felso-panel-barna-dio-hat-80597864/"
+    },
+    {
+      "articleNumber": "804.963.65",
+      "nameHu": "BESTÅ felső panel TV-hez 180×42 cm",
+      "category": "topPanels",
+      "w": 1800,
+      "d": 420,
+      "h": 22,
+      "finish": "oak-veneer",
+      "priceHuf": 20000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-felso-panel-tv-hez-toelgy-furner-80496365/"
+    }
+  ],
+  "legs": [
+    {
+      "articleNumber": "102.935.64",
+      "nameHu": "STUBBARP láb 10 cm, 2 db",
+      "category": "legs",
+      "w": 44,
+      "d": 44,
+      "h": 100,
+      "finish": "white",
+      "shape": "square",
+      "packSize": 2,
+      "priceHuf": 3000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/stubbarp-lab-feher-10293564/"
+    },
+    {
+      "articleNumber": "202.935.68",
+      "nameHu": "STUBBARP láb 10 cm, 2 db",
+      "category": "legs",
+      "w": 44,
+      "d": 44,
+      "h": 100,
+      "finish": "oak",
+      "shape": "square",
+      "packSize": 2,
+      "priceHuf": 3000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/stubbarp-lab-feherre-pacolt-toelgy-hatas-20293568/"
+    },
+    {
+      "articleNumber": "705.139.16",
+      "nameHu": "STUBBARP láb 10 cm, 2 db",
+      "category": "legs",
+      "w": 44,
+      "d": 44,
+      "h": 100,
+      "finish": "grey",
+      "shape": "square",
+      "packSize": 2,
+      "priceHuf": 3000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/stubbarp-lab-soetetszuerke-70513916/"
+    },
+    {
+      "articleNumber": "304.899.04",
+      "nameHu": "ÖSARP láb 10 cm, 2 db",
+      "category": "legs",
+      "w": 30,
+      "d": 30,
+      "h": 100,
+      "finish": "steel",
+      "shape": "round",
+      "packSize": 2,
+      "priceHuf": 3500,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/oesarp-lab-rozsdamentes-acelszin-30489904/"
+    },
+    {
+      "articleNumber": "704.899.16",
+      "nameHu": "MEJARP láb 10 cm, 2 db",
+      "category": "legs",
+      "w": 40,
+      "d": 40,
+      "h": 100,
+      "finish": "birch",
+      "shape": "round",
+      "packSize": 2,
+      "priceHuf": 3500,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/mejarp-lab-nyir-70489916/"
+    },
+    {
+      "articleNumber": "104.899.19",
+      "nameHu": "ULLARP láb 10 cm, 2 db",
+      "category": "legs",
+      "w": 50,
+      "d": 50,
+      "h": 100,
+      "finish": "grey",
+      "shape": "tapered",
+      "packSize": 2,
+      "priceHuf": 3500,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/ullarp-lab-soetetszuerke-10489919/"
+    },
+    {
+      "articleNumber": "704.729.30",
+      "nameHu": "KABBARP láb 10 cm, 2 db",
+      "category": "legs",
+      "w": 50,
+      "d": 50,
+      "h": 100,
+      "finish": "white",
+      "shape": "tapered",
+      "packSize": 2,
+      "priceHuf": 3000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/kabbarp-lab-feher-70472930/"
+    },
+    {
+      "articleNumber": "502.936.04",
+      "nameHu": "BESTÅ támasztóláb 10 cm",
+      "category": "legs",
+      "w": 30,
+      "d": 30,
+      "h": 100,
+      "finish": "light-grey",
+      "shape": "support",
+      "packSize": 1,
+      "priceHuf": 2500,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-tamasztolab-szuerke-50293604/"
+    }
+  ],
+  "handles": [
+    {
+      "articleNumber": "103.384.16",
+      "nameHu": "BAGGANÄS gombfogantyú 2 cm, 2 db",
+      "category": "handles",
+      "w": 20,
+      "d": 28,
+      "h": 20,
+      "finish": "black",
+      "shape": "knob",
+      "packSize": 2,
+      "priceHuf": 1990,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/bagganaes-fogantyu-fekete-10338416/"
+    },
+    {
+      "articleNumber": "103.384.21",
+      "nameHu": "BAGGANÄS gombfogantyú 2 cm, 2 db",
+      "category": "handles",
+      "w": 20,
+      "d": 28,
+      "h": 20,
+      "finish": "steel",
+      "shape": "knob",
+      "packSize": 2,
+      "priceHuf": 1990,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/bagganaes-fogantyu-rozsdamentes-10338421/"
+    },
+    {
+      "articleNumber": "803.384.08",
+      "nameHu": "BAGGANÄS gombfogantyú 2 cm, 2 db",
+      "category": "handles",
+      "w": 20,
+      "d": 28,
+      "h": 20,
+      "finish": "brass",
+      "shape": "knob",
+      "packSize": 2,
+      "priceHuf": 1490,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/bagganaes-fogantyu-sargarez-80338408/"
+    },
+    {
+      "articleNumber": "903.384.17",
+      "nameHu": "BAGGANÄS gombfogantyú 2,1 cm, 2 db",
+      "category": "handles",
+      "w": 21,
+      "d": 24,
+      "h": 21,
+      "finish": "black",
+      "shape": "knob",
+      "packSize": 2,
+      "priceHuf": 1990,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/bagganaes-fogantyu-fekete-90338417/"
+    },
+    {
+      "articleNumber": "903.384.22",
+      "nameHu": "BAGGANÄS gombfogantyú 2,1 cm, 2 db",
+      "category": "handles",
+      "w": 21,
+      "d": 24,
+      "h": 21,
+      "finish": "steel",
+      "shape": "knob",
+      "packSize": 2,
+      "priceHuf": 1990,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/bagganaes-fogantyu-rozsdamentes-90338422/"
+    },
+    {
+      "articleNumber": "003.384.12",
+      "nameHu": "BAGGANÄS gombfogantyú 2,1 cm, 2 db",
+      "category": "handles",
+      "w": 21,
+      "d": 24,
+      "h": 21,
+      "finish": "brass",
+      "shape": "knob",
+      "packSize": 2,
+      "priceHuf": 1990,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/bagganaes-fogantyu-sargarez-00338412/"
+    },
+    {
+      "articleNumber": "803.384.13",
+      "nameHu": "BAGGANÄS fogantyú 14,3 cm, 2 db",
+      "category": "handles",
+      "w": 143,
+      "d": 31,
+      "h": 9,
+      "finish": "black",
+      "shape": "bar",
+      "packSize": 2,
+      "priceHuf": 2490,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/bagganaes-fogantyu-fekete-80338413/"
+    },
+    {
+      "articleNumber": "703.384.18",
+      "nameHu": "BAGGANÄS fogantyú 14,3 cm, 2 db",
+      "category": "handles",
+      "w": 143,
+      "d": 31,
+      "h": 9,
+      "finish": "steel",
+      "shape": "bar",
+      "packSize": 2,
+      "priceHuf": 2490,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/bagganaes-fogantyu-rozsdamentes-70338418/"
+    },
+    {
+      "articleNumber": "003.384.07",
+      "nameHu": "BAGGANÄS fogantyú 14,3 cm, 2 db",
+      "category": "handles",
+      "w": 143,
+      "d": 31,
+      "h": 9,
+      "finish": "brass",
+      "shape": "bar",
+      "packSize": 2,
+      "priceHuf": 2490,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/bagganaes-fogantyu-sargarez-00338407/"
+    },
+    {
+      "articleNumber": "603.384.14",
+      "nameHu": "BAGGANÄS fogantyú 33,5 cm, 2 db",
+      "category": "handles",
+      "w": 335,
+      "d": 31,
+      "h": 9,
+      "finish": "black",
+      "shape": "bar",
+      "packSize": 2,
+      "priceHuf": 4490,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/bagganaes-fogantyu-fekete-60338414/"
+    },
+    {
+      "articleNumber": "503.384.19",
+      "nameHu": "BAGGANÄS fogantyú 33,5 cm, 2 db",
+      "category": "handles",
+      "w": 335,
+      "d": 31,
+      "h": 9,
+      "finish": "steel",
+      "shape": "bar",
+      "packSize": 2,
+      "priceHuf": 4490,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/bagganaes-fogantyu-rozsdamentes-50338419/"
+    },
+    {
+      "articleNumber": "203.384.11",
+      "nameHu": "BAGGANÄS fogantyú 33,5 cm, 2 db",
+      "category": "handles",
+      "w": 335,
+      "d": 31,
+      "h": 9,
+      "finish": "brass",
+      "shape": "bar",
+      "packSize": 2,
+      "priceHuf": 4490,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/bagganaes-fogantyu-sargarez-20338411/"
+    },
+    {
+      "articleNumber": "203.343.14",
+      "nameHu": "BILLSBRO élfogantyú 4 cm, 2 db",
+      "category": "handles",
+      "w": 40,
+      "d": 20,
+      "h": 12,
+      "finish": "white",
+      "shape": "edge",
+      "packSize": 2,
+      "priceHuf": 1990,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/billsbro-fogantyu-feher-20334314/"
+    },
+    {
+      "articleNumber": "805.761.83",
+      "nameHu": "BILLSBRO élfogantyú 4 cm, 2 db",
+      "category": "handles",
+      "w": 40,
+      "d": 20,
+      "h": 12,
+      "finish": "anthracite",
+      "shape": "edge",
+      "packSize": 2,
+      "priceHuf": 1990,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/billsbro-fogantyu-antracit-80576183/"
+    },
+    {
+      "articleNumber": "603.235.92",
+      "nameHu": "BILLSBRO élfogantyú 4 cm, 2 db",
+      "category": "handles",
+      "w": 40,
+      "d": 20,
+      "h": 12,
+      "finish": "steel",
+      "shape": "edge",
+      "packSize": 2,
+      "priceHuf": 1990,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/billsbro-fogantyu-rozsdamentes-acelszin-60323592/"
+    },
+    {
+      "articleNumber": "503.343.03",
+      "nameHu": "BILLSBRO élfogantyú 12 cm, 2 db",
+      "category": "handles",
+      "w": 120,
+      "d": 20,
+      "h": 12,
+      "finish": "white",
+      "shape": "edge",
+      "packSize": 2,
+      "priceHuf": 2490,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/billsbro-fogantyu-feher-50334303/"
+    },
+    {
+      "articleNumber": "205.761.81",
+      "nameHu": "BILLSBRO élfogantyú 12 cm, 2 db",
+      "category": "handles",
+      "w": 120,
+      "d": 20,
+      "h": 12,
+      "finish": "anthracite",
+      "shape": "edge",
+      "packSize": 2,
+      "priceHuf": 2490,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/billsbro-fogantyu-antracit-20576181/"
+    },
+    {
+      "articleNumber": "703.236.00",
+      "nameHu": "BILLSBRO élfogantyú 12 cm, 2 db",
+      "category": "handles",
+      "w": 120,
+      "d": 20,
+      "h": 12,
+      "finish": "steel",
+      "shape": "edge",
+      "packSize": 2,
+      "priceHuf": 2490,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/billsbro-fogantyu-rozsdamentes-acelszin-70323600/"
+    },
+    {
+      "articleNumber": "603.343.12",
+      "nameHu": "BILLSBRO élfogantyú 32 cm, 2 db",
+      "category": "handles",
+      "w": 320,
+      "d": 20,
+      "h": 12,
+      "finish": "white",
+      "shape": "edge",
+      "packSize": 2,
+      "priceHuf": 3490,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/billsbro-fogantyu-feher-60334312/"
+    },
+    {
+      "articleNumber": "005.761.82",
+      "nameHu": "BILLSBRO élfogantyú 32 cm, 2 db",
+      "category": "handles",
+      "w": 320,
+      "d": 20,
+      "h": 12,
+      "finish": "anthracite",
+      "shape": "edge",
+      "packSize": 2,
+      "priceHuf": 3490,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/billsbro-fogantyu-antracit-00576182/"
+    },
+    {
+      "articleNumber": "503.235.97",
+      "nameHu": "BILLSBRO élfogantyú 32 cm, 2 db",
+      "category": "handles",
+      "w": 320,
+      "d": 20,
+      "h": 12,
+      "finish": "steel",
+      "shape": "edge",
+      "packSize": 2,
+      "priceHuf": 3490,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/billsbro-fogantyu-rozsdamentes-acelszin-50323597/"
+    },
+    {
+      "articleNumber": "503.343.17",
+      "nameHu": "BILLSBRO élfogantyú 52 cm, 2 db",
+      "category": "handles",
+      "w": 520,
+      "d": 20,
+      "h": 12,
+      "finish": "white",
+      "shape": "edge",
+      "packSize": 2,
+      "priceHuf": 4490,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/billsbro-fogantyu-feher-50334317/"
+    },
+    {
+      "articleNumber": "403.235.93",
+      "nameHu": "BILLSBRO élfogantyú 52 cm, 2 db",
+      "category": "handles",
+      "w": 520,
+      "d": 20,
+      "h": 12,
+      "finish": "steel",
+      "shape": "edge",
+      "packSize": 2,
+      "priceHuf": 4490,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/billsbro-fogantyu-rozsdamentes-acelszin-40323593/"
+    },
+    {
+      "articleNumber": "803.475.06",
+      "nameHu": "ENERYDA gombfogantyú 2,7 cm, 2 db",
+      "category": "handles",
+      "w": 27,
+      "d": 24,
+      "h": 27,
+      "finish": "black",
+      "shape": "knob",
+      "packSize": 2,
+      "priceHuf": 2490,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/eneryda-fogantyu-fekete-80347506/"
+    },
+    {
+      "articleNumber": "003.475.10",
+      "nameHu": "ENERYDA gombfogantyú 2,7 cm, 2 db",
+      "category": "handles",
+      "w": 27,
+      "d": 21,
+      "h": 27,
+      "finish": "chrome",
+      "shape": "knob",
+      "packSize": 2,
+      "priceHuf": 2490,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/eneryda-fogantyu-kromozott-00347510/"
+    },
+    {
+      "articleNumber": "506.108.62",
+      "nameHu": "ENERYDA gombfogantyú 2,7 cm, 2 db",
+      "category": "handles",
+      "w": 27,
+      "d": 24,
+      "h": 27,
+      "finish": "brass",
+      "shape": "knob",
+      "packSize": 2,
+      "priceHuf": 2490,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/eneryda-fogantyu-sargarez-50610862/"
+    },
+    {
+      "articleNumber": "003.475.05",
+      "nameHu": "ENERYDA gombfogantyú 3,5 cm, 2 db",
+      "category": "handles",
+      "w": 35,
+      "d": 35,
+      "h": 35,
+      "finish": "black",
+      "shape": "knob",
+      "packSize": 2,
+      "priceHuf": 3490,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/eneryda-fogantyu-fekete-00347505/"
+    },
+    {
+      "articleNumber": "806.108.65",
+      "nameHu": "ENERYDA gombfogantyú 3,5 cm, 2 db",
+      "category": "handles",
+      "w": 35,
+      "d": 35,
+      "h": 35,
+      "finish": "brass",
+      "shape": "knob",
+      "packSize": 2,
+      "priceHuf": 3490,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/eneryda-fogantyu-sargarez-80610865/"
+    },
+    {
+      "articleNumber": "503.475.17",
+      "nameHu": "ENERYDA füles fogantyú 8,9 cm, 2 db",
+      "category": "handles",
+      "w": 89,
+      "d": 30,
+      "h": 22,
+      "finish": "black",
+      "shape": "bar",
+      "packSize": 2,
+      "priceHuf": 3490,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/eneryda-fueles-fogantyu-fekete-50347517/"
+    },
+    {
+      "articleNumber": "403.475.13",
+      "nameHu": "ENERYDA füles fogantyú 8,9 cm, 2 db",
+      "category": "handles",
+      "w": 89,
+      "d": 30,
+      "h": 22,
+      "finish": "chrome",
+      "shape": "bar",
+      "packSize": 2,
+      "priceHuf": 3490,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/eneryda-fueles-fogantyu-kromozott-40347513/"
+    },
+    {
+      "articleNumber": "706.108.37",
+      "nameHu": "ENERYDA füles fogantyú 8,9 cm, 2 db",
+      "category": "handles",
+      "w": 89,
+      "d": 30,
+      "h": 22,
+      "finish": "brass",
+      "shape": "bar",
+      "packSize": 2,
+      "priceHuf": 3490,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/eneryda-fueles-fogantyu-sargarez-70610837/"
+    },
+    {
+      "articleNumber": "703.475.16",
+      "nameHu": "ENERYDA fogantyú 11,2 cm, 2 db",
+      "category": "handles",
+      "w": 112,
+      "d": 30,
+      "h": 17,
+      "finish": "black",
+      "shape": "bar",
+      "packSize": 2,
+      "priceHuf": 3490,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/eneryda-fogantyu-fekete-70347516/"
+    },
+    {
+      "articleNumber": "603.475.12",
+      "nameHu": "ENERYDA fogantyú 11,2 cm, 2 db",
+      "category": "handles",
+      "w": 112,
+      "d": 30,
+      "h": 17,
+      "finish": "chrome",
+      "shape": "bar",
+      "packSize": 2,
+      "priceHuf": 3490,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/eneryda-fogantyu-kromozott-60347512/"
+    },
+    {
+      "articleNumber": "306.108.58",
+      "nameHu": "ENERYDA fogantyú 11,2 cm, 2 db",
+      "category": "handles",
+      "w": 112,
+      "d": 30,
+      "h": 17,
+      "finish": "brass",
+      "shape": "bar",
+      "packSize": 2,
+      "priceHuf": 3490,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/eneryda-fogantyu-sargarez-30610858/"
+    },
+    {
+      "articleNumber": "503.570.02",
+      "nameHu": "KALLRÖR fogantyú 21,3 cm, 2 db",
+      "category": "handles",
+      "w": 213,
+      "d": 38,
+      "h": 13,
+      "finish": "steel",
+      "shape": "bar",
+      "packSize": 2,
+      "priceHuf": 2690,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/kallroer-fogantyu-rozsdamentes-50357002/"
+    },
+    {
+      "articleNumber": "103.570.04",
+      "nameHu": "KALLRÖR fogantyú 40,5 cm, 2 db",
+      "category": "handles",
+      "w": 405,
+      "d": 38,
+      "h": 13,
+      "finish": "steel",
+      "shape": "bar",
+      "packSize": 2,
+      "priceHuf": 3490,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/kallroer-fogantyu-rozsdamentes-10357004/"
+    }
+  ],
+  "shelves": [
+    {
+      "articleNumber": "002.955.30",
+      "nameHu": "BESTÅ üvegpolc 56×16 cm",
+      "category": "shelves",
+      "w": 560,
+      "d": 160,
+      "h": 5,
+      "finish": "glass",
+      "frameDepth": 200,
+      "priceHuf": 1500,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-uevegpolc-ueveg-00295530/"
+    },
+    {
+      "articleNumber": "602.955.32",
+      "nameHu": "BESTÅ üvegpolc 56×36 cm",
+      "category": "shelves",
+      "w": 560,
+      "d": 360,
+      "h": 5,
+      "finish": "glass",
+      "frameDepth": 400,
+      "priceHuf": 2200,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-uevegpolc-ueveg-60295532/"
+    },
+    {
+      "articleNumber": "402.955.52",
+      "nameHu": "BESTÅ polc 56×16 cm",
+      "category": "shelves",
+      "w": 560,
+      "d": 160,
+      "h": 18,
+      "finish": "white",
+      "frameDepth": 200,
+      "priceHuf": 1500,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-polc-feher-40295552/"
+    },
+    {
+      "articleNumber": "202.955.48",
+      "nameHu": "BESTÅ polc 56×16 cm",
+      "category": "shelves",
+      "w": 560,
+      "d": 160,
+      "h": 18,
+      "finish": "oak",
+      "frameDepth": 200,
+      "priceHuf": 1500,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-polc-feherre-pacolt-toelgy-hatas-20295548/"
+    },
+    {
+      "articleNumber": "805.386.24",
+      "nameHu": "BESTÅ polc 56×16 cm",
+      "category": "shelves",
+      "w": 560,
+      "d": 160,
+      "h": 18,
+      "finish": "grey",
+      "frameDepth": 200,
+      "priceHuf": 1500,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-polc-soetetszuerke-80538624/"
+    },
+    {
+      "articleNumber": "002.955.54",
+      "nameHu": "BESTÅ polc 56×36 cm",
+      "category": "shelves",
+      "w": 560,
+      "d": 360,
+      "h": 18,
+      "finish": "white",
+      "frameDepth": 400,
+      "priceHuf": 2200,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-polc-feher-00295554/"
+    },
+    {
+      "articleNumber": "002.955.49",
+      "nameHu": "BESTÅ polc 56×36 cm",
+      "category": "shelves",
+      "w": 560,
+      "d": 360,
+      "h": 18,
+      "finish": "oak",
+      "frameDepth": 400,
+      "priceHuf": 2200,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-polc-feherre-pacolt-toelgy-hatas-00295549/"
+    },
+    {
+      "articleNumber": "105.386.27",
+      "nameHu": "BESTÅ polc 56×36 cm",
+      "category": "shelves",
+      "w": 560,
+      "d": 360,
+      "h": 18,
+      "finish": "grey",
+      "frameDepth": 400,
+      "priceHuf": 2200,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-polc-soetetszuerke-10538627/"
+    }
+  ],
+  "drawerBoxes": [
+    {
+      "articleNumber": "703.515.13",
+      "nameHu": "BESTÅ fiókkeret 60×15×40 cm",
+      "category": "drawerBoxes",
+      "w": 540,
+      "d": 340,
+      "h": 150,
+      "finish": "white",
+      "frameDepth": 400,
+      "frontHeight": 260,
+      "priceHuf": 4000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-fiokkeret-feher-70351513/"
+    },
+    {
+      "articleNumber": "503.515.14",
+      "nameHu": "BESTÅ fiókkeret 60×15×40 cm",
+      "category": "drawerBoxes",
+      "w": 540,
+      "d": 340,
+      "h": 150,
+      "finish": "oak",
+      "frameDepth": 400,
+      "frontHeight": 260,
+      "priceHuf": 4000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-fiokkeret-feherre-pacolt-toelgy-hatas-50351514/"
+    },
+    {
+      "articleNumber": "105.389.48",
+      "nameHu": "BESTÅ fiókkeret 60×15×40 cm",
+      "category": "drawerBoxes",
+      "w": 540,
+      "d": 340,
+      "h": 150,
+      "finish": "grey",
+      "frameDepth": 400,
+      "frontHeight": 260,
+      "priceHuf": 4000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-fiokkeret-soetetszuerke-10538948/"
+    },
+    {
+      "articleNumber": "803.515.17",
+      "nameHu": "BESTÅ fiókkeret 60×25×40 cm",
+      "category": "drawerBoxes",
+      "w": 540,
+      "d": 340,
+      "h": 250,
+      "finish": "white",
+      "frameDepth": 400,
+      "frontHeight": 380,
+      "priceHuf": 5000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-fiokkeret-feher-80351517/"
+    },
+    {
+      "articleNumber": "603.515.18",
+      "nameHu": "BESTÅ fiókkeret 60×25×40 cm",
+      "category": "drawerBoxes",
+      "w": 540,
+      "d": 340,
+      "h": 250,
+      "finish": "oak",
+      "frameDepth": 400,
+      "frontHeight": 380,
+      "priceHuf": 5000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-fiokkeret-feherre-pacolt-toelgy-hatas-60351518/"
+    },
+    {
+      "articleNumber": "505.389.51",
+      "nameHu": "BESTÅ fiókkeret 60×25×40 cm",
+      "category": "drawerBoxes",
+      "w": 540,
+      "d": 340,
+      "h": 250,
+      "finish": "grey",
+      "frameDepth": 400,
+      "frontHeight": 380,
+      "priceHuf": 5000,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-fiokkeret-soetetszuerke-50538951/"
+    }
+  ],
+  "runners": [
+    {
+      "articleNumber": "403.487.15",
+      "nameHu": "BESTÅ puhán záródó fióksín, 1 pár",
+      "category": "runners",
+      "w": 0,
+      "d": 0,
+      "h": 0,
+      "finish": "none",
+      "frameDepth": 400,
+      "modes": [
+        "soft"
+      ],
+      "priceHuf": 4500,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-fioknyito-puhan-zarodo-40348715/"
+    },
+    {
+      "articleNumber": "304.883.15",
+      "nameHu": "BESTÅ nyomásra nyíló fióksín, 1 pár",
+      "category": "runners",
+      "w": 0,
+      "d": 360,
+      "h": 0,
+      "finish": "none",
+      "frameDepth": 400,
+      "modes": [
+        "push"
+      ],
+      "priceHuf": 4500,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-fioknyito-nyomasra-muk-30488315/"
+    }
+  ],
+  "rails": [
+    {
+      "articleNumber": "704.883.18",
+      "nameHu": "BESTÅ felfüggesztő sín 60 cm",
+      "category": "rails",
+      "w": 600,
+      "d": 0,
+      "h": 0,
+      "finish": "silver",
+      "priceHuf": 2300,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-felfueggeszto-sin-ezuestszinu-70488318/"
+    }
+  ],
+  "hinges": [
+    {
+      "articleNumber": "802.612.58",
+      "nameHu": "BESTÅ puhán záródó vagy nyomásra nyíló pánt, 2 db",
+      "category": "hinges",
+      "w": 0,
+      "d": 0,
+      "h": 0,
+      "finish": "none",
+      "modes": [
+        "soft",
+        "push"
+      ],
+      "priceHuf": 2400,
+      "priceDate": "2026-12-21",
+      "verified": true,
+      "source": "https://www.ikea.com/hu/hu/p/besta-puhan-zaro-erintesre-ny-sarokpant-80261258/"
+    }
+  ],
+  "rules": {
+    "railPer600mm": 1,
+    "hingePacksPerDoor": 1,
+    "runnerPacksPerDrawer": 1,
+    "legsByFrameWidth": {
+      "600": 4,
+      "1200": 4,
+      "1800": 4
+    },
+    "supportLegsByFrameWidth": {
+      "600": 0,
+      "1200": 1,
+      "1800": 2
+    },
+    "minShelfSpacing": 100,
+    "frontHeights": [
+      260,
+      380,
+      640,
+      1920
+    ]
+  }
+}

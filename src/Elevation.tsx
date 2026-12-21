@@ -1,0 +1,185 @@
+import { useRef, useState, type PointerEvent } from 'react'
+import { Maximize, Minus, Plus } from 'lucide-react'
+import { article, catalog, cm, finish, frameOf, frontOf, profile } from './catalog'
+import { dimensions, shelfHeights } from './model'
+import { snapItem } from './geometry'
+import type { Item, Point, Project, Section, Unit, Wall } from './types'
+
+function Face({ section, unit, column }: { section: Section; unit: Unit; column: number }) {
+  const part = frontOf(section)
+  if (!part) return null
+  const style = profile(part.line)
+  const colour = finish(part.finish)
+  const h = section.heightMm
+  const pull = !part.builtInHandle && catalog.handles.find(a => a.articleNumber === unit.handle)
+  const middle = section.type === 'drawer'
+  const pattern = style === 'gloss' ? 'shine' : style === 'ribbed' || style === 'pleated' ? 'slats'
+    : style === 'diagonal' || colour.texture === 'wood' ? 'grain' : null
+  return <g stroke="#29271f77" strokeWidth="4">
+    {section.type === 'glass' ? <>
+      <rect x="28" y="28" width="544" height={h-56} stroke={colour.rgb} strokeWidth="49"
+        fill={style === 'frosted' ? '#e5f4f6c2' : '#aed6e233'}/>
+      <rect x="52" y="52" width="496" height={h-104} fill="url(#shine)" />
+    </> : <>
+      <rect x="3" y="3" width="594" height={h-6} fill={colour.rgb} />
+      {pattern && <rect x="4" y="4" width="592" height={h-8} fill={'url(#' + pattern + ')'} stroke="none"/>}
+      {style === 'recessed' && <rect x="59" y="59" width="482" height={h-118} fill="#00000008" strokeWidth="8"/>}
+      {style === 'slotted' && <path d="M 28,46 h544" strokeWidth="22" />}
+    </>}
+    {middle && <path d="M 4,5 H596" strokeWidth="9" stroke="#26252488"/>}
+    {pull && <g transform={'translate(' + (middle ? 300 : column % 2 ? 34 + pull.w/2 : 566 - pull.w/2) + ',52)'} fill={finish(pull.finish).rgb}>
+      {pull.shape === 'knob' ? <circle r={pull.w/2}/> : <rect x={-pull.w/2} y={pull.shape === 'edge' ? -50 : -pull.h/2} width={pull.w} height={pull.h} rx="3"/>}
+    </g>}
+  </g>
+}
+
+export function Cabinet({ unit }: { unit: Unit }) {
+  const { w, h, finish: frameFinish } = frameOf(unit)
+  const colour = finish(frameFinish).rgb
+  const leg = catalog.legs.find(a => a.articleNumber === unit.legs)
+  const supports = leg ? catalog.rules.supportLegsByFrameWidth[w] : 0
+  return <>
+    {leg && [55, w-55].map(x => <path key={x} transform={'translate(' + x + ',' + h + ')'}
+      d={`M${-leg.w/2},0 h${leg.w} L${leg.w*(leg.shape === 'tapered' ? .26 : .5)},${leg.h} H${-leg.w/2} Z`}
+      fill={finish(leg.finish).rgb} stroke="#0005" strokeWidth="4"/>)}
+    {leg && Array.from({ length: supports }, (_, i) =>
+      <rect key={i} x={(i+1)*w/(supports+1)-15} y={h} width="30" height={leg.h} fill="#a2a3a3"/>)}
+    <rect width={w} height={h} fill={colour} stroke="#1114" strokeWidth="6"/>
+    {unit.columns.map((col,i) => {
+      let top = h
+      return <g key={i} transform={'translate(' + i*600 + ',0)'}>
+        <rect x="17" y="17" width="566" height={h-34} fill="url(#inside)" stroke="#1112" strokeWidth="4"/>
+        {shelfHeights(unit, col).map(y => <rect key={y} x="16" y={h-y-8} width="568" height="16"
+          fill={col.shelf ? finish(article(col.shelf).finish).rgb : colour} stroke="#0003" strokeWidth="4"/>)}
+        {col.fronts.map((s, j) => {
+          top -= s.heightMm
+          return <g key={j} transform={'translate(0,' + top + ')'}><Face section={s} unit={unit} column={i}/></g>
+        })}
+      </g>
+    })}
+  </>
+}
+
+function Materials() {
+  return <defs>
+    <linearGradient id="inside" x2="0" y2="100%"><stop stopOpacity=".32"/><stop offset="1" stopOpacity=".12"/></linearGradient>
+    <linearGradient id="shine" x2="100%" y2="70%">
+      <stop stopColor="white" stopOpacity=".4"/><stop offset=".37" stopColor="white" stopOpacity=".06"/>
+      <stop offset=".38" stopColor="white" stopOpacity=".32"/><stop offset=".5" stopColor="white" stopOpacity=".06"/>
+      <stop offset="1" stopColor="white" stopOpacity=".22"/>
+    </linearGradient>
+    <pattern id="slats" width="20" height="50" patternUnits="userSpaceOnUse">
+      <path d="M4 0v50" stroke="#0003" strokeWidth="5"/><path d="M9 0v50" stroke="#fff5" strokeWidth="4"/>
+    </pattern>
+    <pattern id="grain" width="72" height="720" patternUnits="userSpaceOnUse" patternTransform="rotate(44)">
+      <path d="M4 0 Q28 188 4 720 M15 0V720 M42 0 Q61 500 42 720" stroke="#692e0b26" strokeWidth="5" fill="none"/>
+      <path d="M32 0 V720" stroke="#fff3" strokeWidth="8"/>
+    </pattern>
+  </defs>
+}
+
+type Camera = { x: number; y: number; zoom: number }
+const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y)
+const midpoint = (a: Point, b: Point) => ({ x: (a.x+b.x)/2, y: (a.y+b.y)/2 })
+const limit = (k: number) => Math.min(7, Math.max(.45, k))
+const origin = { zoom: 1, x: 0, y: 0 }
+
+type Props = {
+  project: Project; wall: Wall; colliding: Set<string>; selected: string | null
+  onSelect: (id: string | null) => void; onChange: (item: Item) => void
+}
+
+export function Elevation({ project, wall, colliding, selected, onSelect, onChange }: Props) {
+  const [camera, setCamera] = useState<Camera>(origin)
+  const pointers = useRef(new Map<number, Point>()).current
+  const drag = useRef<{ item?: Item; start: Point; camera: Camera; distance?: number } | null>(null)
+  const w = wall.lengthMm, h = project.room.ceilingHeightMm
+  const items = project.objects.filter(o => o.wallId === wall.id).sort((a,b) =>
+    Number(a.id === selected) - Number(b.id === selected) ||
+    Number(a.kind === 'topPanel') - Number(b.kind === 'topPanel'))
+  const point = (e: PointerEvent<SVGSVGElement>) =>
+    new DOMPoint(e.clientX, e.clientY).matrixTransform(e.currentTarget.getScreenCTM()!.inverse())
+  function down(e: PointerEvent<SVGSVGElement>) {
+    if (e.button !== 0) return
+    e.currentTarget.setPointerCapture(e.pointerId)
+    pointers.set(e.pointerId, point(e))
+    const [a,b] = pointers.values()
+    if (b) {
+      drag.current = { camera, start: midpoint(a,b), distance: distance(a,b) }
+      return
+    }
+    const id = (e.target as Element).closest('[data-item]')?.getAttribute('data-item')
+    drag.current = { item: items.find(o => o.id === id), start: a, camera }
+  }
+  function move(e: PointerEvent<SVGSVGElement>) {
+    const d = drag.current
+    if (!d || !pointers.has(e.pointerId)) return
+    const p = point(e)
+    pointers.set(e.pointerId, p)
+    const [a,b] = pointers.values()
+    if (b && d.distance) {
+      const centre = midpoint(a,b)
+      const zoom = limit(d.camera.zoom * distance(a,b) / d.distance)
+      setCamera({ zoom, x: centre.x - (d.start.x-d.camera.x)*zoom/d.camera.zoom,
+        y: centre.y - (d.start.y-d.camera.y)*zoom/d.camera.zoom })
+      return
+    }
+    const mm = 1 / (e.currentTarget.getScreenCTM()!.a * camera.zoom)
+    if (distance(p, d.start) < 3 * mm * camera.zoom) return
+    const dx = (p.x-d.start.x) / camera.zoom, dy = (p.y-d.start.y) / camera.zoom
+    if (!d.item) {
+      setCamera({ ...camera, x: d.camera.x + dx*camera.zoom, y: d.camera.y + dy*camera.zoom })
+      return
+    }
+    const item = { ...d.item, offsetMm: Math.round(d.item.offsetMm + dx) }
+    if (item.kind === 'unit' && item.mount === 'wall') item.bottomMm = Math.max(0, Math.round(item.bottomMm - dy))
+    onChange(snapItem(item, project.objects, mm * 12))
+  }
+  function up(e: PointerEvent<SVGSVGElement>) {
+    const d = drag.current
+    if (d && !d.distance && e.type === 'pointerup' &&
+      (d.item || distance(point(e), d.start) * e.currentTarget.getScreenCTM()!.a < 6)) onSelect(d.item?.id ?? null)
+    pointers.delete(e.pointerId)
+    drag.current = null
+  }
+  function zoomBy(factor: number) {
+    const zoom = limit(camera.zoom * factor)
+    setCamera({ zoom, x: w/2 - (w/2-camera.x)*zoom/camera.zoom, y: h/2 - (h/2-camera.y)*zoom/camera.zoom })
+  }
+  return <>
+    <svg className="elevation drawing" role="group" aria-label={wall.id + ' fal'}
+      viewBox={[-w*.06, -h*.1, w*1.12, h*1.24].join(' ')}
+      onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
+      onWheel={e => zoomBy(Math.exp(-e.deltaY*.0015))}>
+      <Materials/>
+      <g transform={`translate(${camera.x} ${camera.y}) scale(${camera.zoom})`}>
+        <rect width={w} height={h} fill={project.display.wallColor} stroke="#8e938f" strokeWidth="6"/>
+        <rect width={w} y={h} height="65" fill={project.display.floorColor} stroke="#9e8d75" strokeWidth="5"/>
+        {items.map(item => {
+          const box = dimensions(item, project.objects)
+          const red = colliding.has(item.id)
+          const panel = item.kind === 'topPanel'
+          return <g key={item.id} transform={`translate(${item.offsetMm} ${h-box.h-box.bottom})`}
+            data-item={item.id} role="button" tabIndex={0} aria-label={article(panel ? item.article : item.frame).nameHu}
+            onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') onSelect(item.id) }}>
+            {panel ? <rect width={box.w} height={box.h} fill={finish(article(item.article).finish).rgb} stroke="#413122" strokeWidth="3"/>
+              : <Cabinet unit={item}/>}
+            <rect width={box.w} height={box.h+box.legs} fill={red ? '#fa2032af' : 'transparent'}
+              stroke={red ? '#de1721' : selected === item.id ? '#315ce8' : 'transparent'} strokeWidth={red || selected === item.id ? 3 : 0} vectorEffect="non-scaling-stroke"/>
+            {panel && <line x2={box.w} y1={box.h/2} y2={box.h/2} stroke="transparent"
+              strokeWidth="22" vectorEffect="non-scaling-stroke"/>}
+          </g>
+        })}
+      </g>
+    </svg>
+    <div className="bottom-tools">
+      <div className="tool-group">
+        <button className="icon" aria-label="Kicsinyítés" onClick={() => zoomBy(.8)}><Minus/></button>
+        <span>{Math.round(camera.zoom*100)}%</span>
+        <button className="icon" aria-label="Nagyítás" onClick={() => zoomBy(1.25)}><Plus/></button>
+        <button className="icon" aria-label="Nézet alaphelyzetbe" onClick={() => setCamera(origin)}><Maximize/></button>
+      </div>
+      <span className="hint">{wall.id} fal · {cm(w)} × {cm(h)} cm</span>
+    </div>
+  </>
+}

@@ -1,0 +1,13 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+.vite/
+.DS_Store
+*.local
+.env
+.env.*
+*.pem
+*.key
+besta-terv*.json
+besta-anyaglista*.csv

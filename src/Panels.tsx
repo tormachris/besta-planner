@@ -1,0 +1,76 @@
+import { ArrowRight, Check, ChevronRight, RotateCw, Sofa } from 'lucide-react'
+import { article, cm, size } from './catalog'
+import { Choices, titleOf } from './Inspector'
+import type { Item, Project, Wall } from './types'
+
+const paints = [
+  ['#ffffff','Fehér'],['#f3efe6','Törtfehér'],['#dfd2c2','Homok'],['#d7d9d8','Világosszürke'],['#929799','Kőszürke'],
+  ['#b2c2b4','Zsálya'],['#718579','Olíva'],['#b2c6d4','Ködös kék'],['#697e95','Palakék'],['#d9aca0','Terrakotta'],
+]
+const floors = [
+  ['#e2c6a2','Natúr tölgy'],['#ecdcc2','Kőris'],['#c99360','Méztölgy'],
+  ['#99735a','Dió'],['#b7a99a','Szürke tölgy'],['#62493a','Sötét dió'],
+]
+
+export function Walls({ walls, active, onWall }: { walls: Wall[]; active: string; onWall: (id:string) => void }) {
+  return <div className="wall-buttons" role="group" aria-label="Fal kiválasztása">
+    {walls.map(w => <button key={w.id} aria-label={w.id + ' fal'} aria-pressed={active === w.id} onClick={() => onWall(w.id)}>{w.id}</button>)}
+  </div>
+}
+
+export function DisplayPanel({ project, walls, active, onWall, update }: {
+  project: Project; walls: Wall[]; active: string; onWall: (id:string) => void
+  update: (display: Project['display']) => void
+}) {
+  const { wallColor, floorColor } = project.display
+  return <>
+    <section>
+      <div className="row"><h3>Fal színe</h3><span>{paints.find(([hex]) => hex === wallColor)?.[1]}</span></div>
+      <div className="paints">
+        {paints.map(([color,name]) => <button key={color} title={name} aria-label={name} aria-pressed={wallColor === color}
+          style={{ backgroundColor:color }} onClick={() => update({ ...project.display, wallColor: color })}>
+          {wallColor === color && <Check/>}
+        </button>)}
+      </div>
+    </section>
+    <section>
+      <h3>Padló</h3>
+      <div className="floors">
+        {floors.map(([color,name]) => <button key={color} aria-pressed={floorColor === color}
+          onClick={() => update({ ...project.display, floorColor: color })}>
+          <div style={{ backgroundColor:color }}>{floorColor === color && <Check/>}</div>{name}
+        </button>)}
+      </div>
+    </section>
+    <section>
+      <h3>Nézet falanként</h3>
+      <Walls walls={walls} active={active} onWall={onWall}/>
+    </section>
+  </>
+}
+
+export function PlanPanel({ project, walls, item, onWall, rotate, selectSofa, setSide }: {
+  project: Project; walls: Wall[]; item?: Item; onWall: (id: string) => void
+  rotate: () => void; selectSofa: () => void; setSide: (side: 'left' | 'right') => void
+}) {
+  return <>
+    {item && <section>
+      <h3>{titleOf(item)}</h3>
+      <span>{size(article(item.kind === 'unit' ? item.frame : item.article))}</span>
+      <button className="primary" onClick={() => onWall(item.wallId)}>Szerkesztés falnézetben <ArrowRight/></button>
+    </section>}
+    <section><h3>Falak</h3>
+      {walls.map(w => <button className="wall-row" key={w.id} onClick={() => onWall(w.id)}>
+        <b>{w.id}</b> {cm(w.lengthMm)} cm <ChevronRight/>
+      </button>)}
+    </section>
+    <section>
+      <button className="sofa-button" onClick={selectSofa}><Sofa/>Apollo L sarokkanapé</button>
+      <span>Sarokirány szemből nézve</span>
+      <Choices<'left' | 'right'> label="Sarokirány" options={[['left','Balos'],['right','Jobbos']]}
+        value={project.couch.shape.side ?? 'left'} onChange={setSide}/>
+      <button className="secondary" onClick={rotate}><RotateCw/>90° forgatás</button>
+      <span>{cm(project.couch.shape.widthMm)} × {cm(project.couch.shape.chaiseDepthMm)} cm</span>
+    </section>
+  </>
+}

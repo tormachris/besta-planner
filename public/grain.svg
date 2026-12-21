@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="140" preserveAspectRatio="none" viewBox="0 0 300 140">
+  <filter id="wood" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".009 .66" numOctaves="3" seed="23"/>
+    <feColorMatrix values="0.78 0 0 0 .11 0.78 0 0 0 .11 0.78 0 0 0 .11 0 0 0 0 1"/>
+  </filter>
+  <rect width="300" height="140" filter="url(#wood)"/>
+  <path d="M0 39H300M0 90H300M180 0V39M80 90V140" stroke="#432f1d" opacity=".52"/>
+  <path d="M0 40H300M0 91H300" stroke="white" opacity=".52"/>
+</svg>

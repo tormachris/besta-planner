@@ -1,0 +1,100 @@
+import { catalog, frameOf, frontsFor, legs, runnersFor, shelfRange, shelvesFor, stacks } from './catalog'
+import { solveRoom } from './geometry'
+import type { Article, Item, Project } from './types'
+
+const key = 'besta-planner:project'
+const mm = Number.isSafeInteger
+const has = (parts: Article[], id: string) => parts.some(part => part.articleNumber === id)
+
+function validItem(item: Item): boolean {
+  if (typeof item.id !== 'string' || !item.id || item.id === 'couch' || !mm(item.offsetMm) || typeof item.snap !== 'boolean') return false
+  if (item.kind === 'topPanel') return has(catalog.topPanels, item.article)
+  if (item.kind !== 'unit') return false
+  const frame = frameOf(item)
+  if (!frame || !mm(item.bottomMm) || item.bottomMm < 0 ||
+    !(item.mount === 'floor' || (frame.wallMountable && item.mount === 'wall')) ||
+    (item.legs !== null && !(item.mount === 'floor' && frame.legCompatible && has(legs, item.legs))) ||
+    (item.handle !== null && !has(catalog.handles, item.handle)) ||
+    !catalog.hinges.some(h => h.modes.includes(item.hinge)) || !['soft', 'push'].includes(item.runner) ||
+    !Array.isArray(item.columns) || item.columns.length !== frame.w / 600) return false
+  const options = stacks(frame)
+  return item.columns.every(col => {
+    if (!Array.isArray(col.fronts) || !options.some(heights => heights.length === col.fronts.length &&
+      heights.every((h,i) => h === col.fronts[i].heightMm))) return false
+    const { min, max } = shelfRange(frame, col)
+    if (!mm(col.extraShelves) || col.extraShelves < min || col.extraShelves > max ||
+        (col.shelf === null ? col.extraShelves > 0 : !has(shelvesFor(frame), col.shelf))) return false
+    return col.fronts.every(s => s.type === 'open' ? s.article === null :
+      ['door', 'glass', 'drawer'].includes(s.type) &&
+      (s.type !== 'drawer' || runnersFor(frame).some(r => r.modes.includes(item.runner))) &&
+      has(frontsFor(frame, s.heightMm, s.type), s.article!))
+  })
+}
+
+// Validate the whole replacement before allowing it to overwrite the autosave.
+export function parseProject(text: string): Project | null {
+  try {
+    const p: Project = JSON.parse(text)
+    if (p.schemaVersion !== 1 || typeof p.catalogVersion !== 'string' || !solveRoom(p.room) ||
+        !Array.isArray(p.objects) || new Set(p.objects.map(o => o.id)).size !== p.objects.length ||
+        !p.objects.every(o => p.room.walls.some(w => w.id === o.wallId) && validItem(o))) return null
+    const { xMm, yMm, rotationDeg, shape: s } = p.couch
+    if (!mm(xMm) || !mm(yMm) || !Number.isFinite(rotationDeg) || s.type !== 'L' ||
+      ![s.widthMm, s.depthMm, s.chaiseWidthMm, s.chaiseDepthMm, s.seatHeightMm, s.backHeightMm, s.armHeightMm, s.armWidthMm]
+        .every(v => mm(v) && v > 0) || s.chaiseDepthMm <= s.depthMm || s.chaiseWidthMm <= s.armWidthMm || s.chaiseWidthMm >= s.widthMm - s.armWidthMm ||
+      s.armWidthMm * 2 >= s.widthMm || s.armWidthMm >= s.depthMm ||
+      s.seatHeightMm > Math.min(s.backHeightMm, s.armHeightMm)) return null
+    if (s.side !== undefined && s.side !== 'left' && s.side !== 'right') return null
+    if (s.legHeightMm !== undefined && (!mm(s.legHeightMm) || s.legHeightMm < 0 || s.legHeightMm >= s.seatHeightMm)) return null
+    if (s.seatDepthMm !== undefined || s.sideBackLengthMm !== undefined) {
+      if (!s.seatDepthMm || !s.sideBackLengthMm || !mm(s.seatDepthMm) || !mm(s.sideBackLengthMm) ||
+        s.seatDepthMm <= 0 || s.seatDepthMm >= s.depthMm || s.depthMm - s.seatDepthMm >= s.chaiseWidthMm ||
+        s.sideBackLengthMm < s.depthMm || s.sideBackLengthMm > s.chaiseDepthMm) return null
+    }
+    if (![p.display.wallColor, p.display.floorColor].every(hex => /^#[0-9a-f]{6}$/i.test(hex))) return null
+    return { ...p, catalogVersion: catalog.catalogVersion }
+  } catch {
+    return null
+  }
+}
+
+export function restore() {
+  try { return parseProject(localStorage.getItem(key) ?? '') } catch { return null }
+}
+export function save(p: Project) {
+  try { localStorage.setItem(key, JSON.stringify(p)) } catch { /* File export still works in private browsing. */ }
+}
+
+export async function exportFile(name: string, type: string, contents: string) {
+  const file = new File([contents], name, { type })
+  if (navigator.maxTouchPoints && navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file] })
+      return
+    } catch (e) {
+      if (e instanceof DOMException && e.name === 'AbortError') return
+    }
+  }
+  const link = document.createElement('a')
+  link.download = name
+  link.href = URL.createObjectURL(file)
+  document.body.append(link)
+  link.click()
+  link.remove()
+  setTimeout(() => URL.revokeObjectURL(link.href), 60000)
+}
+
+export async function copyNumber(number: string) {
+  try {
+    await navigator.clipboard.writeText(number)
+  } catch {
+    const field = document.createElement('input')
+    field.value = number
+    field.style.position = 'fixed'
+    field.style.opacity = '0'
+    document.body.append(field)
+    field.select()
+    document.execCommand('copy')
+    field.remove()
+  }
+}
