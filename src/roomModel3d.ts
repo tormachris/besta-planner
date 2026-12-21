@@ -128,7 +128,8 @@ export class RoomModel {
       })
       for (const panel of this.panels) this.contents.add(panel.mesh)
 
-      // Repeated cabinets share their indexed geometry, only the transform differs.
+      // Cloning a rotated group can turn a yaw past 90° into three Euler angles.
+      // Set all three axes when placing each instance of the shared geometry.
       const assemblies = new Map<string, THREE.Group>()
       const instance = (key: string, create: () => THREE.Group) => {
         const copy = assemblies.get(key)
@@ -142,7 +143,7 @@ export class RoomModel {
         const red = hits.has('couch')
         const sofa = instance(JSON.stringify(['couch', couch.shape, red]), () => makeCouch(couch, this.palette, red))
         sofa.position.set(couch.xMm, 0, couch.yMm)
-        sofa.rotation.y = -THREE.MathUtils.degToRad(couch.rotationDeg)
+        sofa.rotation.set(0, -THREE.MathUtils.degToRad(couch.rotationDeg), 0)
         this.contents.add(sofa)
       }
       for (const item of objects) {
@@ -152,7 +153,7 @@ export class RoomModel {
         const key = item.kind === 'topPanel' ? JSON.stringify([item.article, red]) :
           JSON.stringify([item.frame, item.legs, item.mount, item.columns, item.handle, red])
         const cabinet = instance(key, () => makeItem(item, this.palette, red))
-        cabinet.rotation.y = -wallAngle(wall)
+        cabinet.rotation.set(0, -wallAngle(wall), 0)
         cabinet.position.set(wall.start.x, dimensions(item, objects).bottom, wall.start.y)
         cabinet.translateX(item.offsetMm)
         this.contents.add(cabinet)
@@ -161,7 +162,7 @@ export class RoomModel {
         if (p.item.kind === 'rug') continue
         const red = hits.has(p.item.id)
         const mesh = instance(decorKey(p, red), () => makeDecor(p, this.palette, red))
-        mesh.rotation.y = -THREE.MathUtils.degToRad(p.rotationDeg)
+        mesh.rotation.set(0, -THREE.MathUtils.degToRad(p.rotationDeg), 0)
         mesh.position.set(p.x, p.bottom, p.y)
         this.contents.add(mesh)
       }
