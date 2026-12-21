@@ -44,7 +44,10 @@ jobs:
             --publish 127.0.0.1:8080:8080 planner:test
           trap 'docker stop planner' EXIT
           test "$(docker exec planner id -u)" = 101
-          curl --retry 5 --retry-connrefused --fail --silent --show-error "$PLAYWRIGHT_BASE_URL/" | cmp - dist/index.html
+          curl --fail --silent --show-error --max-time 3 \
+            --retry 15 --retry-all-errors --retry-delay 1 --retry-max-time 30 \
+            --output "$RUNNER_TEMP/planner-index.html" "$PLAYWRIGHT_BASE_URL/"
+          cmp "$RUNNER_TEMP/planner-index.html" dist/index.html
           npm run test:e2e
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
