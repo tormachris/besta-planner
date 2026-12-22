@@ -1,3 +1,5 @@
+import { placedWardrobes } from './wardrobes'
+import { makeWardrobe } from './wardrobe3d'
 import * as THREE from 'three'
 import { kitchensFor } from './kitchenLayouts'
 import { makeKitchen, setKitchenLight } from './kitchen3d'
@@ -79,7 +81,7 @@ function sameAreas(a:Project,b:Project) {
 function floorChanged(previous: Project, project: Project, old: Set<string>, hits: Set<string>) {
   const { room } = project
   if (!sameAreas(previous,project) || previous.room.openings !== room.openings ||
-      previous.room.protrusions !== room.protrusions || previous.objects !== project.objects ||
+      previous.room.protrusions !== room.protrusions || previous.objects !== project.objects || previous.wardrobes !== project.wardrobes ||
       previous.couch !== project.couch) return true
   const a = previous.decor?.filter(onFloor) ?? []
   const b = project.decor?.filter(onFloor) ?? []
@@ -111,7 +113,7 @@ export class RoomModel {
     const last = this.project
     const hits = walk && !walk.showCollisions ? noHits : colliding
     const edited = !last || project.room !== last.room ||
-      project.objects !== last.objects || project.couch !== last.couch || project.decor !== last.decor
+      project.objects !== last.objects || project.wardrobes !== last.wardrobes || project.couch !== last.couch || project.decor !== last.decor
     const newRoom = !last || last.room.walls !== project.room.walls ||
       last.room.cornerAnglesDeg !== project.room.cornerAnglesDeg ||
       last.room.ceilingHeightMm !== project.room.ceilingHeightMm
@@ -181,6 +183,13 @@ export class RoomModel {
         cabinet.translateX(item.offsetMm)
         this.contents.add(cabinet)
       }
+      for (const {item,model,origin,right} of placedWardrobes(project,walls)) {
+        const red = hits.has(item.id)
+        const mesh = instance('wardrobe-'+item.model+'-'+red, () => makeWardrobe(model,this.palette,red))
+        mesh.rotation.set(0,-wallAngle(right),0)
+        mesh.position.set(origin.x,0,origin.y)
+        this.contents.add(mesh)
+      }
       for (const [id,kitchen] of kitchensFor(project.room,walls)) {
         if (!this.kitchenIds.has(kitchen)) this.kitchenIds.set(kitchen,++this.kitchenId)
         const red=hits.has(id)
@@ -241,7 +250,7 @@ export class RoomModel {
     for (const label of floor.labels) label.visible = !walk && showAreaLabels !== false
     for (const wall of this.panels) wall.paint(wallColor)
     const geometryChanged=newRoom || (edited && (!last || !sameAreas(last,project) ||
-      last.objects!==project.objects || last.couch!==project.couch || last.room.openings!==project.room.openings ||
+      last.objects!==project.objects || last.wardrobes!==project.wardrobes || last.couch!==project.couch || last.room.openings!==project.room.openings ||
       last.room.protrusions!==project.room.protrusions || last.decor?.length!==project.decor?.length ||
       project.decor?.some((o,i)=>!samePlacement(o,last.decor![i]))))
     return { edited:geometryChanged, newRoom, changed }

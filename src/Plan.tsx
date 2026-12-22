@@ -9,6 +9,7 @@ import { nextLayer, planLayers } from './planSelection'
 import { DecorPlan, LampBeams } from './DecorDrawing'
 import { KitchenPlan } from './KitchenPlan'
 import type { Kitchens } from './kitchenLayouts'
+import { placedWardrobes, wardrobeSpans } from './wardrobes'
 import type { Decor, Couch, Item, Opening, Point, Project, Protrusion, Wall } from './types'
 
 const narrow = () => window.matchMedia('(max-width: 760px)').matches
@@ -68,6 +69,21 @@ const PlanItem = memo(function PlanItem({ item, points, red, selected, preview }
   </g>
 })
 
+const PlanWardrobe = memo(function PlanWardrobe({ wardrobe, red, selected }: {
+  wardrobe: ReturnType<typeof placedWardrobes>[number]; red:boolean; selected:boolean
+}) {
+  const { item, model, outline, bases } = wardrobe
+  const ink = red ? '#c61426' : selected ? '#315ce8' : '#697483'
+  return <g tabIndex={0} role="button" aria-label={model.nameHu} data-wardrobe={item.id} cursor="pointer">
+    <polygon points={coords(outline)} fill={red ? '#fb4853' : model.rgb} stroke={ink}
+      strokeWidth={selected ? 3.5 : 1.5} vectorEffect="non-scaling-stroke"/>
+    <polyline points={coords([bases[1][0],outline[3]])} stroke="#0004" pointerEvents="none"
+      strokeWidth="1" vectorEffect="non-scaling-stroke"/>
+    <polyline points={coords(outline.slice(2,5))} fill="none" stroke={ink} pointerEvents="none"
+      strokeWidth={selected ? 4 : 3} vectorEffect="non-scaling-stroke"/>
+  </g>
+})
+
 type Props = {
   lighting: boolean; kitchens: Kitchens
   placed:PlacedDecor[]; project: Project; walls: Wall[]; selected: string | null; colliding: Set<string>
@@ -89,6 +105,7 @@ export function Plan({ lighting, kitchens, placed, project, walls, colliding, se
     | { type:'decor'; original:Decor; center:Point; rotate:boolean }
     | { type:'bump'; resize:boolean; original:Protrusion }
     | { type:'opening'; original:Opening }
+    | { type:'wardrobe'; original:{id:string} }
     | { type:'item'; original:Item; assembly:ReturnType<typeof movableItem> }
   const [drag,setDrag] = useState<Drag | null>(null)
   const moved = useRef(false)
@@ -101,14 +118,19 @@ export function Plan({ lighting, kitchens, placed, project, walls, colliding, se
   const protrusions = project.room.protrusions ?? []
   const openings = project.room.openings ?? []
   const items = useMemo(() => planItems(objects,walls),[objects,walls])
+  const wardrobes = useMemo(() => placedWardrobes(project,walls),[project.wardrobes,walls])
   const visible = useMemo(() => lighting ? placed : placed.filter(p => !isCeiling(p.item)), [lighting,placed])
-  const objectAt = (target: EventTarget) => (target as Element).closest<SVGGElement>('[data-object]')?.dataset.object
+  const objectAt = (target: EventTarget) => {
+    const data = (target as Element).closest<SVGGElement>('[data-object],[data-wardrobe]')?.dataset
+    return data?.object ?? data?.wardrobe
+  }
   const { points: perimeter, outward } = useMemo(() => planObstacles(project.room,walls),
     [walls,project.room.protrusions,project.room.openings])
   // A fixed transform keeps the pointer anchored while an item crosses a wall.
   const { left, top, width, height } = useMemo(() => drag?.fit ?? rotatedBounds([
     ...perimeter,...couchFootprints(couch).flat(),...items.flatMap(item => item.points), ...visible.flatMap(p => outline(p)),
-  ],rotation), [drag,perimeter,couch,items,visible,rotation])
+    ...wardrobes.flatMap(p => p.outline),
+  ],rotation), [drag,perimeter,couch,items,visible,wardrobes,rotation])
   const px = Math.max(width / Math.max(100, size.w-154), height / Math.max(100, size.h-128))
   const { shape: s, xMm, yMm, rotationDeg } = couch
   const { widthMm: w, depthMm: d, chaiseWidthMm: cw, chaiseDepthMm: cd, armWidthMm: arm } = s
@@ -137,7 +159,7 @@ export function Plan({ lighting, kitchens, placed, project, walls, colliding, se
       if (!moved.current) onOpening(target.original.id)
     } else if (!moved.current) {
       onSelect(nextLayer(e.clientX,e.clientY,selected) ?? (target.type === 'couch' ? 'couch' : target.original.id))
-    } else if (!narrow() && target.type !== 'item') {
+    } else if (!narrow() && target.type !== 'item' && target.type !== 'wardrobe') {
       onSelect(target.type === 'couch' ? 'couch' : target.original.id)
     }
   }
@@ -147,7 +169,7 @@ export function Plan({ lighting, kitchens, placed, project, walls, colliding, se
     const dx = p.x-a.x, dy = p.y-a.y
     if (!moved.current && Math.hypot(dx,dy) < 3*px) return
     moved.current = true
-    if (preview) return
+    if (preview || target.type === 'wardrobe') return
     if (target.type === 'couch') {
       const o = target.original
       if (target.rotate) {
@@ -175,7 +197,7 @@ export function Plan({ lighting, kitchens, placed, project, walls, colliding, se
     } else if (target.type === 'opening') {
       onOpeningMove(slideOpening(target.original,openings,distance,12*px))
     } else if (target.assembly) {
-      onSlide(slideAssembly(target.assembly,objects,distance,12*px))
+      onSlide(slideAssembly(target.assembly,objects,distance,12*px,wardrobeSpans(wardrobes,wall.id)))
     }
   }
   function decoration(p:PlacedDecor) {
@@ -205,6 +227,7 @@ export function Plan({ lighting, kitchens, placed, project, walls, colliding, se
     {walls.map((wall,i) => {
       const a = angle(wall), b = angle(walls[(i+1)%walls.length])
       const end = wall.end, middle = b + wall.angleDeg / 360 * Math.PI
+      const marking = wardrobes.some(p => p.left.id === wall.id) ? -35 : 46
       const offset = px*36 + (outward.get(wall.id) ?? 0)
       const x = (wall.start.x+end.x)/2 + Math.sin(a)*offset
       const y = (wall.start.y+end.y)/2 - Math.cos(a)*offset
@@ -223,7 +246,7 @@ export function Plan({ lighting, kitchens, placed, project, walls, colliding, se
         <g transform={`translate(${end.x},${end.y}) scale(${px})`}>
           <path d={`M${-17*Math.cos(a)},${-17*Math.sin(a)} A17 17 0 0 0 ${17*Math.cos(b)} ${17*Math.sin(b)}`}
             stroke="#a1acb9" strokeWidth="1.5" fill="none"/>
-          <text transform={`translate(${Math.cos(middle)*46} ${Math.sin(middle)*46}) rotate(${-rotation})`} y="4" fill="#5a677c" fontSize="12" textAnchor="middle"
+          <text transform={`translate(${Math.cos(middle)*marking} ${Math.sin(middle)*marking}) rotate(${-rotation})`} y="4" fill="#5a677c" fontSize="12" textAnchor="middle"
             fontWeight="600">{angleLabel.format(wall.angleDeg)}°</text>
         </g>
       </g>
@@ -248,8 +271,10 @@ export function Plan({ lighting, kitchens, placed, project, walls, colliding, se
       px={px} red={colliding.has(o.id)} start={e => start(e,{type:'opening', original:o})} select={() => onOpening(o.id)}/>)}
     <g onPointerDown={e => {
         const id = objectAt(e.target)
+        if (!id) return
         const original = objects.find(o => o.id === id)
         if (original) start(e,{type:'item',original,assembly:movableItem(original,objects)})
+        else start(e,{type:'wardrobe',original:{id}})
       }}
       onKeyDown={e => {
         if (e.key !== 'Enter' && e.key !== ' ') return
@@ -261,6 +286,8 @@ export function Plan({ lighting, kitchens, placed, project, walls, colliding, se
       {[
         ...items.map(({item,points,box}) => ({ top:box.bottom+box.h, node:<PlanItem key={item.id} item={item}
           points={coords(points)} red={colliding.has(item.id)} selected={item.id === selected} preview={preview}/> })),
+        ...wardrobes.map(p => ({ top:p.model.h, node:<PlanWardrobe key={p.item.id} wardrobe={p}
+          red={colliding.has(p.item.id)} selected={p.item.id === selected}/> })),
         ...visible.filter(({item})=>item.kind!=='rug' && (!lighting || item.kind!=='lamp'))
           .map(p=>({top:p.bottom+p.h,node:decoration(p)})),
       ].sort((a,b)=>a.top-b.top).map(layer=>layer.node)}

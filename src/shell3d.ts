@@ -1,3 +1,4 @@
+import { placedWardrobes } from './wardrobes'
 import * as THREE from 'three'
 import { areaLabelText } from './areaTransforms'
 import { lampFor } from './lamps'
@@ -262,6 +263,10 @@ export function makeFloor(project: Project, walls: Wall[], palette = new Materia
         path(ctx, points)
         ctx.fill()
       }
+    }
+    for (const {outline} of placedWardrobes(project,walls)) {
+      path(ctx,outline)
+      ctx.fill()
     }
     contacts(ctx, decor, scale)
   })

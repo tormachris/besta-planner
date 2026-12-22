@@ -317,7 +317,7 @@ export default function Room3D(view: View) {
     }
     viewport.current?.sync(view)
   }, [view.visible, view.walk, view.activeWall, view.walls, view.colliding,
-    view.project.room, view.project.objects, view.project.couch, view.project.decor, view.project.display])
+    view.project.room, view.project.objects, view.project.wardrobes, view.project.couch, view.project.decor, view.project.display])
   useEffect(() => () => {
     viewport.current?.dispose()
     viewport.current = null

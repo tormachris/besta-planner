@@ -72,6 +72,8 @@ export type Unit = Anchor & {
 }
 export type Panel = Anchor & { kind: 'topPanel'; article: string }
 export type Item = Unit | Panel
+// The wall that starts at the corner anchors both arms of the wardrobe.
+export type CornerWardrobe = { id: string; wallId: string; model: string }
 export type PlanOrientation = { rotationDeg: number; wallId?: string; flipped?: boolean }
 export type WalkPose = Point & { eyeMm: number; yawDeg: number; pitchDeg: number; fovDeg: number }
 export type WalkBridge = {
@@ -110,7 +112,7 @@ export type Project = {
   schemaVersion: 1; catalogVersion: string; room: Room
   display: { wallColor: string; floorColor: string; showDoorSwings?: boolean; showAreas?: boolean; showAreaLabels?: boolean
     night?: boolean; showCeilingLights?: boolean }
-  couch: Couch; objects: Item[]; decor?: Decor[]
+  couch: Couch; objects: Item[]; decor?: Decor[]; wardrobes?: CornerWardrobe[]
   plan?: PlanOrientation; walk?: WalkPose
 }
 export type Point = { x: number; y: number }

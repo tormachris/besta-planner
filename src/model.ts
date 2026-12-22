@@ -1,3 +1,4 @@
+import type { WallSpan } from './wardrobes'
 import { article, catalog, defaultHardware, defaultShelf, frameOf, frontOf, frontsFor, legs, runnersFor, shelfRange, shelfSpaces, shelvesFor, stacks } from './catalog'
 import { openingPresets, type OpeningPreset } from './openings'
 import { fourChairs } from './decor'
@@ -44,9 +45,10 @@ export function makeOpening(preset: OpeningPreset, wallId: string, offsetMm: num
   return { ...frame, kind: 'window', bottomMm, panes }
 }
 
-export function openingPlacement(opening: Opening, wall: Wall, openings: Opening[], objects: Item[]) {
+export function openingPlacement(opening: Opening, wall: Wall, openings: Opening[], objects: Item[], fixed: WallSpan[] = []) {
   const { bottomMm, heightMm, widthMm } = opening
   const occupied = [
+    ...fixed.map(span => ({...span,bottom:0})),
     ...openings.map(o => ({ x: o.offsetMm, w: o.widthMm, bottom: o.bottomMm, top: o.bottomMm + o.heightMm })),
     ...objects.map(o => {
       const { w, h, bottom, legs } = dimensions(o, objects)
@@ -118,19 +120,22 @@ export function shelfHeights(unit: Unit, column: Column): number[] {
   return result.sort((a,b) => a-b)
 }
 
-export function placement(objects: Item[], wall: Wall, part: Article, panel: boolean) {
+export function placement(objects: Item[], wall: Wall, part: Article, panel: boolean, fixed: WallSpan[] = []) {
   const onWall = objects.filter(o => o.wallId === wall.id).sort((a,b) => a.offsetMm - b.offsetMm)
   const floor = onWall.filter(o => o.kind === 'unit' && o.mount === 'floor')
   const candidates = panel ? onWall.filter(o => o.kind === 'topPanel') : floor
-  if (!floor.length && !panel) return Math.round((wall.lengthMm - part.w) / 2)
-  let start = panel ? floor[0]?.offsetMm ?? 0 : 0
+  const low = Math.max(0,...fixed.filter(s => s.atStart).map(s => s.x+s.w))
+  const high = Math.min(wall.lengthMm,...fixed.filter(s => !s.atStart).map(s => s.x))
+  if (!floor.length && !panel) return Math.round((low+high-part.w)/2)
+  let start = panel ? floor[0]?.offsetMm ?? low : low
   const right = floor.at(-1)
   if (right && !panel) {
     const after = right.offsetMm + dimensions(right, objects).w
-    if (after + part.w <= wall.lengthMm) return after
+    if (after >= low && after + part.w <= high) return after
   }
   for (const o of candidates) {
-    if (o.offsetMm - start >= part.w) return o.offsetMm - part.w
+    const before = Math.min(high,o.offsetMm)
+    if (before - start >= part.w) return before - part.w
     start = Math.max(start, o.offsetMm + dimensions(o, objects).w)
   }
   return start

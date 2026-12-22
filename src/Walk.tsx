@@ -75,7 +75,7 @@ export function useWalk({ project, walls, active, rotationDeg, save, controls }:
     y:walls.reduce((sum,w) => sum+w.start.y,0)/walls.length,
   }),[walls])
   const space = useMemo(() => active ? makeWalkSpace(project,walls,eyeMm) : undefined,
-    [active,walls,room,project.objects,project.couch,project.decor,eyeMm])
+    [active,walls,room,project.objects,project.wardrobes,project.couch,project.decor,eyeMm])
   const free = useMemo(() => space?.nearest(walk ?? centre),[space,walk,centre])
   const pose = useMemo(() => walk && free ?
     (free === walk && eyeMm === walk.eyeMm ? walk : { ...walk, x:free.x, y:free.y, eyeMm }) : undefined,

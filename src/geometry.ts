@@ -1,3 +1,4 @@
+import { placedWardrobes, type WallSpan } from './wardrobes'
 import { dimensions } from './model'
 import { kitchensFor } from './kitchenLayouts'
 import { outline, placedDecor, solids, supportFits } from './decor'
@@ -130,9 +131,10 @@ export function couchFootprints(couch: Couch): Point[][] {
   ]
 }
 
-export function snapItem(item: Item, objects: Item[], thresholdMm: number, heightThresholdMm = thresholdMm): Item {
+export function snapItem(item: Item, objects: Item[], thresholdMm: number, heightThresholdMm = thresholdMm,
+  fixed: WallSpan[] = []): Item {
   if (!item.snap) return item
-  const { w } = dimensions(item, objects)
+  const { w, bottom } = dimensions(item, objects)
   let best = item
   let distance = thresholdMm
   let vertical = Infinity
@@ -151,6 +153,16 @@ export function snapItem(item: Item, objects: Item[], thresholdMm: number, heigh
         : { ...item, offsetMm }
       distance = dx
       vertical = dy
+    }
+  }
+  for (const span of fixed) {
+    if (bottom >= span.top) continue
+    for (const offsetMm of [span.x-w,span.x+span.w]) {
+      const dx = Math.abs(offsetMm-item.offsetMm)
+      if (dx < distance || (dx === distance && best === item)) {
+        best = {...item,offsetMm}
+        distance = dx
+      }
     }
   }
   return best
@@ -236,6 +248,19 @@ export function collisions(project: Project, walls: Wall[], placed = placedDecor
   const hits = new Set<string>()
   const byId = new Map(walls.map(w => [w.id, w]))
   const boxes = couchBoxes(project.couch)
+  for (const {item,model,bases,left,right,inset,fits} of placedWardrobes(project,walls)) {
+    if (!fits || project.room.ceilingHeightMm < model.minCeilingMm) hits.add(item.id)
+    for (const base of bases) boxes.push({id:item.id,base,bottom:0,top:model.h})
+    // A sub-millimetre gap behind one arm must not hide a blocked opening.
+    for (const o of project.room.openings ?? []) {
+      if (o.bottomMm >= model.h) continue
+      if ((o.wallId === left.id && o.offsetMm + o.widthMm > left.lengthMm - model.leftMm) ||
+          (o.wallId === right.id && o.offsetMm < inset + model.rightMm && o.offsetMm + o.widthMm > inset)) {
+        hits.add(o.id)
+        hits.add(item.id)
+      }
+    }
+  }
   for (const [id,kitchen] of kitchens) {
     for (const solid of kitchen.solids) boxes.push({id,...solid})
   }

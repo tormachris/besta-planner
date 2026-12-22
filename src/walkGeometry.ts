@@ -1,3 +1,4 @@
+import { placedWardrobes } from './wardrobes'
 import { couchFootprints, footprint } from './geometry'
 import { outline, placedDecor } from './decor'
 import { dimensions } from './model'
@@ -190,6 +191,9 @@ export function makeWalkSpace(project: Project, walls: Wall[], eyeMm: number) {
   })
   for (const kitchen of kitchensFor(project.room,walls).values()) {
     for (const corners of kitchen.walk) furniture.push({corners,overhead:false})
+  }
+  for (const {bases} of placedWardrobes(project,walls)) {
+    for (const corners of bases) furniture.push({corners,overhead:false})
   }
   const decor=placedDecor(project,walls)
   const rugs=decor.filter(p=>p.item.kind==='rug')

@@ -1,13 +1,14 @@
 import { article, catalog, drawerBox, finish, frameOf, frontOf, runnersFor, supportLeg } from './catalog'
 import { lampFor } from './lamps'
 import { productFor, stockLabel, stores } from './products'
-import type { Article, Decor, Item } from './types'
+import { wardrobeFor } from './wardrobes'
+import type { Article, CornerWardrobe, Decor, Item } from './types'
 
 export const categories: Record<string, string> = {
   frames: 'Vázak és TV-állványok', fronts: 'Ajtók és fiókelőlapok', shelves: 'Polclapok',
   topPanels: 'Felső panelek', drawerBoxes: 'Fiókvázak', runners: 'Fióksínek',
   hinges: 'Ajtópántok', handles: 'Fogantyúk', legs: 'Lábak', rails: 'Falisínek',
-  rugs: 'Szőnyegek', beanbags: 'Babzsákfotelek', lamps: 'Lámpák', plants: 'Műnövények',
+  wardrobes: 'Sarokszekrények', rugs: 'Szőnyegek', beanbags: 'Babzsákfotelek', lamps: 'Lámpák', plants: 'Műnövények',
 }
 export type Line = { part: Article; count: number; total: number }
 
@@ -47,13 +48,14 @@ function partsOf(item: Item, add: (part: Article, amount?: number) => void) {
 export const hasPrice = (part: Article) => part.available === true ||
   (part.verified && (part.listed === true || article(part.articleNumber)?.category === part.category))
 
-export function bill(objects: Item[], decor:Decor[]=[]): Line[] {
+export function bill(objects: Item[], decor:Decor[]=[], wardrobes:CornerWardrobe[]=[]): Line[] {
   const amounts = new Map<Article, number>()
   // Combine loose parts from every unit before rounding to packs.
   const add = (part: Article, amount = 1) => {
     if (amount > 0) amounts.set(part, (amounts.get(part) ?? 0) + amount)
   }
   for (const item of objects) partsOf(item, add)
+  for (const {model} of wardrobes) add(wardrobeFor(model)!)
   const extra=new Map<string,Article>()
   for (const {kind, lampId, sku} of decor) {
     if (kind === 'lamp') {

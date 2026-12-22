@@ -1,3 +1,4 @@
+import { wardrobeFor } from './wardrobes'
 import { catalog, frameOf, frontsFor, legs, runnersFor, shelfRange, shelvesFor, stacks } from './catalog'
 import { solveRoom } from './geometry'
 import { names, onTop } from './decor'
@@ -84,6 +85,9 @@ export function parseProject(text: string): Project | null {
         (p.display.showAreas !== undefined && typeof p.display.showAreas !== 'boolean') ||
         (p.display.showDoorSwings !== undefined && typeof p.display.showDoorSwings !== 'boolean')) return null
     if ([p.display.showAreaLabels,p.display.night,p.display.showCeilingLights].some(v=>v!==undefined&&typeof v!=='boolean')) return null
+    const { wardrobes = [] } = p
+    if (!Array.isArray(wardrobes) || !wardrobes.every(o =>
+      wardrobeFor(o.model) && walls.some(w => w.id === o.wallId))) return null
     const decor=p.decor??[]
     if (p.decor===null || !Array.isArray(decor) || !decor.every(o=>{
       if (typeof o.kind!=='string' || !Object.hasOwn(names,o.kind) ||
@@ -102,7 +106,7 @@ export function parseProject(text: string): Project | null {
       }
       return o.sku===undefined
     })) return null
-    const ids = [...p.objects,...openings,...protrusions,...areas,...decor].map(o => o.id)
+    const ids = [...p.objects,...openings,...protrusions,...areas,...decor,...wardrobes].map(o => o.id)
     if (ids.some(id => typeof id !== 'string' || !id || id === 'couch') || new Set(ids).size !== ids.length) return null
     const { plan, walk } = p
     if (plan !== undefined && (!Number.isFinite(plan.rotationDeg) || plan.rotationDeg < 0 || plan.rotationDeg >= 360 ||

@@ -1,4 +1,4 @@
-import { memo, useRef, useState, type PointerEvent } from 'react'
+import { memo, useMemo, useRef, useState, type PointerEvent } from 'react'
 import { Maximize, Minus, Plus } from 'lucide-react'
 import { article, catalog, cm, finish, frameOf, frontOf, profile } from './catalog'
 import { dimensions, shelfHeights } from './model'
@@ -7,6 +7,7 @@ import { openingTitle, snapOpening } from './openings'
 import { OpeningFace, OpeningMaterials } from './OpeningDrawing'
 import { KitchenElevation } from './KitchenPlan'
 import type { Kitchens } from './kitchenLayouts'
+import { placedWardrobes, wardrobeSpans, type Wardrobe } from './wardrobes'
 import { decorName, direction, dragDecor, type PlacedDecor, rotatePoint } from './decor'
 import { DecorFace } from './DecorDrawing'
 import type { Decor, Item, Opening, Point, Project, Protrusion, Section, Unit, Wall } from './types'
@@ -66,6 +67,36 @@ export const Cabinet = memo(function Cabinet({ unit }: { unit: Unit }) {
   </>
 })
 
+const WardrobeFace = memo(function WardrobeFace({ model, left, red, selected }: {
+  model:Wardrobe; left:boolean; red:boolean; selected:boolean
+}) {
+  const { h, style, rgb, frontColor } = model
+  const span = left ? model.leftMm : model.rightMm
+  const side = left ? model.rightDepth : model.leftDepth
+  const w = Math.min(495,span-side-6), x = span-w-3
+  const height = h-66, middle = height/2
+  // The return projects as a full-height side panel next to the door.
+  return <g transform={left ? `translate(${span} 0) scale(-1 1)` : undefined} stroke="#29271f77" strokeWidth="5">
+    <rect width={span} height={h} fill={rgb}/>
+    <rect y={h-64} width={span} height="64" fill="#362d222b"/>
+    <rect width={side} height={h} fill="#362d221c"/>
+    <g transform={`translate(${x} 2)`}>
+      <rect width={w} height={height} fill={frontColor}/>
+      {style === 'panel' ? <>
+        {[92,middle+95].map(y => <rect key={y} x="80" y={y} width={w-160} height={middle-187}
+          fill="#00000008" strokeWidth="7" stroke="#847f7655"/>)}
+        {!left && <circle cx="40" cy={middle} r="15" fill="#353431"/>}
+      </> : style === 'mirror' ? <>
+        <rect width={w} height={height} fill="url(#shine)"/>
+        <rect x="18" y={middle} width="20" height={middle} fill="#abb1b6"/>
+      </> : <rect x="32" y={middle-27} width="14" height="54" rx="4" fill="#78472c"/>}
+    </g>
+    {style !== 'panel' && <rect width={style === 'mirror' ? side : span} height={h} fill="url(#wardrobe-grain)" stroke="none"/>}
+    <rect width={span} height={h} fill={red ? '#fa2032af' : 'transparent'}
+      stroke={red ? '#de1721' : selected ? '#315ce8' : 'none'} strokeWidth="3" vectorEffect="non-scaling-stroke"/>
+  </g>
+})
+
 function Materials() {
   return <defs>
     <OpeningMaterials/>
@@ -82,6 +113,7 @@ function Materials() {
       <path d="M4 0 Q28 188 4 720 M15 0V720 M42 0 Q61 500 42 720" stroke="#692e0b26" strokeWidth="5" fill="none"/>
       <path d="M32 0 V720" stroke="#fff3" strokeWidth="8"/>
     </pattern>
+    <pattern id="wardrobe-grain" href="#grain" patternTransform="rotate(0)"/>
   </defs>
 }
 
@@ -107,13 +139,15 @@ export function Elevation({ kitchens, placed, project, wall, walls, onDecor, col
   const pointers = useRef(new Map<number, Point>()).current
   const w = wall.lengthMm, h = project.room.ceilingHeightMm
   const openings = project.room.openings ?? []
+  const wardrobes = useMemo(() => placedWardrobes(project,walls)
+    .filter(p => p.left.id === wall.id || p.right.id === wall.id),[project.wardrobes,walls,wall.id])
   const protrusions = (project.room.protrusions ?? []).map(p => ({ ...p, kind: 'protrusion' as const }))
   const items = [...protrusions, ...openings, ...project.objects].filter(o => o.wallId === wall.id).sort((a,b) =>
     Number(a.id === selected) - Number(b.id === selected) ||
     Number(a.kind === 'topPanel') - Number(b.kind === 'topPanel'))
   const mounted = placed.filter(({item})=>item.wallId===wall.id ||
     (item.supportId && items.some(o=>o.id===item.supportId)))
-  const drag = useRef<{ decor?:Decor; item?: typeof items[number]; start: Point; camera: Camera; distance?: number; moved?: boolean } | null>(null)
+  const drag = useRef<{ decor?:Decor; item?: typeof items[number]; wardrobe?:string; start: Point; camera: Camera; distance?: number; moved?: boolean } | null>(null)
   const point = (e: PointerEvent<SVGSVGElement>, matrix = e.currentTarget.getScreenCTM()!) =>
     new DOMPoint(e.clientX, e.clientY).matrixTransform(matrix.inverse())
   function down(e: PointerEvent<SVGSVGElement>) {
@@ -125,9 +159,10 @@ export function Elevation({ kitchens, placed, project, wall, walls, onDecor, col
       drag.current = { camera, start: midpoint(a,b), distance: distance(a,b) }
       return
     }
-    const target = (e.target as Element).closest<SVGGElement>('[data-item], [data-opening], [data-protrusion], [data-decor]')
+    const target = (e.target as Element).closest<SVGGElement>('[data-item], [data-opening], [data-protrusion], [data-decor], [data-wardrobe]')
     const id = target?.dataset.item ?? target?.dataset.opening ?? target?.dataset.protrusion
-    drag.current = { decor:mounted.find(p=>p.item.id===target?.dataset.decor)?.item, item: items.find(o => o.id === id), start: a, camera }
+    drag.current = { decor:mounted.find(p=>p.item.id===target?.dataset.decor)?.item, item: items.find(o => o.id === id),
+      wardrobe:target?.dataset.wardrobe, start: a, camera }
   }
   function move(e: PointerEvent<SVGSVGElement>) {
     const d = drag.current
@@ -171,13 +206,13 @@ export function Elevation({ kitchens, placed, project, wall, walls, onDecor, col
     else if (item.kind === 'protrusion') {
       const { id, wallId, offsetMm, widthMm, depthMm } = item
       onProtrusionChange({ id, wallId, offsetMm, widthMm, depthMm })
-    } else onChange(snapItem(item, project.objects, snapRange(dx, mm), snapRange(dy, mm)))
+    } else onChange(snapItem(item, project.objects, snapRange(dx, mm), snapRange(dy, mm), wardrobeSpans(wardrobes,wall.id)))
   }
   function up(e: PointerEvent<SVGSVGElement>) {
     const d = drag.current
     if (d && !d.distance && !d.moved && e.type === 'pointerup') {
       const matrix = e.currentTarget.getScreenCTM()!
-      if (distance(point(e, matrix), d.start) * matrix.a < 6) onSelect(d.decor?.id ?? d.item?.id ?? null)
+      if (distance(point(e, matrix), d.start) * matrix.a < 6) onSelect(d.decor?.id ?? d.item?.id ?? d.wardrobe ?? null)
     }
     pointers.delete(e.pointerId)
     drag.current = null
@@ -199,6 +234,16 @@ export function Elevation({ kitchens, placed, project, wall, walls, onDecor, col
           {[...kitchens].map(([id,kitchen]) =>
             <KitchenElevation key={id} kitchen={kitchen} wall={wall} red={colliding.has(id)}/>)}
         </g>
+        {wardrobes.map(p => {
+          const left = p.left.id === wall.id
+          const x = left ? w-p.model.leftMm : p.inset
+          const id = p.item.id
+          return <g key={id} data-wardrobe={id} transform={`translate(${x} ${h-p.model.h})`}
+            role="button" aria-label={p.model.nameHu} tabIndex={0} cursor="pointer"
+            onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect(id) } }}>
+            <WardrobeFace model={p.model} left={left} red={colliding.has(id)} selected={id === selected}/>
+          </g>
+        })}
         {items.map(item => {
           const opening = item.kind === 'door' || item.kind === 'window'
           const bump = item.kind === 'protrusion'

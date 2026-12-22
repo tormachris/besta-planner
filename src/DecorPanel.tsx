@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Armchair, ChevronDown, Copy, Crosshair, LampDesk, Layers, Lightbulb, Link2, Magnet, Plus, RotateCw, Speaker, Sprout, Table2, Trash2, Tv, Unlink, Wallpaper } from 'lucide-react'
+import { Armchair, DoorClosed, ChevronDown, Copy, Crosshair, LampDesk, Layers, Lightbulb, Link2, Magnet, Plus, RotateCw, Speaker, Sprout, Table2, Trash2, Tv, Unlink, Wallpaper } from 'lucide-react'
+import { wardrobeFor } from './wardrobes'
 import { cm, ft } from './catalog'
 import { Choices, titleOf } from './Inspector'
 import { Measure } from './OpeningInspector'
@@ -16,11 +17,12 @@ const surfaceName=(o:Item)=>o.wallId+' fal · '+titleOf(o)+' · '+cm(o.offsetMm)
 const equipment:DecorKind[]=['s809','s810','s801','s81']
 
 function RoomContents({project,select,hits}:{project:Project;select:(id:string)=>void;hits:Set<string>}) {
-  const {room,objects,decor=[]}=project
+  const {room,objects,decor=[],wardrobes=[]}=project
   const [expanded,expand]=useState(false)
-  const count=objects.length+decor.length+(project.couch.removed?0:1)+(room.openings?.length??0)+(room.protrusions?.length??0)+(room.areas?.length??0)
+  const count=objects.length+decor.length+wardrobes.length+(project.couch.removed?0:1)+(room.openings?.length??0)+(room.protrusions?.length??0)+(room.areas?.length??0)
   const rows=expanded?[
     ...objects.map(o=>[o.id,'BESTÅ',surfaceName(o)]),
+    ...wardrobes.map(o=>[o.id,'Sarokszekrények',wardrobeFor(o.model)!.nameHu+' · '+o.wallId+' fal eleje']),
     ...decor.map(o=>[o.id,o.kind==='plant'?'Műnövények':o.kind==='lamp'?'Világítás':o.kind==='tv'||o.kind.startsWith('s')?'Házimozi':o.kind==='table'||o.kind==='chair'?'Étkező':'Textíliák',
       decorName(o)+(o.wallId?' · '+o.wallId+' fal':'')]),
     ...(!project.couch.removed?[['couch','Ülőbútorok','Apollo L sarokkanapé']]:[]),
@@ -49,7 +51,8 @@ export function OnSurface({item,add,plants}:{item:Item;add:Add;plants:()=>void})
   </section>
 }
 
-export function Furnish({project,item,preview,select,add,shop,hits}:{
+export function Furnish({project,item,preview,select,add,shop,hits,openWardrobes}:{
+  openWardrobes:()=>void
   project:Project;item?:Item;preview:boolean;select:(id:string)=>void;add:Add;shop:(kind:Collection)=>void;hits:Set<string>
 }) {
   const [group,toggle]=useState<'audio'|'dining'>()
@@ -63,7 +66,8 @@ export function Furnish({project,item,preview,select,add,shop,hits}:{
         <button disabled={!products.some(p=>collection(p)==='rug'&&selectable(p))} onClick={()=>shop('rug')}><Wallpaper/>Szőnyegek</button>
         <button disabled={!products.some(p=>collection(p)==='beanbag'&&selectable(p))} onClick={()=>shop('beanbag')}><Armchair/>Babzsákok</button>
         <button onClick={()=>add('lamp',item)}><Lightbulb/>Lámpák</button>
-        <button className="plant-choice" onClick={()=>shop('plant')}><Sprout/>Műnövények</button>
+        <button onClick={()=>shop('plant')}><Sprout/>Műnövények</button>
+        <button onClick={openWardrobes}><DoorClosed/>Sarokszekrény</button>
       </div>
       {group==='audio'&&<>
         {equipment.map(kind=><button className="add-object" key={kind} disabled={onTop(kind)&&!project.objects.length}

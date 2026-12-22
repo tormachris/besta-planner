@@ -1,6 +1,6 @@
 # Szobarista
 
-Magyar nyelvű szobatervező IKEA BESTÅ bútorokkal, konyhasarokkal, világítással, házimozival, étkezővel, lakástextilekkel és műnövényekkel. A berendezést megnézheted felülről, falanként, 3D-ben és a szobában állva. Az alkalmazás statikus fájlokból áll. A tervek a böngészőben maradnak.
+Magyar nyelvű szobatervező IKEA BESTÅ bútorokkal, L alakú sarokszekrényekkel, konyhasarokkal, világítással, házimozival, étkezővel, lakástextilekkel és műnövényekkel. A berendezést megnézheted felülről, falanként, 3D-ben és a szobában állva. Az alkalmazás statikus fájlokból áll. A tervek a böngészőben maradnak.
 
 ## Tervezés
 
@@ -11,12 +11,13 @@ Első indításkor egy 70 m²-es, berendezett mintaszoba látható. A **Projekt 
 3. A **Falnézet** katalógusából válassz vázat, TV-állványt vagy felső panelt. Húzással helyezd el. A fali vázat függőlegesen is mozgathatod. Ha bezártad az oldalsávot, húzás után zárva marad. A bútorra koppintva újra megnyithatod. Az illesztéshez mindkét elemnél be kell kapcsolni az **Illesztés** kapcsolót. A felső panel az alatta lévő legmagasabb álló vázra kerül.
 4. A kijelölt váz oszlopait külön állíthatod be. Az előlapok sorrendje alulról felfelé halad. A balra mutató nyíl visszavisz a katalógushoz. A **Másolat** a jobb oldalra kerül, a **Törlés** azonnali.
 5. A **3D** nézetben egy ujjal forgathatod, kettővel mozgathatod és nagyíthatod a képet. Egérrel a bal gomb forgat, a jobb mozgat, a görgő nagyít. A megjelenítéshez WebGL 2 szükséges.
-6. Az ütköző elemek pirosak maradnak, amíg át nem helyezed őket. Az **Anyaglista** áruházanként és kategóriánként összesíti a BESTÅ alkatrészeket, az IKEA álló- és asztali lámpáit, a szőnyegeket, a babzsákokat és a műnövényeket. A cikkszám érintésre másolható, a terméknév az áruház oldalára visz. A teljes lista CSV-ként letölthető.
+6. Az ütköző elemek pirosak maradnak, amíg át nem helyezed őket. Az **Anyaglista** áruházanként és kategóriánként összesíti a BESTÅ alkatrészeket, a sarokszekrényeket, az IKEA álló- és asztali lámpáit, a szőnyegeket, a babzsákokat és a műnövényeket. A cikkszám érintésre másolható, a terméknév az áruház oldalára visz. A teljes lista CSV-ként letölthető.
 
 ## Berendezés
 
 Az **Alaprajz → Berendezés** alatt válassz tárgyat. A padlón álló tárgy középpontját húzással vagy az X és Y mezővel helyezheted át. A kör alakú fogantyúval, a 90° gombbal vagy a szög beírásával forgathatod. Az egymást takaró elemek között ugyanoda koppintva válthatsz. A **Szoba tartalma** listából a takarásban lévő elemeket is kijelölheted.
 
+- A **Sarokszekrény** gomb az alaprajzon és a falnézetben is elérhető. A **Sarok** mezőben válaszd ki a két falat. A kártyák mutatják a két szár helyigényét, a magasságot és az esetleges ütközést. A szekrény a sarokhoz igazodik. Koppints rá az alaprajzon vagy bármelyik érintett falon, ha másik sarkot vagy modellt választanál. Az anyaglistán egy szekrény egy tétel. Az ábrázolt fogantyúk az IKEA modelleknél külön vásárolhatók meg.
 - **OLED TV**. A képátlót hüvelykben adhatod meg. A tévé állhat a padlón vagy egy BESTÅ bútoron, illetve felkerülhet egy falra. A talpnak teljes egészében el kell férnie a bútoron. A képernyő túlnyúlhat a széleken. A **Falnézet → TV a falra** talp nélküli tévét ad hozzá. Az alsó él vagy a képernyő közepe alapján állíthatod a magasságot.
 - **Hangtechnika**. A Jamo S 809 és S 810 SUB a padlóra, az S 801 és S 81 CEN a bútor tetejére kerül. Mindegyikből több darabot is elhelyezhetsz. A diószínű hangfalak előlapját szürke szövet borítja.
 - **Bútorra helyezés**. Válassz bútort a falnézetben, vagy használd a tévé, az asztali lámpa vagy a kis hangfalak **Elhelyezés** mezőjét. Az eltolás a bútor tetejének közepétől értendő. Az **Illesztés** a középhez és a szélekhez igazít. A tetejére helyezett tárgyak a bútorral együtt mozognak, másolódnak és törlődnek. A több vázon átnyúló panelt az utolsó tartóváz törlése távolítja el.
@@ -24,7 +25,7 @@ Az **Alaprajz → Berendezés** alatt válassz tárgyat. A padlón álló tárgy
 - **Szőnyegek és babzsákok**. Szűrj méret, ár, áruház, forma, szín, minta és anyag szerint. Egy termék változatai közül a kártyáján választhatsz. A **Termék cseréje** megtartja a középpontot és a forgatást. A szőnyegek átfedhetik egymást, járhatók, és bútorokat is tehetsz rájuk. A babzsákok helyet foglalnak.
 - **Műnövények**. Válassz az IKEA, a mömax és az XXXLutz cserepes növényei közül. A méretszűrőkkel az alacsony kaktusztól a magas fikuszig kereshetsz. Az **Elhelyezés** mezőben a padló és a BESTÅ bútorok teteje közül választhatsz. A cserépnek el kell férnie a bútoron. Az ütközésvizsgálat a lomb méretét is figyelembe veszi. A cserép és a lomb mérete közelítő.
 
-A házimozi és az étkező elemei a látványterv részei. Az árakat és a készletet a [katalógus](CATALOG.md) legutóbbi ellenőrzése rögzíti. A BESTÅ elemek, a mömax és az XXXLutz magyar kínálatában szereplő szőnyegek, valamint a három áruház műnövényei készlettől függetlenül tervezhetők. Az anyaglista külön mutatja a készleten lévő tételek összegét és a becsült teljes költséget, ha valamelyik termék elfogyott vagy a készlete ismeretlen. Az IKEA-szőnyegek, a babzsákok és az IKEA-lámpák közül csak készleten lévő változatot adhatsz hozzá.
+A házimozi és az étkező elemei a látványterv részei. Az árakat és a készletet a [katalógus](CATALOG.md) legutóbbi ellenőrzése rögzíti. A BESTÅ elemek, a sarokszekrények, a mömax és az XXXLutz magyar kínálatában szereplő szőnyegek, valamint a három áruház műnövényei készlettől függetlenül tervezhetők. Az anyaglista külön mutatja a készleten lévő tételek összegét és a becsült teljes költséget, ha valamelyik termék elfogyott vagy a készlete ismeretlen. Az IKEA-szőnyegek, a babzsákok és az IKEA-lámpák közül csak készleten lévő változatot adhatsz hozzá.
 
 ## Világítás
 
