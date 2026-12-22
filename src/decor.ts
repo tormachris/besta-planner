@@ -1,15 +1,20 @@
 import { article } from './catalog'
 import { dimensions, newId } from './model'
-import { productFor, sku } from './products'
+import { productFor, selectable, sku } from './products'
 import { lampFor } from './lamps'
 import type { Decor, DecorKind, Item, Point, Product, Project, Wall } from './types'
 
 export const names:Record<DecorKind,string> = {
   tv:'OLED TV', s809:'Jamo S 809', s801:'Jamo S 801', s81:'Jamo S 81 CEN', s810:'Jamo S 810 SUB',
-  table:'Novel étkezőasztal', chair:'Dieter Knoll karosszék', rug:'Szőnyeg', beanbag:'Babzsákfotel', lamp:'Lámpa',
+  table:'Novel étkezőasztal', chair:'Dieter Knoll karosszék', rug:'Szőnyeg', beanbag:'Babzsákfotel', lamp:'Lámpa', plant:'Műnövény',
 }
 export const isCeiling = (item:Decor) => item.kind==='lamp' && lampFor(item.lampId)?.mount==='ceiling'
-export const isAvailable = (item:Decor) => item.kind==='lamp' ? lampFor(item.lampId)?.available===true : productFor(item.sku)?.available!==false
+export function isAvailable(item:Decor) {
+  if(item.kind==='lamp') return lampFor(item.lampId)?.available===true
+  if(!item.sku) return true
+  const p=productFor(item.sku)
+  return !!p && selectable(p)
+}
 export const onTop = (kind:DecorKind) => kind==='s801' || kind==='s81'
 export const decorName = (item:Decor) => lampFor(item.lampId)?.nameHu ?? productFor(item.sku)?.nameHu ?? (item.kind==='tv' ? item.inches+'″ OLED TV' : names[item.kind])
 const radians = Math.PI/180
@@ -112,6 +117,8 @@ export function solids(p:PlacedDecor) {
 export function touchSize(item:Decor) {
   const lamp=lampFor(item.lampId)
   if (lamp) return {w:lamp.baseMm,d:lamp.baseMm}
+  const plant=productFor(item.sku)
+  if (plant?.plant) return {w:plant.potMm,d:plant.potMm}
   const size=decorSize(item)
   const footprint=item.kind==='tv' && !item.wallId?tvSize(item.inches!,false):null
   const w=footprint?.standW??size.w, d=footprint?.standD??size.d

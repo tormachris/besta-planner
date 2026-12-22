@@ -216,7 +216,9 @@ export function Elevation({ kitchens, placed, project, wall, walls, onDecor, col
         {mounted.map(p=>{
           const x = rotatePoint(p.x-wall.start.x,p.y-wall.start.y,-direction(wall)).x
           const red = colliding.has(p.item.id)
-          const projected = Math.abs(Math.cos(p.item.rotationDeg*Math.PI/180))*p.w + Math.abs(Math.sin(p.item.rotationDeg*Math.PI/180))*p.d
+          const angle = p.item.rotationDeg*Math.PI/180
+          const a = Math.abs(Math.cos(angle))*p.w, b = Math.abs(Math.sin(angle))*p.d
+          const projected = p.product?.plant ? Math.hypot(a,b) : a+b
           return <g key={p.item.id} data-decor={p.item.id} transform={`translate(${x-projected/2} ${h-p.bottom-p.h}) scale(${projected/p.w} 1)`}
             role="button" aria-label={decorName(p.item)} cursor={preview?'pointer':'grab'} tabIndex={0}
             onKeyDown={e=>{ if(e.key===' '||e.key==='Enter'){ e.preventDefault();onSelect(p.item.id) } }}>

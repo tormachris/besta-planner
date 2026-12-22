@@ -2,13 +2,13 @@ import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRe
 import { Box, ChevronDown, ChevronLeft, ClipboardList, Download, FilePlus2, FolderOpen, Footprints, Hand,
   LayoutPanelTop, Lightbulb, Maximize, Minus, Moon, Sun, Move, Orbit, PanelRightClose, PanelRightOpen, Pencil,
   Plus, Scan, Tv, Upload } from 'lucide-react'
-import { DecorInspector, Furnish, OnSurface, type Collection } from './DecorPanel'
+import { DecorInspector, Furnish, OnSurface } from './DecorPanel'
 import { changeDecor, copyItem, decorName, deleteItem, fourChairs, isAvailable, isCeiling, newDecor, onSurface, onTop, placedDecor, removeDecor, supports, tvSize } from './decor'
 import { kitchensFor } from './kitchenLayouts'
 import { resizeCeiling, setPower } from './lighting'
 import type { Lamp } from './lamps'
 import './Lighting.css'
-import { sku } from './products'
+import { collection, selectable, sku, type Collection } from './products'
 import { bill } from './bom'
 import { cm } from './catalog'
 import { exportFile, parseProject, restore, save } from './files'
@@ -258,7 +258,7 @@ function Planner({ snapshot, restoreLocal, leave, persist }: {
     select(next.id)
   }
   function addDecor(kind:DecorKind,support?:Item,product?:Product) {
-    if(preview || product?.available===false)return
+    if(preview || (product && !selectable(product)))return
     if(kind==='lamp')return openLights(support)
     const next=newDecor(kind,walls,product)
     if(!support && onTop(kind))support=objects.find(o=>o.kind==='topPanel')??objects[0]
@@ -280,9 +280,9 @@ function Planner({ snapshot, restoreLocal, leave, persist }: {
     }
   }
   function chooseProduct(p:Product) {
-    if(!shop||!p.available)return
+    if(!shop||shop!==collection(p)||!selectable(p))return
     if(decoration?.kind===shop)changeDecoration({...decoration,sku:sku(p)})
-    else addDecor(shop,undefined,p)
+    else addDecor(shop,shop==='plant'?item:undefined,p)
     setShop(undefined)
   }
   function arrange() {
@@ -382,7 +382,7 @@ function Planner({ snapshot, restoreLocal, leave, persist }: {
       </>}
     </header>
     {shop&&<Suspense fallback={<div className="shop-loading" role="status">Katalógus betöltése…</div>}>
-      <Shop kind={shop} choose={chooseProduct} close={()=>setShop(undefined)} current={decoration?.sku}/>
+      <Shop kind={shop} onCabinet={shop==='plant' && !!item} choose={chooseProduct} close={()=>setShop(undefined)} current={decoration?.sku}/>
     </Suspense>}
     {snapshot && <PreviewBanner leave={leave} adopt={() => { persist(snapshot); leave() }}/>}
     <Suspense fallback={<div className="loading" role="status">Betöltés…</div>}>
@@ -491,7 +491,7 @@ function Planner({ snapshot, restoreLocal, leave, persist }: {
           </> : opening || chosen ? <fieldset disabled={preview}>
             {opening ? <OpeningInspector opening={opening} wallLength={wall.lengthMm} onChange={changeOpening} remove={remove} duplicate={duplicate}/> :
               chosen && <><Inspector item={chosen} onChange={change} remove={remove} duplicate={duplicate}/>
-              {!preview&&<OnSurface item={chosen} add={addDecor}/>}</>}
+              {!preview&&<OnSurface item={chosen} add={addDecor} plants={()=>setShop('plant')}/>}</>}
           </fieldset> :
             <>{!preview&&<button className="secondary mount-tv" onClick={()=>addDecor('tv')}><Tv/>TV a falra</button>}
             <CatalogPanel add={add} items={wallItems} select={select} openings={wallOpenings} preview={preview}

@@ -1,5 +1,6 @@
 import { ArrowLeft, Copy, Download, ShoppingBasket } from 'lucide-react'
 import { categories, colorOf, csv, groups, hasPrice, totals, type Line } from './bom'
+import { stockLabel } from './products'
 import { ft } from './catalog'
 import { copyNumber, exportFile } from './files'
 
@@ -25,7 +26,7 @@ export default function MaterialsList({ lines, back }: { lines: Line[]; back: ()
               {rows.map(({ part, count, total }) => <tr key={part.articleNumber}>
                 <td><button title="Cikkszám másolása" onClick={() => copyNumber(part.articleNumber)}>{part.articleNumber}<Copy size={15}/></button></td>
                 <td>{part.source?<a href={part.source} target="_blank" rel="noopener noreferrer">{part.nameHu}</a>:part.nameHu}
-                  {!part.available && <small>Nincs készleten{hasPrice(part) && ' · Utolsó ellenőrzött ár'}</small>}</td>
+                  {!part.available && <small className={part.stockUnknown?'stock-unknown':undefined}>{stockLabel(part)}{!part.listed && hasPrice(part) && ' · Utolsó ellenőrzött ár'}</small>}</td>
                 <td>{colorOf(part)}</td><td>{count}</td>
                 <td>{hasPrice(part) ? ft(part.priceHuf) : '–'}</td><td>{hasPrice(part) ? ft(total) : '–'}</td>
               </tr>)}

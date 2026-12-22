@@ -1,0 +1,90 @@
+import { test, expect, type Page } from '@playwright/test'
+import type { Project } from '../src/types'
+
+const read = (page:Page):Promise<Project> => page.evaluate(()=>JSON.parse(localStorage.getItem('besta-planner:project')!))
+const last = async (page:Page) => (await read(page)).decor!.at(-1)!
+const button = (page:Page,name:string) => page.getByRole('button',{name,exact:true})
+
+test.beforeEach(async({page})=>{
+  page.on('pageerror',err=>{ throw err })
+  await page.goto('./')
+  await button(page,'Alaprajz').tap()
+})
+
+test('choose a rug from each Hungarian store, replace and duplicate, then review the store totals',async({page})=>{
+  const shop = page.getByRole('dialog')
+  const card = shop.locator('article').first()
+  await button(page,'Szőnyegek').tap()
+  for (const store of ['Mömax','XXXLutz']){
+    await button(page,store).tap()
+    await expect(card).toHaveAttribute('data-sku',new RegExp('^'+store+'/'))
+    const sku = await card.getAttribute('data-sku')
+    await card.getByRole('button').tap()
+    expect(await last(page)).toMatchObject({kind:'rug',sku})
+    if (store==='Mömax'){
+      await button(page,'Másolat').tap()
+      const copy=await last(page)
+      expect(copy.sku).toBe(sku)
+      await button(page,'Termék cseréje').tap()
+    }
+  }
+  await button(page,'Anyaglista').tap()
+  await expect(page.locator('.store-list h2')).toHaveText(['IKEA','XXXLutz','Mömax','HuppanjBele'])
+  await expect(page.getByRole('rowgroup').filter({hasText:'Szőnyegek'})).toHaveCount(3)
+})
+
+test('filter plants by height on a phone, place one on the floor, then replace it on a BESTÅ unit',async({page})=>{
+  await page.setViewportSize({width:375,height:780})
+  if (!await page.locator('aside').isVisible()) await button(page,'Oldalsáv megnyitása').tap()
+  await button(page,'Műnövények').tap()
+  const shop = page.getByRole('dialog')
+  await button(page,'Mömax').tap()
+  await button(page,'Szűrők').tap()
+  await shop.getByLabel('Magasság (cm) maximum').fill('40')
+  await button(page,'Szűrők').tap()
+  const card = shop.locator('article').first()
+  await expect(card.locator('.swatch svg')).toBeVisible()
+  expect(await shop.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true)
+  await card.getByRole('button').tap()
+  const plant = await last(page)
+  expect(plant).toMatchObject({kind:'plant',sku:expect.stringMatching(/^Mömax\//)})
+  expect(plant.supportId).toBeUndefined()
+  await page.getByLabel('Elhelyezés',{exact:true}).selectOption({index:1})
+  await button(page,'Középre').tap()
+  const placed = await last(page)
+  expect(placed.supportId).toBeTruthy()
+  await button(page,'Termék cseréje').tap()
+  await button(page,'XXXLutz').tap()
+  await shop.getByLabel('Rendezés').selectOption('size')
+  await card.getByRole('button').tap()
+  const saved = await last(page)
+  expect(saved).toEqual({...placed,sku:expect.stringMatching(/^XXXLutz\//)})
+  await page.reload()
+  await expect(button(page,'Alaprajz')).toBeVisible()
+  expect(await last(page)).toEqual(saved)
+})
+
+test('add a plant directly to a cabinet and see it in the elevation, plan, inventory and 3D room',async({page})=>{
+  const cabinet = (await read(page)).objects[0]
+  await button(page,'Falnézet').tap()
+  await page.locator('[data-item="'+cabinet.id+'"]').press('Enter')
+  await button(page,'Műnövény').tap()
+  const shop = page.getByRole('dialog')
+  await expect(shop).toContainText('A kiválasztott BESTÅ bútorra kerül')
+  await button(page,'IKEA').tap()
+  await shop.getByLabel('Rendezés').selectOption('size')
+  const card = shop.locator('article').first()
+  const sku = await card.getAttribute('data-sku')
+  await card.getByRole('button').tap()
+  const plant = await last(page)
+  expect(plant).toMatchObject({kind:'plant',sku,supportId:expect.any(String)})
+  const drawing=page.locator('[data-decor="'+plant.id+'"]')
+  await expect(drawing).toBeVisible()
+  await button(page,'Alaprajz').tap()
+  await expect(drawing).toBeVisible()
+  await button(page,'Anyaglista').tap()
+  await expect(page.locator('.store-list').first()).toContainText('Műnövények')
+  await button(page,'Vissza a tervhez').tap()
+  await button(page,'3D').tap()
+  await expect(page.locator('.scene-host canvas')).toBeVisible({timeout:20000})
+})

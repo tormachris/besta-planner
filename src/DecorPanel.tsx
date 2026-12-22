@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Armchair, ChevronDown, Copy, Crosshair, LampDesk, Layers, Lightbulb, Link2, Magnet, Plus, RotateCw, Speaker, Table2, Trash2, Tv, Unlink, Wallpaper } from 'lucide-react'
+import { Armchair, ChevronDown, Copy, Crosshair, LampDesk, Layers, Lightbulb, Link2, Magnet, Plus, RotateCw, Speaker, Sprout, Table2, Trash2, Tv, Unlink, Wallpaper } from 'lucide-react'
 import { cm, ft } from './catalog'
 import { Choices, titleOf } from './Inspector'
 import { Measure } from './OpeningInspector'
@@ -7,11 +7,10 @@ import { openingTitle } from './openings'
 import { decorName, isAvailable, names, onTop, remount, supportFits, contactPatch, tvSize, type PlacedDecor } from './decor'
 import { lampFor } from './lamps'
 import { normalise } from './planGeometry'
-import { products } from './products'
+import { collection, products, selectable, stockLabel, type Collection } from './products'
 import type { Decor, DecorKind, Item, Project, Wall } from './types'
 import './DecorPanel.css'
 
-export type Collection='rug'|'beanbag'
 type Add = (kind:DecorKind,support?:Item)=>void
 const surfaceName=(o:Item)=>o.wallId+' fal · '+titleOf(o)+' · '+cm(o.offsetMm)+' cm'
 const equipment:DecorKind[]=['s809','s810','s801','s81']
@@ -22,7 +21,7 @@ function RoomContents({project,select,hits}:{project:Project;select:(id:string)=
   const count=objects.length+decor.length+(project.couch.removed?0:1)+(room.openings?.length??0)+(room.protrusions?.length??0)+(room.areas?.length??0)
   const rows=expanded?[
     ...objects.map(o=>[o.id,'BESTÅ',surfaceName(o)]),
-    ...decor.map(o=>[o.id,o.kind==='lamp'?'Világítás':o.kind==='tv'||o.kind.startsWith('s')?'Házimozi':o.kind==='table'||o.kind==='chair'?'Étkező':'Textíliák',
+    ...decor.map(o=>[o.id,o.kind==='plant'?'Műnövények':o.kind==='lamp'?'Világítás':o.kind==='tv'||o.kind.startsWith('s')?'Házimozi':o.kind==='table'||o.kind==='chair'?'Étkező':'Textíliák',
       decorName(o)+(o.wallId?' · '+o.wallId+' fal':'')]),
     ...(!project.couch.removed?[['couch','Ülőbútorok','Apollo L sarokkanapé']]:[]),
     ...room.openings?.map(o=>[o.id,'Nyílászárók',o.wallId+' fal · '+openingTitle(o)])??[],
@@ -38,12 +37,13 @@ function RoomContents({project,select,hits}:{project:Project;select:(id:string)=
   </details>
 }
 
-export function OnSurface({item,add}:{item:Item;add:Add}) {
+export function OnSurface({item,add,plants}:{item:Item;add:Add;plants:()=>void}) {
   return <section className="furnish">
     <h3>Elhelyezés a tetején</h3>
     <div className="furnish-grid">
       <button onClick={()=>add('tv',item)}><Tv/>OLED TV</button>
       <button onClick={()=>add('lamp',item)}><LampDesk/>Asztali lámpa</button>
+      <button className="plant-choice" onClick={plants}><Sprout/>Műnövény</button>
       {(['s801','s81'] as const).map(k=><button key={k} onClick={()=>add(k,item)}><Speaker/>{names[k]}</button>)}
     </div>
   </section>
@@ -60,9 +60,10 @@ export function Furnish({project,item,preview,select,add,shop,hits}:{
         <button onClick={()=>add('tv',item)}><Tv/>OLED TV</button>
         <button aria-expanded={group==='audio'} onClick={()=>toggle(group==='audio'?undefined:'audio')}><Speaker/>Hangtechnika</button>
         <button aria-expanded={group==='dining'} onClick={()=>toggle(group==='dining'?undefined:'dining')}><Table2/>Étkező</button>
-        <button disabled={!products.some(p=>!p.model&&p.available)} onClick={()=>shop('rug')}><Wallpaper/>Szőnyegek</button>
-        <button disabled={!products.some(p=>p.model&&p.available)} onClick={()=>shop('beanbag')}><Armchair/>Babzsákok</button>
+        <button disabled={!products.some(p=>collection(p)==='rug'&&selectable(p))} onClick={()=>shop('rug')}><Wallpaper/>Szőnyegek</button>
+        <button disabled={!products.some(p=>collection(p)==='beanbag'&&selectable(p))} onClick={()=>shop('beanbag')}><Armchair/>Babzsákok</button>
         <button onClick={()=>add('lamp',item)}><Lightbulb/>Lámpák</button>
+        <button className="plant-choice" onClick={()=>shop('plant')}><Sprout/>Műnövények</button>
       </div>
       {group==='audio'&&<>
         {equipment.map(kind=><button className="add-object" key={kind} disabled={onTop(kind)&&!project.objects.length}
@@ -126,9 +127,10 @@ export function DecorInspector({p,project,walls,change,duplicate,remove,chairs,s
       </>}
       {product&&<>
         <h3>{product.color} · {product.material}</h3>
-        <span>{product.store} · {product.available?ft(product.priceHuf):'Nincs készleten'}</span>
+        <span>{product.store} · {selectable(product) && ft(product.priceHuf)+' · '}{stockLabel(product)}</span>
+        {product.plant && <span>Cserépátmérő kb. {cm(product.potMm)} cm</span>}
         <a href={product.source} target="_blank" rel="noopener noreferrer">{product.articleNumber}</a>
-        <button className="secondary" onClick={()=>shop(product.model?'beanbag':'rug')}>Termék cseréje</button>
+        <button className="secondary" onClick={()=>shop(collection(product))}>Termék cseréje</button>
       </>}
       {o.kind==='table'&&<>
         <Choices label="Asztal hossza" options={[[ 'short','90 cm'],['long','130 cm']]} value={o.extended?'long':'short'}
@@ -146,7 +148,7 @@ export function DecorInspector({p,project,walls,change,duplicate,remove,chairs,s
             onClick={()=>resizeTV(i)}>{i}″</button>)}
         </div>
       </>}
-      {(o.kind==='tv'||onTop(o.kind)||lamp?.mount==='table')&&<label className="field">Elhelyezés
+      {(o.kind==='tv'||onTop(o.kind)||o.kind==='plant'||lamp?.mount==='table')&&<label className="field">Elhelyezés
         <span><select aria-label="Elhelyezés" value={o.wallId?'wall/'+o.wallId:o.supportId?'top/'+o.supportId:'floor'}
           onChange={e=>{
             const key=e.target.value

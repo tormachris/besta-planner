@@ -237,7 +237,7 @@ export function sampleProject(): Project {
     table,...fourChairs(table),
   ]
   const rug=products.find(p=>p.store==='IKEA'&&p.available&&p.articleNumber==='906.193.99')??
-    products.find(p=>!p.model&&p.available&&p.w>=1600&&p.w<=2300&&p.d>=2300&&p.d<=3200)
+    products.find(p=>!p.plant&&!p.model&&p.available&&p.w>=1600&&p.w<=2300&&p.d>=2300&&p.d<=3200)
   const bag=products.find(p=>p.model==='xl'&&p.available&&p.color==='Narancs')??products.find(p=>p.model&&p.available)
   if (rug) project.decor.push({id:newId(),kind:'rug',sku:sku(rug),x:2780,y:1680,rotationDeg:90})
   if (bag) project.decor.push({id:newId(),kind:'beanbag',sku:sku(bag),x:4920,y:5360,rotationDeg:120})

@@ -184,12 +184,13 @@ function contacts(ctx: CanvasRenderingContext2D, decor: PlacedDecor[], scale: nu
   for (const p of decor) {
     if (p.bottom > 0 || p.item.wallId || p.item.kind === 'rug') continue
     const lamp=lampFor(p.item.lampId)
-    if (lamp) {
-      const centre=localPoint(p,0,lamp.baseZ)
+    const base=lamp?.baseMm ?? (p.product?.plant ? p.product.potMm : undefined)
+    if (base) {
+      const centre=localPoint(p,0,lamp?.baseZ??0)
       ctx.shadowBlur=65*scale
       ctx.fillStyle='#777'
       ctx.beginPath()
-      ctx.arc(centre.x,centre.y,lamp.baseMm*.45,0,Math.PI*2)
+      ctx.arc(centre.x,centre.y,base*.45,0,Math.PI*2)
       ctx.fill()
       continue
     }

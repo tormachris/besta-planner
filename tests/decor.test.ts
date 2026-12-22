@@ -24,7 +24,7 @@ const centre = { x: 4000, y: 3000 }
 const frame = (width = 600) => catalog.frames.find(f =>
   f.w === width && f.d === 400 && f.h === 640 && !f.tvBench)!
 const top = catalog.topPanels.find(p => p.w === 1200)!
-const stocked = products.filter(p => p.available)
+const stocked = products.filter(p => !p.plant && p.available)
 const rug = stocked.find(p => !p.model && p.shape === 'rect' && p.w < 3000 && p.d < 4000)!
 const bag = stocked.find(p => p.model === 'xl' && p.shape === 'round')!
 const textile = (p: Product) => newDecor(p.model ? 'beanbag' : 'rug', walls, p)

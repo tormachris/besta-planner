@@ -1,6 +1,7 @@
 import { memo, useId, type PointerEvent } from 'react'
 import { decorName, tvSize, type PlacedDecor } from './decor'
 import { centrisSpots, lampFor, type Lamp } from './lamps'
+import { PlantFace, PlantTop } from './PlantDrawing'
 import { lightHeight, spotReach } from './lighting'
 import type { Product } from './types'
 
@@ -78,6 +79,11 @@ const Footprint=memo(function Footprint(p:Pick<PlacedDecor,'item'|'w'|'d'|'produ
   const ink=red?'#bf172d':selected?'#315ce8':'#354357'
   if(item.kind==='lamp') return <LampSymbol lamp={lampFor(item.lampId)!} px={px} ink={ink}
     on={item.on!==false} red={red} selected={selected}/>
+  if(product?.plant) return <>
+    <PlantTop plant={product}/>
+    <ellipse rx={Math.max(w/2,px*16)} ry={Math.max(d/2,px*16)} fill="transparent"/>
+    {(red||selected)&&<ellipse rx={w/2} ry={d/2} fill={red?'#fb485388':'none'} stroke={ink} strokeWidth={px*2}/>}
+  </>
   const tv=item.kind==='tv'&&tvSize(item.inches!,!!item.wallId)
   const round=product&&product.shape!=='rect'
   return <g transform={`translate(${-w/2} ${-d/2})`} stroke={ink} strokeWidth={px}>
@@ -129,6 +135,7 @@ export function DecorPlan({p,px,red,selected,preview,start,select}:{
 
 export function DecorFace({p}:{p:PlacedDecor}) {
   const {item,w,h}=p
+  if(p.product?.plant) return <PlantFace plant={p.product}/>
   if (item.kind==='lamp') {
     const {model,baseMm,rgb,emitterY}=lampFor(item.lampId)!
     const glow=item.on!==false?'#ffd478':'#f3f0e9'

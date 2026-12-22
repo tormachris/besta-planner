@@ -4,14 +4,20 @@
 .shop-controls { display: grid; gap: 12px; padding: 12px 20px; border-bottom: 1px solid var(--border); overflow-y: auto; flex: none; max-height: 58% }
 .shop-controls h2 { margin-right: auto }
 .shop small { color: var(--muted); font-weight: 650 }
+.shop-stores { width: min(100%, 480px) }
+.shop-stores button { padding: 0 6px; height: 36px }
+.products .stock-state { color: #825308 }
+.products .stock-state.confirmed { color: #276344 }
 .shop-search { display: grid; gap: 10px; grid-template-columns: 1fr 170px auto }
 .shop-controls input,.shop-controls select { border: 1px solid #d5dce7; border-radius: 9px; background: white; padding: 0 10px; width: 100%; height: 44px }
 .shop-filters { display: grid; grid-template-columns: repeat(auto-fit,minmax(140px,1fr)); gap: 8px; align-items: end; font-size: 13px }
 .shop-filters button { color: var(--blue); height: 44px }
 .shop p { margin: auto; text-align: center; padding: 12px }
 .products { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,287px),1fr)); gap: 16px; padding: 18px; overflow-y: auto; background: #f5f7fb; overscroll-behavior: contain }
-.products > div { content-visibility: auto; contain-intrinsic-size: auto 341px }
-.products article { padding: 14px; display: grid; gap: 10px; background: #fff; border: 1px solid var(--border); border-radius: 16px; height: 100%; grid-template-columns: minmax(0,1fr) }
+.products > div { content-visibility: auto; contain-intrinsic-size: auto 376px }
+.products article { grid-template-rows: auto auto auto auto auto 1fr; padding: 14px; display: grid; gap: 10px; background: #fff; border: 1px solid var(--border); border-radius: 16px; height: 100%; grid-template-columns: minmax(0,1fr) }
+.products .row h3 { overflow-wrap: anywhere }
+.products .row:last-child { align-self: end }
 .products b { white-space: nowrap; color: #1d3858 }
 .products .swatch { background: #f4f4f3; border-radius: 10px; padding: 10px; height: 134px; position: relative }
 .swatch small { position: absolute; top: 8px; left: 8px; background: white; padding: 4px 8px; border-radius: 6px }
@@ -20,6 +26,7 @@
 .products .primary { flex-shrink: 0; font-size: 13px; padding: 0 10px }
 @media (max-width: 600px) {
   .shop-controls,.products { padding: 10px }
+  .shop-stores button { font-size: 12px; padding: 0 2px }
   .shop-search { grid-template-columns: 1fr auto }
   .shop-search input { grid-column: span 2 }
   .shop select,.shop input { font-size: 16px }

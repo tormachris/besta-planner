@@ -3,7 +3,7 @@ export type FrontType = 'door' | 'glass' | 'drawer' | 'open'
 export type Profile = 'flat' | 'recessed' | 'gloss' | 'glass' | 'frosted' | 'ribbed' | 'woven' | 'pleated' | 'diagonal' | 'slotted'
 export type Finish = { id: string; nameHu: string; rgb: string; gloss: number; texture?: string }
 export type Article = {
-  store?:Store; colorName?:string
+  store?:Store; colorName?:string; stockUnknown?:boolean; listed?:boolean
   articleNumber: string; nameHu: string; category: string; w: number; h: number; d: number
   finish: string; source?: string; priceHuf: number; priceDate: string; verified: boolean; available?: boolean
 }
@@ -84,14 +84,20 @@ export type WalkBridge = {
   showAreas: boolean; showSwings: boolean; showCollisions: boolean
 }
 export type Store = 'IKEA' | 'XXXLutz' | 'Mömax' | 'HuppanjBele'
-export type Product = {
+type Merchandise = {
   store:Store; articleNumber:string; nameHu:string; w:number; d:number; h:number
   shape:'rect'|'round'|'oval'; color:string; rgb:string; accent:string
   pattern:'plain'|'geometric'|'traditional'|'abstract'|'striped'|'woven'; material:string
   model?:'medium'|'xl'|'neo'|'hb'|'pillow'
-  priceHuf:number; priceDate:string; source:string; available:boolean
+  priceHuf:number; priceDate:string; source:string; available:boolean; stockUnknown?:boolean; listed?:boolean
 }
-export type DecorKind = 'tv'|'s809'|'s801'|'s81'|'s810'|'table'|'chair'|'rug'|'beanbag'|'lamp'
+export type Plant = Merchandise & {
+  plant:'tree'|'palm'|'grass'|'rosette'|'fern'|'broadleaf'|'cactus'|'bamboo'|'snake'
+  potMm:number; potH:number; potColor:string
+}
+export type TextileProduct = Merchandise & {plant?:never}
+export type Product = TextileProduct | Plant
+export type DecorKind = 'tv'|'s809'|'s801'|'s81'|'s810'|'table'|'chair'|'rug'|'beanbag'|'plant'|'lamp'
 // Floor coordinates are absolute. On furniture they are relative to the centre
 // of the top surface. A wall TV stores its centre along the wall and base height.
 export type Decor = {

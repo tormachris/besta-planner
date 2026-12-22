@@ -1,5 +1,6 @@
 .furnish-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px }
 .furnish-grid button,.add-object { border: 1px solid var(--border); min-height: 46px; gap: 7px; padding: 0 8px; font-size: 13px; justify-content: flex-start }
+.furnish-grid .plant-choice { grid-column: 1 / -1 }
 .furnish-grid svg,.contents summary svg { color: var(--blue); width: 18px }
 .furnish-grid [aria-expanded=true],.shop-search [aria-expanded=true] { border-color: var(--blue); color: var(--blue); background: #eff3ff }
 .add-object small { color: var(--muted); margin-left: auto }
@@ -17,6 +18,7 @@
 .store-list { margin-top: 24px }
 .store-list a,.opening-controls a { color: #274c9b; text-underline-offset: 3px; overflow-wrap: anywhere }
 .store-list td small { display: block }
+.store-list td .stock-unknown { color: #825308 }
 .store-list .row small { text-align: right }
 .grand-total { margin-top: 26px; text-align: right }
 .scroll > .switch { width: 100% }

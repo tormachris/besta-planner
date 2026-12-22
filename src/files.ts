@@ -1,7 +1,7 @@
 import { catalog, frameOf, frontsFor, legs, runnersFor, shelfRange, shelvesFor, stacks } from './catalog'
 import { solveRoom } from './geometry'
 import { names, onTop } from './decor'
-import { productFor } from './products'
+import { collection, productFor } from './products'
 import { usablePolygon } from './floorGeometry'
 import { lampFor } from './lamps'
 import { openingFinishes } from './openings'
@@ -94,11 +94,11 @@ export function parseProject(text: string): Project | null {
       if (onTop(o.kind) && !o.supportId) return false
       const lamp = lampFor(o.lampId)
       if (o.kind==='lamp' ? !lamp || (o.on!==undefined && typeof o.on!=='boolean') : o.lampId!==undefined || o.on!==undefined) return false
-      if (o.supportId!==undefined && (!(onTop(o.kind)||o.kind==='tv'||lamp?.mount==='table') || !p.objects.some(i=>i.id===o.supportId))) return false
+      if (o.supportId!==undefined && (!(onTop(o.kind)||o.kind==='tv'||o.kind==='plant'||lamp?.mount==='table') || !p.objects.some(i=>i.id===o.supportId))) return false
       if (o.tableId!==undefined && (o.kind!=='chair'||!decor.some(t=>t.id===o.tableId&&t.kind==='table'))) return false
-      if (o.kind==='rug'||o.kind==='beanbag') {
+      if (o.kind==='rug'||o.kind==='beanbag'||o.kind==='plant') {
         const product=productFor(o.sku)
-        return !!product && !!product.model===(o.kind==='beanbag')
+        return !!product && collection(product)===o.kind
       }
       return o.sku===undefined
     })) return null

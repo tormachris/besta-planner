@@ -1,13 +1,13 @@
 import { article, catalog, drawerBox, finish, frameOf, frontOf, runnersFor, supportLeg } from './catalog'
 import { lampFor } from './lamps'
-import { productFor, stores } from './products'
+import { productFor, stockLabel, stores } from './products'
 import type { Article, Decor, Item } from './types'
 
 export const categories: Record<string, string> = {
   frames: 'Vázak és TV-állványok', fronts: 'Ajtók és fiókelőlapok', shelves: 'Polclapok',
   topPanels: 'Felső panelek', drawerBoxes: 'Fiókvázak', runners: 'Fióksínek',
   hinges: 'Ajtópántok', handles: 'Fogantyúk', legs: 'Lábak', rails: 'Falisínek',
-  rugs: 'Szőnyegek', beanbags: 'Babzsákfotelek', lamps: 'Lámpák',
+  rugs: 'Szőnyegek', beanbags: 'Babzsákfotelek', lamps: 'Lámpák', plants: 'Műnövények',
 }
 export type Line = { part: Article; count: number; total: number }
 
@@ -43,9 +43,9 @@ function partsOf(item: Item, add: (part: Article, amount?: number) => void) {
   }
 }
 
-// Only BESTÅ contributes a historical price when stock runs out.
+// Listed prices count toward the estimate even when store pickup is unconfirmed.
 export const hasPrice = (part: Article) => part.available === true ||
-  (part.verified && article(part.articleNumber)?.category === part.category)
+  (part.verified && (part.listed === true || article(part.articleNumber)?.category === part.category))
 
 export function bill(objects: Item[], decor:Decor[]=[]): Line[] {
   const amounts = new Map<Article, number>()
@@ -63,8 +63,8 @@ export function bill(objects: Item[], decor:Decor[]=[]): Line[] {
     }
     if (!sku) continue
     const p=productFor(sku)!
-    if (!extra.has(sku)) extra.set(sku,{...p,category:p.model?'beanbags':'rugs',colorName:p.color,finish:'',verified:true,
-      nameHu:p.nameHu+' · '+p.w/10+' × '+p.d/10+' cm · '+p.material})
+    if (!extra.has(sku)) extra.set(sku,{...p,category:p.plant?'plants':p.model?'beanbags':'rugs',colorName:p.color,finish:'',verified:true,
+      nameHu:p.nameHu+' · '+(p.plant?p.h/10+' cm':p.w/10+' × '+p.d/10+' cm')+' · '+p.material})
     add(extra.get(sku)!)
   }
   const order = Object.keys(categories)
@@ -97,7 +97,7 @@ export function csv(lines: Line[]) {
       ...rows.map(({ part, count, total }) => [
         categories[part.category], part.articleNumber, part.nameHu, colorOf(part),
         count, hasPrice(part) ? part.priceHuf : '', hasPrice(part) ? total : '', part.verified ? 'ellenőrzött' : 'ellenőrizetlen',
-        store,part.source??'',part.priceDate,part.available ? 'készleten' : 'nincs készleten',
+        store,part.source??'',part.priceDate,stockLabel(part).toLocaleLowerCase('hu'),
       ]),
       ...summary(rows,store),
     ]),

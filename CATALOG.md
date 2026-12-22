@@ -1,6 +1,6 @@
 # Szobarista termékkatalógus
 
-A [BESTÅ alkatrészek](src/catalog.json), a [lámpák](src/stock/lamps.json) és a [lakástextilek](src/stock) adatai a build részei. Az alkalmazás tervezéskor nem kér le adatokat az áruházaktól.
+A [BESTÅ alkatrészek](src/catalog.json), a [lámpák](src/stock/lamps.json), a [műnövények](src/stock/plants.json) és a [lakástextilek](src/stock) adatai a build részei. Az alkalmazás tervezéskor nem kér le adatokat az áruházaktól.
 
 ## Árak és készlet frissítése
 
@@ -8,19 +8,23 @@ A projekt gyökeréből futtasd az érintett áruház parancsát. Az első futta
 
 | Adatok | Ellenőrzés | Feltétel |
 | --- | --- | --- |
-| [IKEA Magyarország](scripts/ikea.md) | `node scripts/ikea.mjs` | Az adott cikkszámból legalább egy magyar áruházban helyben elvihető, pozitív készlet. |
+| [IKEA Magyarország](scripts/ikea.md) | `node scripts/ikea.mjs` | A BESTÅ elemeinél a készlet tájékoztató jellegű. Az IKEA-szőnyegekhez és lámpákhoz legalább egy magyar áruházban helyben elvihető, pozitív készlet szükséges. |
 | [HuppanjBele](https://huppanjbele.hu/collections/raktaron) | `node scripts/huppanj.mjs` | Belső huzatos felnőtt modell, pozitív készlet és egyező termékadatok. |
-| [XXXLutz és mömax](scripts/lutz.md) | `node scripts/lutz.mjs` | A magyar termékoldalon a kiválasztott méretre és színre vonatkozó, igazolt áruházi készlet. |
+| [XXXLutz és mömax szőnyegek](scripts/lutz.md) | `node scripts/lutz.mjs` | Magyar termékoldal egyező cikkszámmal, mérettel, színnel és forintárral. |
+| [Műnövények](scripts/plants.md) | `node scripts/plants.mjs --store ikea` (vagy `moemax`, `lutz`) | Magyar termékoldal egyező cikkszámmal és forintárral. |
 
-A 2026. december 21-i ellenőrzéskor 199 BESTÅ cikkből 188 volt készleten. A kínálatban 135 [IKEA-szőnyeg](https://www.ikea.com/hu/hu/cat/szonyegek-10653/) és 48 HuppanjBele-változat szerepelt. A [XXXLutz](https://www.xxxlutz.hu/szonyegek-C11C1) és a [mömax](https://www.moemax.hu/szott-szonyegek-C24C4) ellenőrzésre váró cikkeit a [külön termékjegyzék](scripts/lutz-candidates.json) tartalmazza. Igazolt készlet nélkül ezek kimaradnak az alkalmazásból. A rendelhetőség és a várható szállítási idő önmagában nem elegendő.
+A 2026. december 21-i ellenőrzéskor 199 BESTÅ cikkből 188 volt készleten. A kínálatban 135 [IKEA-szőnyeg](https://www.ikea.com/hu/hu/cat/szonyegek-10653/) és 48 HuppanjBele-változat szerepelt.
+
+A [mömax](src/stock/moemax.json) és az [XXXLutz](src/stock/lutz.json) magyar kínálatából válogatott 13-13 szőnyeget a [termékjegyzék](scripts/lutz-candidates.json) alapján frissítheted. A [műnövények](src/stock/plants.json) között 7 IKEA, 6 mömax és 6 XXXLutz termék szerepel.
 
 A [lámpakínálatban](src/stock/lamps.json) 7 álló- és 8 asztali lámpa szerepel. A 2026. december 22-i ellenőrzéskor mind a 15 elérhető volt. Külön is frissíthetők a `node scripts/ikea.mjs --lamps` paranccsal. A mennyezeti modellek méretei a [Philips Hue Centris](https://www.philips-hue.com/en-gb/p/hue-white-and-colour-ambience-centris-3-spot-ceiling-light/8720169318434) és az [EGLO PARANDAY-Z](https://store.eglo.com/en-int/products/ceiling-light-black-paranday-z-900316) termékoldaláról származnak.
 
 Az elfogyott tételeket őrizd meg `available: false` jelzéssel, az eredeti cikkszámmal és méretekkel, hogy a korábbi tervek és megosztások is megnyíljanak.
 
 - A BESTÅ elemeinél a készlet tájékoztató jellegű. Minden kompatibilis alkatrész használható, az automatikusan hozzáadott szerelvények is. A készlethiányos tételeknél az utolsó ellenőrzött ár szerepel a becslésben.
-- A szőnyegek, babzsákfotelek és IKEA-lámpák közül csak az `available: true` jelzésű változatokat lehet hozzáadni és másolni. A korábbi tervben szereplő, azóta elfogyott termék mennyisége megmarad, de az ára kimarad az összegekből.
-- Ha valamelyik tétel elfogyott, az anyaglista és a CSV az érintett áruháznál és a teljes tervnél is külön mutatja a készleten lévő tételek összegét és a becsült költséget. A CSV-ben az ár ellenőrzését és a készletállapotot külön oszlop jelzi.
+- A mömax és az XXXLutz szőnyegeinél, valamint mindhárom áruház műnövényeinél a `listed: true` jelzi a magyar kínálatban szereplő, tervezhető cikkeket. A becslés a feltüntetett árukat tartalmazza. A `stockUnknown: true` ismeretlen helyi készletet jelöl. A kivezetett cikkeket `listed: false` és `available: false` értékkel őrizd meg. Ezek ára kimarad az összegekből.
+- Az IKEA-szőnyegek, babzsákfotelek és IKEA-lámpák közül csak az `available: true` jelzésű változatokat lehet hozzáadni és másolni. A korábbi tervben szereplő, azóta elfogyott termék mennyisége megmarad, de az ára kimarad az összegekből.
+- Ha valamelyik tétel elfogyott vagy a készlete ismeretlen, az anyaglista és a CSV az érintett áruháznál és a teljes tervnél is külön mutatja a készleten lévő tételek összegét és a becsült költséget. A CSV-ben az ár ellenőrzését és a készletállapotot külön oszlop jelzi.
 
 Ellenőrizd a módosított adatfájlokat és futtasd az `npm run check` parancsot. A frissítés az alkalmazás következő közzétételével jelenik meg.
 
