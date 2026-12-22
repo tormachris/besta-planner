@@ -1,6 +1,8 @@
+import { wallPlacement } from './geometry'
+import type { StraightWardrobeModel } from './straightWardrobes'
 import { frameOf } from './catalog'
 import { dimensions, placement } from './model'
-import type { Item, Project, Stand, Unit, Wall } from './types'
+import type { Item, Project, Stand, StraightWardrobe, Unit, Wall } from './types'
 import type { TvStand } from './tvStands'
 import { fitCorner, placedWardrobes, wardrobeFor, wardrobeSpans, type Corner } from './wardrobes'
 
@@ -33,6 +35,15 @@ export function wardrobeRow(project: Project, corner: Corner) {
   if (objects.some(o=>o.kind==='topPanel' && o.wallId===corner.right.id &&
     o.offsetMm<end && o.offsetMm+dimensions(o,objects).w>0)) return
   return {count:ids.size, previous:existing, objects:objects.filter(o=>!ids.has(o.id))}
+}
+
+export function straightPlacement(project:Project,walls:Wall[],wall:Wall,id:string,current?:Item) {
+  const middle=current && current.offsetMm+Math.floor(dimensions(current,project.objects).w/2)
+  const place=current ? undefined : wallPlacement(project,wall,walls)
+  return (model:StraightWardrobeModel):StraightWardrobe => {
+    const offsetMm=middle===undefined ? Math.round(place!(model)-model.w/2) : middle-Math.floor(model.w/2)
+    return {kind:'straight',id,wallId:wall.id,model:model.articleNumber,offsetMm,snap:current?.snap ?? true}
+  }
 }
 
 export function standPlacement(project:Project,walls:Wall[],wall:Wall,model:TvStand,id:string,current?:Item):Stand {

@@ -10,7 +10,7 @@ import { tvStands } from '../src/tvStands'
 
 class Palette extends Materials {
   override solid(rgb:string, texture = '', gloss = .1) {
-    return super.solid(rgb, texture === 'wood' ? '' : texture, gloss)
+    return super.solid(rgb, (texture === 'wood' || texture === 'stone') ? '' : texture, gloss)
   }
 }
 const palette = new Palette()

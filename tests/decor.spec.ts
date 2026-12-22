@@ -121,6 +121,7 @@ test('filter and replace textiles, keep placement, group purchases by store, hid
   expect((await last(page)).sku).not.toEqual(rug.sku)
   await button(page,'Szoba').tap()
   await button(page,'Babzsákok').tap()
+  await button(page,'HuppanjBele').tap()
   await card.getByRole('button').tap()
   expect((await last(page)).sku).toMatch(/^HuppanjBele\//)
   await button(page,'Anyaglista').tap()

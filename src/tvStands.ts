@@ -1,14 +1,15 @@
 import type {Article, Store} from './types'
 
 export type Bay = {
-  width:number; type:'door'|'open'|'shelf'|'drawers'|'drawer'|'media'|'glass'|'panel'|'grille'|'mesh'|'sliding'
+  width:number; type:'door'|'open'|'shelf'|'drawers'|'drawer'|'media'|'glass'|'panel'|'grille'|'mesh'|'sliding'|'triple'
   color?:string; fluting?:'vertical'|'horizontal'; divided?:boolean
 }
 export type TvStand = Article & {
   store:Store; source:string; colorName:string; rgb:string; frontColor:string; topColor:string
-  footColor:string; legsMm:number; base:'feet'|'plinth'|'frame'|'sides'|'casters'|'splayed'
+  footColor:string; legsMm:number; base:'feet'|'plinth'|'frame'|'sides'|'casters'|'splayed'|'rail'|'pins'|'edge'|'sled'
   bays:Bay[]; handle:'none'|'knob'|'bar'|'tab'|'recess'; handleColor?:string
   trimMm?:number; band?:string; wood?:boolean
+  front?:'cross'|'zigzag'|'moulded'; marble?:boolean; cableGapMm?:number; note?:string
 }
 
 type Model = Omit<TvStand,'verified'|'finish'|'priceDate'|'category'|'listed'|'stockUnknown'>
@@ -84,6 +85,50 @@ const models: Model[] = [
     footColor:'#222224',legsMm:150,base:'frame',handle:'tab',handleColor:'#222224',trimMm:45,
     bays:[{type:'grille',width:1},{type:'grille',width:1},{type:'shelf',width:1},{type:'drawers',width:1}],
     source:'https://www.moemax.hu/p/zandiara-tv-elem-everest-002178001308',
+  },
+  {
+    store:'IKEA', articleNumber:'405.978.18', nameHu:'RÅDMANSÖ', colorName:'Barna dióhatás, fekete', available:true,
+    w:1764,h:661,d:482, priceHuf:89990, rgb:'#745438',frontColor:'#815f41',topColor:'#826144',wood:true,
+    footColor:'#222224',legsMm:163,base:'rail',handle:'knob',handleColor:'#d1a569',trimMm:18,
+    bays:[{type:'sliding',width:1},{type:'triple',width:1},{type:'sliding',width:1}],
+    cableGapMm:23,note:'A kábeleket a felső lap hátsó éle mentén futó résen vezetheted le.',
+    source:'https://www.ikea.com/hu/hu/p/radmansoe-tv-allvany-barna-dio-hat-40597818/',
+  },
+  {
+    store:'Butor1', articleNumber:'585379', nameHu:'Comfivo Belviro I', colorName:'Dió, fekete márványhatás',available:true,
+    w:2000,h:500,d:370, priceHuf:65600, rgb:'#72492e',frontColor:'#785138',topColor:'#282324',wood:true,marble:true,
+    footColor:'#1e1e21',legsMm:150,base:'pins',handle:'none',trimMm:16,
+    bays:[{type:'door',width:1},{type:'door',width:1},{type:'door',width:1},{type:'door',width:1}],
+    note:'Nincs gyári kábelnyílás. A kábelek átvezetéséhez neked kell lyukat fúrnod a hátlapba.',
+    source:'https://www.butor1.hu/butorok-gyujtemenyei/butor-kollekcio-comfivo-belviro/tv-allvany-comfivo-belviro-i.html',
+  },
+  {
+    store:'Mömax', articleNumber:'0127001003', nameHu:'Cross', colorName:'Bézs, fekete hornyokkal',
+    w:1800,h:480,d:400, priceHuf:74990, rgb:'#bda995',frontColor:'#bfae9c',topColor:'#c4b29e',
+    footColor:'#282528',legsMm:6,base:'feet',handle:'none',front:'cross',
+    bays:[{type:'drawers',width:1},{type:'drawers',width:1},{type:'drawers',width:1}],
+    source:'https://www.moemax.hu/p/tv-elem-cross-000127001003',
+  },
+  {
+    store:'XXXLutz', articleNumber:'1849026103', nameHu:'Livetastic', colorName:'Sötét tölgy, mart cikkcakkminta, fekete',
+    w:1550,h:620,d:400, priceHuf:99990, rgb:'#b4895d',frontColor:'#bf996f',topColor:'#222123',wood:true,
+    footColor:'#232326',legsMm:195,base:'edge',handle:'none',front:'zigzag',
+    bays:[{type:'door',width:1},{type:'door',width:1},{type:'door',width:1},{type:'door',width:1}],
+    source:'https://www.xxxlutz.hu/p/livetastic-tv-szekreny-155-62-40-cm-001849026103',
+  },
+  {
+    store:'Butor1', articleNumber:'441498', nameHu:'Salmeru 104', colorName:'Anderson fenyő',available:true,
+    w:1580,h:590,d:460, priceHuf:121500, rgb:'#e7e7e4',frontColor:'#f2f1ef',topColor:'#efefed',wood:true,
+    footColor:'#e7e7e4',legsMm:50,base:'plinth',handle:'knob',handleColor:'#8c7147',front:'moulded',trimMm:18,
+    bays:[{type:'door',width:1},{type:'media',width:1},{type:'door',width:1}],
+    source:'https://www.butor1.hu/butorok-gyujtemenyei/butor-kollekcio-salmeru-f/tv-allvany-salmeru-104.html',
+  },
+  {
+    store:'Butor1', articleNumber:'672897', nameHu:'Maravio 101', colorName:'Zöld, fekete',available:true,
+    w:2085,h:502,d:365, priceHuf:84400, rgb:'#737f65',frontColor:'#838f73',topColor:'#859176',
+    footColor:'#232326',legsMm:135,base:'sled',handle:'none',trimMm:15,
+    bays:[{type:'door',width:1},{type:'door',width:1},{type:'door',width:1},{type:'door',width:1}],
+    source:'https://www.butor1.hu/butorok-gyujtemenyei/butor-kollekcio-maravio/tv-allvany-maravio-101.html',
   },
 ]
 

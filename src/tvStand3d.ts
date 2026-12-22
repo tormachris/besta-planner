@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { Piece } from './furniture3d'
 import { collisionRed, type Materials } from './materials3d'
-import { tvStandLayout } from './tvStandLayout'
+import { tvStandLayout, zigzag, type StandPart } from './tvStandLayout'
 import type { TvStand } from './tvStands'
 
 // Front and side screens use the same open steel grid. All wires share
@@ -19,6 +19,29 @@ function screen(piece:Piece, material:THREE.Material, x:number, y:number, z:numb
   if (!grille) for (let v = 8; v < height - 3; v += pitch) bar(0, v, width, 3)
 }
 
+// Cut one diagonal and eight ribs into each door. Keeping the UVs in door
+// coordinates makes the wood grain continuous across the exposed grooves.
+function milledDoor(piece:Piece, part:StandPart, bottom:number, wood:THREE.Material, core:THREE.Material) {
+  const { x, z, w, h, d } = part
+  const { y, divisions } = zigzag(part)
+  piece.box(core, [x, bottom, z], [w, h, d-5])
+  function section(left:number, right:number, upper:boolean) {
+    const shape = new THREE.BoxGeometry(1,1,5)
+    const { position, uv } = shape.attributes
+    for (let i=0; i<position.count; i++) {
+      const u = position.getX(i) < 0 ? left : right
+      const top = position.getY(i) > 0
+      const v = upper ? (top ? 0 : y(u)-3) : (top ? y(u)+3 : h)
+      position.setXYZ(i, x+u*w, bottom+h-v, z+d-2.5+position.getZ(i))
+      if (shape.attributes.normal.getZ(i)) uv.setXY(i,u,1-v/h)
+    }
+    shape.computeVertexNormals()
+    piece.part(wood, shape)
+  }
+  section(0,1,true)
+  for (let i=0; i<divisions; i++) section(i/divisions+2/w, (i+1)/divisions-2/w, false)
+}
+
 export function makeTvStand(model:TvStand, palette:Materials, red:boolean) {
   const piece = new Piece()
   for (const part of tvStandLayout(model)) {
@@ -26,10 +49,21 @@ export function makeTvStand(model:TvStand, palette:Materials, red:boolean) {
     const y = model.h - part.y - h
     const dark = detail === 'back' || detail === 'caster' || finish === 'metal'
     const color = red ? (dark ? '#8a1519' : collisionRed) : part.color
-    const texture = finish === 'wood' || finish === 'metal' ? finish : ''
-    const surface = palette.solid(color, texture, finish === 'gloss' ? .82 : .1)
+    const texture = detail === 'marble' ? 'stone' : finish === 'wood' || finish === 'metal' ? finish : ''
+    const surface = palette.solid(color, texture, detail === 'marble' ? .39 : finish === 'gloss' ? .82 : .1)
     const cx = x + w / 2, cy = y + h / 2, cz = z + d / 2
     switch (detail) {
+      case 'zigzagUp':
+      case 'zigzagDown':
+        milledDoor(piece, part, y, surface, palette.solid(red ? '#8a1519' : '#352920'))
+        break
+      case 'drawer': {
+        const drawer = new THREE.BoxGeometry(w,h,d)
+        const uv = drawer.attributes.uv
+        for (let i=0; i<uv.count; i++) uv.setXY(i, uv.getY(i), 1-uv.getX(i))
+        piece.part(surface, drawer.translate(cx,cy,cz))
+        break
+      }
       case 'back': {
         const shade = '#' + new THREE.Color(color).multiplyScalar(.54).getHexString()
         piece.box(palette.solid(shade), [x, y, z], [w, h, d])

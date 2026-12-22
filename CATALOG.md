@@ -1,6 +1,6 @@
 # Szobarista termékkatalógus
 
-A [BESTÅ alkatrészek](src/catalog.json), a [sarokszekrények](src/wardrobes.ts), a [kész TV-állványok](src/tvStands.ts), a [lámpák](src/stock/lamps.json), a [műnövények](src/stock/plants.json) és a [lakástextilek](src/stock) adatai a build részei. Az alkalmazás tervezéskor nem kér le adatokat az áruházaktól.
+A [BESTÅ alkatrészek](src/catalog.json), az [egyenes gardróbok](src/straightWardrobes.ts), a [sarokszekrények](src/wardrobes.ts), a [kész TV-állványok](src/tvStands.ts), a [lámpák](src/stock/lamps.json), a [műnövények](src/stock/plants.json) és a [lakástextilek](src/stock) adatai a build részei. Az alkalmazás tervezéskor nem kér le adatokat az áruházaktól.
 
 ## Árak és készlet frissítése
 
@@ -12,6 +12,10 @@ A projekt gyökeréből futtasd az érintett áruház parancsát. Az első futta
 | [HuppanjBele](https://huppanjbele.hu/collections/raktaron) | `node scripts/huppanj.mjs` | Belső huzatos felnőtt modell, pozitív készlet és egyező termékadatok. |
 | [XXXLutz és mömax szőnyegek](scripts/lutz.md) | `node scripts/lutz.mjs` | Magyar termékoldal egyező cikkszámmal, mérettel, színnel és forintárral. |
 | [Műnövények](scripts/plants.md) | `node scripts/plants.mjs --store ikea` (vagy `moemax`, `lutz`) | Magyar termékoldal egyező cikkszámmal és forintárral. |
+
+Az egyenes gardróboknál egy cikkszám egy kész összeállítást jelöl. A [PAX / FORSAND](https://www.ikea.com/hu/hu/p/pax-forsand-gardrob-komb-szuerke-bezs-szuerke-bezs-toelgyfa-hatasu-s39607333/) és a PAX / MEHAMN magassága a részletes méretrajz szerint 236,4 cm. A külön kapható fogantyúk és a feltételes kuponkedvezmények kimaradnak az árból. A szekrények és TV-állványok kártyáján a méretsorrend szélesség, magasság, mélység.
+
+A [Butor1](https://www.butor1.hu/) magyar termékoldalain a `Termékkód` mezőt, a kiválasztott változat színét, méreteit és az árat ellenőrizd. Az oldal strukturált termékadatainál az `offers` tömbben találod a forintárat és az `InStock` készletjelzést. A [babzsákok](src/stock/butor1.json) és az [egyenes gardróbok](src/butorWardrobes.ts) mellett a [TV-állványoknál](src/tvStands.ts) és a [sarokszekrényeknél](src/wardrobes.ts) is szerepelnek Butor1-cikkek. A Novduni és a Veldalo szekrénysorok külön rendelhető részekből állnak. A Veldalo 59,5 cm mély sarokeleme mellett a 109-es elemek 58,8 cm mélyek. A tervező a teljes sorhoz a nagyobb mélységgel számol.
 
 A [függönyök és sínek](src/curtainCatalog.ts) frissítésekor a magyar termékoldalon ellenőrizd a cikkszámot, a színt, a fényáteresztést, a sínre rögzíthető behúzószalagot és a csomagárat. A szélesség és a magasság egy szárny mérete mm-ben, a `panelsPerPack` a szárnyak száma csomagonként. Őrizd meg a mentett tervekben használt cikkszámokat. Az ismeretlen helyi készletet a `stockUnknown` jelöli. A dekorfüggönynek nincs igazolt fényzáró besorolása.
 

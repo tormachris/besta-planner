@@ -1,5 +1,5 @@
 import { memo, useId } from 'react'
-import { tvStandLayout, type StandPart } from './tvStandLayout'
+import { tvStandLayout, zigzag, type StandPart } from './tvStandLayout'
 import type { TvStand } from './tvStands'
 
 function stripes(length:number, span:number, horizontal = false, pitch = 18) {
@@ -14,6 +14,22 @@ function Part({ part, id, model }: {part:StandPart; id:string; model:TvStand}) {
   const { x, y, w, h, color, detail, finish } = part
   if (y >= model.h - model.legsMm && part.z + part.d < model.d / 2) return null
   const transform = `translate(${x} ${y})`
+  if (detail === 'marble') return <g transform={transform}>
+    <rect width={w} height={h} fill={color}/>
+    <path d={`M160 0l38 ${h}m428 0l32 -${h}m340 0l27 ${h}m455 0l29 -${h}`} stroke="#bcae9988"/>
+  </g>
+  if (detail === 'zigzagUp' || detail === 'zigzagDown') {
+    const {y, divisions} = zigzag(part)
+    const ribs = Array.from({length:divisions-1}, (_,i) => {
+      const t = (i+1)/divisions
+      return `M${w*t} ${y(t)}V${h}`
+    }).join('')
+    return <g transform={transform}>
+      <rect width={w} height={h} fill={color}/>
+      <rect width={w} height={h} fill={`url(#${id}-grain)`} stroke="none"/>
+      <path d={`M0 ${y(0)}L${w} ${y(1)}${ribs}`} stroke="#34261f" strokeWidth="5" fill="none"/>
+    </g>
+  }
   if (detail === 'knob') return <circle cx={x + w/2} cy={y + h/2} r={w/2} fill={color}/>
   if (detail === 'splayed') {
     const dx = x < model.w / 2 ? 13 : -13
@@ -35,7 +51,9 @@ function Part({ part, id, model }: {part:StandPart; id:string; model:TvStand}) {
   const radius = detail === 'round' ? 6 : model.base === 'casters' ? 8 : 2
   return <g transform={transform}>
     <rect width={w} height={h} rx={radius} fill={detail === 'glass' ? '#bbd7e678' : color}/>
-    {overlay && <rect width={w} height={h} rx={radius} stroke="none" fill={`url(#${id}-${overlay})`}/>}
+    {overlay && (detail === 'drawer' ? <rect width={h} height={w} transform={`translate(${w} 0) rotate(90)`}
+      stroke="none" fill={`url(#${id}-grain)`}/> :
+      <rect width={w} height={h} rx={radius} stroke="none" fill={`url(#${id}-${overlay})`}/>)}
     {ribs && <path d={detail === 'horizontal' ? stripes(h, w, true) : stripes(w, h, false, detail === 'band' ? 28 : 18)}
       stroke="#3b24176b" strokeWidth="5"/>}
     {detail === 'band' && <rect width={w} height="9" stroke="none" fill="#ffe4ad"/>}

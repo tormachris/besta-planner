@@ -3,7 +3,7 @@ import { Check, ChevronDown, Plus, Trash2, TriangleAlert, X } from 'lucide-react
 import { cm, ft } from './catalog'
 import { collisions } from './geometry'
 import { newId } from './model'
-import { stockLabel } from './products'
+import { stockLabel, stores } from './products'
 import { cornerUnits, corners, fitCorner, longWardrobes, preferredCorner, wardrobeFor, wardrobes, type Corner, type Wardrobe } from './wardrobes'
 import { WardrobePreview } from './WardrobeDrawing'
 import { wardrobeRow } from './storagePlacement'
@@ -70,6 +70,7 @@ export default function WardrobePanel(props:Props) {
   const options = corners(walls,project.room.openings)
   const [wall,setWall] = useState(()=>item ? item.wallId : preferredCorner(options,props.active).right.id)
   const [group,setGroup] = useState<'long'|'corner'>('long')
+  const [store,setStore] = useState('')
   const [replace,setReplace] = useState(false)
   const [id] = useState(()=>item?.id ?? newId())
   const corner = options.find(c=>c.right.id===(item?.wallId ?? wall))!
@@ -99,6 +100,8 @@ export default function WardrobePanel(props:Props) {
     </>
   }
 
+  const models=group==='long'?longWardrobes:cornerUnits
+  const shops=stores.filter(s=>models.some(m=>m.parts.some(p=>p.store===s)))
   return <dialog ref={dialog} className="shop wardrobe-shop" aria-labelledby="wardrobe-title" onCancel={props.close}>
     <div className="shop-controls">
       <div className="row"><h2 id="wardrobe-title">Sarokszekrények</h2>
@@ -107,15 +110,18 @@ export default function WardrobePanel(props:Props) {
       <div className="wardrobe-options">
         <CornerChoice options={options} corner={corner} change={wallId=>{setWall(wallId);setReplace(false)}}/>
         <Choices<'long'|'corner'> label="Kialakítás" options={[['long','L alakú szekrénysor'],['corner','Sarokelemek']]}
-          value={group} onChange={v=>{setGroup(v);setReplace(false)}}/>
+          value={group} onChange={v=>{setGroup(v);setStore('');setReplace(false)}}/>
+      </div>
+      <div className="choices shop-stores" role="group" aria-label="Áruház">
+        {['',...shops].map(s=><button key={s} aria-pressed={s===store} onClick={()=>setStore(s)}>{s||'Mind'}</button>)}
       </div>
       {row && <label className="wardrobe-replace">
         <input type="checkbox" checked={replace} onChange={e=>setReplace(e.target.checked)}/>
         {corner.right.id} fal · {row.count} BESTÅ elem{row.previous?' és a sarokelem':''} cseréje
       </label>}
     </div>
-    <div className="products">
-      {(group==='long'?longWardrobes:cornerUnits).map(model=>{
+    <div className="products" key={store}>
+      {models.filter(m=>!store||m.parts.some(p=>p.store===store)).map(model=>{
         const next = {id,wallId:wall,model:model.id}
         const others = (project.wardrobes ?? []).filter(o=>o!==replacing?.previous)
         const red = collisions({...project,objects:replacing?.objects ?? project.objects,wardrobes:[...others,next]},walls).has(id)

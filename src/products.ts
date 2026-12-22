@@ -2,12 +2,13 @@ import ikea from './stock/ikea.json'
 import lutz from './stock/lutz.json'
 import moemax from './stock/moemax.json'
 import huppanj from './stock/huppanj.json'
+import butor1 from './stock/butor1.json'
 import plants from './stock/plants.json'
 import type { Product, Plant, Store, TextileProduct } from './types'
 
-export const stores:Store[] = ['IKEA','XXXLutz','Mömax','HuppanjBele']
-const sources = [ikea,lutz,moemax,huppanj]
-const textiles = sources.flatMap((rows,i) => (rows as Omit<TextileProduct,'store'>[]).map(row => ({ ...row, store:stores[i] })))
+const sources = { IKEA:ikea, XXXLutz:lutz, 'Mömax':moemax, HuppanjBele:huppanj, Butor1:butor1 } satisfies Record<Store,unknown[]>
+export const stores = Object.keys(sources) as Store[]
+const textiles = stores.flatMap(store => (sources[store] as Omit<TextileProduct,'store'>[]).map(row => ({ ...row, store })))
 export const products:Product[] = [...textiles,...plants as Plant[]]
 export const collection = (p:Product) => p.plant ? 'plant' : p.model ? 'beanbag' : 'rug'
 export type Collection = ReturnType<typeof collection>

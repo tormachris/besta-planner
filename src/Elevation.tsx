@@ -1,3 +1,5 @@
+import { StraightWardrobeFace } from './StraightWardrobeFace'
+import { straightFor } from './straightWardrobes'
 import { CurtainFace } from './CurtainDrawing'
 import { memo, useMemo, useRef, useState, type PointerEvent } from 'react'
 import { Maximize, Minus, Plus } from 'lucide-react'
@@ -240,6 +242,7 @@ export function Elevation({ kitchens, placed, project, wall, walls, onDecor, col
               {box.w >= 240 && <text x={box.w/2} y={h/2} fontSize={Math.min(78,box.w/6)} fontWeight="700"
                 textAnchor="middle" fill="#435268">{cm(item.depthMm)} cm</text>}
             </> : opening ? <OpeningFace opening={item}/>
+              : item.kind === 'straight' ? <StraightWardrobeFace model={straightFor(item.model)!}/>
               : item.kind === 'stand' ? <TvStandFace model={standFor(item.model)!}/>
               : panel ? <rect width={box.w} height={box.h} fill={finish(article(item.article).finish).rgb} stroke="#413122" strokeWidth="3"/>
               : <Cabinet unit={item}/>}

@@ -39,6 +39,14 @@ const narrow = part('Mömax','0380045643','Rauch ALABAMA · 1 ajtós',sonoma,749
   'https://www.moemax.hu/p/ruhasszekreny-1-ajtos-alabama-000380045643')
 const drawers = part('Mömax','0380045645','Rauch ALABAMA · 4 ajtós, 3 fiókos',sonoma+', tükrös',249900,1810,540,2290,
   'https://www.moemax.hu/p/ruhasszekreny-4-ajtos-alabama-000380045645')
+const novduni = part('Butor1','581506','Novduni 116 · sarokelem','Fehér',130600,980,980,1910,
+  'https://www.butor1.hu/butorok-gyujtemenyei/butor-kollekcio-novduni/sarok-gardrobszekreny-novduni-116.html',true)
+const novduniWide = part('Butor1','442627','Novduni 108 · 4 ajtós, 2 fiókos','Fehér, tükrös',182700,1760,530,1910,
+  'https://www.butor1.hu/butorok-gyujtemenyei/butor-kollekcio-novduni/gardrobszekreny-novduni-108.html',true)
+const veldalo = part('Butor1','633958','Veldalo 107 · sarokelem','Világos bézs, tölgy',197200,1050,1035,2060,
+  'https://www.butor1.hu/butorok-gyujtemenyei/butor-kollekcio-veldalo/sarok-gardrobszekreny-veldalo-107.html',true)
+const veldaloPair = part('Butor1','634182','Veldalo 109 · 2 ajtós','Világos bézs, tölgy',141900,999,588,2060,
+  'https://www.butor1.hu/butorok-gyujtemenyei/butor-kollekcio-veldalo/gardrobszekreny-veldalo-109.html',true)
 
 function corner(p:Article, style:Style, rgb:string, frontColor:string, leftDepth:number, rightDepth:number,
   minCeilingMm:number, backGapMm?:number, note?:string):Wardrobe {
@@ -59,9 +67,13 @@ const whiteCorner = corner(grimo,'panel','#e6e5df','#faf9f4',599,599,2370,107,
 const alabamaNote = 'A 52,2 cm mély vázhoz az ajtókkal együtt kb. 54 cm-t számolunk.'
 const mirrorCorner = corner(alabama,'mirror','#c9ae8a','#c9ae8a',540,540,2290,0,alabamaNote)
 const solidCorner = corner(solid,'oak','#c9ae8a','#c9ae8a',540,540,2290,0,alabamaNote)
+const novduniCorner = corner(novduni,'plain','#f5f4f1','#f5f4f1',530,530,1910)
+const veldaloCorner = corner(veldalo,'plain','#dbcebf','#e8ded3',595,595,2060,0,
+  'A sarokelem 59,5 cm mély, a két egyenes szekrény 58,8 cm. A terv a nagyobb mélységgel számol.')
 const door = (style:Style,pull:Door['pull']='start'):Door=>({style,pull})
 const pair = (style:Style) => [door(style,'end'),door(style)]
 const mirrorDrawers = pair('mirror').map(d=>({...d,drawers:3,doubleDrawers:true}))
+const novduniMirror = {...door('mirror','none'),drawers:2,doubleDrawers:true}
 
 // Door order runs outwards from the inner corner along each wall.
 export const longWardrobes:Wardrobe[] = [
@@ -77,6 +89,11 @@ export const longWardrobes:Wardrobe[] = [
   {...run(solidCorner,'alabama-2832-drawers','ALABAMA L · fiókos',[narrow],[drawers],
     [[door('oak'),door('oak')],[door('oak'),door('oak','end'),...mirrorDrawers,door('oak')]]),
     colorName:sonoma+', tükrös, 3 fiókos'},
+  {...run(novduniCorner,'novduni-2740','Novduni L',[],[novduniWide],
+    [[door('plain')],[door('plain','none'),door('plain','end'),novduniMirror,novduniMirror,door('plain')]]),
+    colorName:'Fehér, tükrös, 2 fiókos'},
+  run(veldaloCorner,'veldalo-3033','Veldalo L',[],[veldaloPair,veldaloPair],
+    [[door('plain')],[door('plain'),...pair('plain'),...pair('plain')]]),
 ]
 export const cornerUnits = [oakCorner,whiteCorner,mirrorCorner]
 export const wardrobes = [...longWardrobes,...cornerUnits]

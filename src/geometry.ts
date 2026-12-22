@@ -3,7 +3,8 @@ import { placedWardrobes, type WallSpan } from './wardrobes'
 import { dimensions } from './model'
 import { kitchensFor } from './kitchenLayouts'
 import { outline, placedDecor, solids, supportFits } from './decor'
-import { radiatorCentre, radiatorSize } from './radiators'
+import { centreOnWall } from './wallBounds'
+import { radiatorSize } from './radiators'
 import type { Couch, Decor, Item, Opening, Point, Project, Room, Wall } from './types'
 
 const DEG = Math.PI / 180
@@ -309,56 +310,61 @@ function sceneBoxes(project: Project, walls: Wall[], placed = placedDecor(projec
   return {boxes,hits,byId,rugs}
 }
 
-// Only run the search on insertion or switching walls. Sliding a radiator
-// along its wall must not trigger another search or move its neighbours.
-export function placeRadiator(item:Decor, project:Project, wall:Wall, walls:Wall[]):Decor {
-  const {w,h,d}=radiatorSize(item)
+// Build the obstacle list once for all the models in a wall picker.
+// The search only runs on insertion or switching walls, never during a drag.
+export function wallPlacement(project:Project, wall:Wall, walls:Wall[]) {
   const {boxes,rugs}=sceneBoxes(project,walls)
   const u=along(wall), inward=normal(u)
-  const blocked:{left:number;right:number}[]=[]
-  const windows:number[]=[]
-  for (const o of project.room.openings??[]) {
-    if (o.wallId!==wall.id) continue
-    if (o.kind==='window' && o.bottomMm>=item.y+h) windows.push(o.offsetMm+o.widthMm/2)
-    if (o.bottomMm<item.y+h && o.bottomMm+o.heightMm>item.y)
-      blocked.push({left:o.offsetMm,right:o.offsetMm+o.widthMm})
-  }
-  for (const box of boxes) {
-    if (box.id===item.id || rugs.has(box.id) || box.bottom>=item.y+h || box.top<=item.y) continue
-    // Clip angled furniture to the strip occupied by the radiator before
-    // projecting it, so a single nearby corner doesn't block its full width.
-    const points=box.base.map(p=>delta(wall.start,p))
-    const x:number[]=[]
-    for (const [i,a] of points.entries()) {
-      const b=points[(i+1)%points.length]
-      const from=dot(a,inward), to=dot(b,inward)
-      if (Math.min(from,to)>=d-EPS_MM || Math.max(from,to)<=EPS_MM) continue
-      if (from>=0 && from<=d) x.push(dot(a,u))
-      for (const depth of [0,d]) {
-        if ((from<depth)!==(to<depth)) x.push(dot(a,u)+dot(delta(a,b),u)*(depth-from)/(to-from))
+  return ({w,h,d}:{w:number;h:number;d:number},bottom=0,ignoreId?:string,preferWindow=false)=>{
+    const blocked:{left:number;right:number}[]=[]
+    const windows:number[]=[]
+    for (const o of project.room.openings??[]) {
+      if (o.wallId!==wall.id) continue
+      if (preferWindow && o.kind==='window' && o.bottomMm>=bottom+h) windows.push(o.offsetMm+o.widthMm/2)
+      if (o.bottomMm<bottom+h && o.bottomMm+o.heightMm>bottom)
+        blocked.push({left:o.offsetMm,right:o.offsetMm+o.widthMm})
+    }
+    for (const box of boxes) {
+      if (box.id===ignoreId || rugs.has(box.id) || box.bottom>=bottom+h || box.top<=bottom) continue
+      // Clip angled furniture to the strip occupied by the object before
+      // projecting it, so a single nearby corner doesn't block its full width.
+      const points=box.base.map(p=>delta(wall.start,p))
+      const x:number[]=[]
+      for (const [i,a] of points.entries()) {
+        const b=points[(i+1)%points.length]
+        const from=dot(a,inward), to=dot(b,inward)
+        if (Math.min(from,to)>=d-EPS_MM || Math.max(from,to)<=EPS_MM) continue
+        if (from>=0 && from<=d) x.push(dot(a,u))
+        for (const depth of [0,d]) {
+          if ((from<depth)!==(to<depth)) x.push(dot(a,u)+dot(delta(a,b),u)*(depth-from)/(to-from))
+        }
+      }
+      if (!x.length) continue
+      blocked.push({left:Math.floor(Math.min(...x)+EPS_MM),right:Math.ceil(Math.max(...x)-EPS_MM)})
+    }
+    const centre = (x:number) => centreOnWall(x,w,d,wall,walls)
+    const free = (x:number) => blocked.every(b=>x+w/2<=b.left || x-w/2>=b.right)
+    let x=preferWindow ? windows.map(centre).find(free) : undefined
+    if (x===undefined) {
+      let start=centre(0), widest=-1
+      const end=centre(wall.lengthMm)
+      blocked.sort((a,b)=>a.left-b.left)
+      for (const span of [...blocked,{left:end+w/2,right:end+w/2}]) {
+        const gap=Math.min(end,span.left-w/2)-start
+        if (gap>widest && gap>=0) {
+          x=start+Math.floor(gap/2)
+          widest=gap
+        }
+        start=Math.max(start,span.right+w/2)
       }
     }
-    if (!x.length) continue
-    blocked.push({left:Math.floor(Math.min(...x)+EPS_MM),right:Math.ceil(Math.max(...x)-EPS_MM)})
+    return x ?? centre(wall.lengthMm/2)
   }
-  const centre = (x:number) => radiatorCentre(x,w,wall,walls)
-  const middle = centre(wall.lengthMm/2)
-  const free = (x:number) => blocked.every(b=>x+w/2<=b.left || x-w/2>=b.right)
-  let x=windows.map(centre).find(free)
-  if (x===undefined) {
-    let start=centre(0), widest=-1
-    const end=centre(wall.lengthMm)
-    blocked.sort((a,b)=>a.left-b.left)
-    for (const span of [...blocked,{left:end+w/2,right:end+w/2}]) {
-      const gap=Math.min(end,span.left-w/2)-start
-      if (gap>widest && gap>=0) {
-        x=start+Math.floor(gap/2)
-        widest=gap
-      }
-      start=Math.max(start,span.right+w/2)
-    }
-  }
-  return {...item,wallId:wall.id,x:x??middle}
+}
+
+export function placeRadiator(item:Decor, project:Project, wall:Wall, walls:Wall[]):Decor {
+  const x=wallPlacement(project,wall,walls)(radiatorSize(item),item.y,item.id,true)
+  return {...item,wallId:wall.id,x}
 }
 
 export function collisions(project: Project, walls: Wall[], placed = placedDecor(project,walls),

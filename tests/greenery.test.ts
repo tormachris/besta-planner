@@ -27,7 +27,7 @@ it('keeps unique article references and a range of plant sizes in each Hungarian
     expect(selection.some(p=>p.h>=1000)).toBe(true)
   }
   for(const p of plants){
-    const base = {IKEA:'https://www.ikea.com/hu/hu/p/',Mömax:'https://www.moemax.hu/p/',XXXLutz:'https://www.xxxlutz.hu/p/',HuppanjBele:''}[p.store]
+    const base = {IKEA:'https://www.ikea.com/hu/hu/p/',Mömax:'https://www.moemax.hu/p/',XXXLutz:'https://www.xxxlutz.hu/p/',HuppanjBele:'',Butor1:''}[p.store]
     expect(base && p.source.startsWith(base)).toBe(true)
     expect(p.source.endsWith(p.store==='IKEA'?'-'+p.articleNumber.replaceAll('.','')+'/':'-00'+p.articleNumber)).toBe(true)
     expect(p.potMm).toBeGreaterThan(0)

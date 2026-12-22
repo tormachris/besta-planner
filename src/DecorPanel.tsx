@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Armchair, DoorClosed, ChevronDown, Copy, Crosshair, Heater, LampDesk, Layers, Lightbulb, Link2, Magnet, Plus, RotateCw, Speaker, Sprout, Table2, Trash2, Tv, Unlink, Wallpaper } from 'lucide-react'
+import { Armchair, Columns3, DoorClosed, ChevronDown, Copy, Crosshair, Heater, LampDesk, Layers, Lightbulb, Link2, Magnet, Plus, RotateCw, Speaker, Sprout, Table2, Trash2, Tv, Unlink, Wallpaper } from 'lucide-react'
 import { placeRadiator } from './geometry'
 import { radiatorCentre, radiatorLengths, radiatorHeights, RADIATOR_FLOOR, RADIATOR_DEPTH, RADIATOR_GAP } from './radiators'
 import { wardrobeFor } from './wardrobes'
@@ -24,7 +24,7 @@ function RoomContents({project,select,hits}:{project:Project;select:(id:string)=
   const [expanded,expand]=useState(false)
   const count=objects.length+decor.length+wardrobes.length+(project.couch.removed?0:1)+(room.openings?.length??0)+(room.protrusions?.length??0)+(room.areas?.length??0)
   const rows=expanded?[
-    ...objects.map(o=>[o.id,o.kind==='stand'?'TV-állványok':'BESTÅ',surfaceName(o)]),
+    ...objects.map(o=>[o.id,o.kind==='stand'?'TV-állványok':o.kind==='straight'?'Egyenes gardróbok':'BESTÅ',surfaceName(o)]),
     ...wardrobes.map(o=>[o.id,'Sarokszekrények',wardrobeFor(o.model)!.nameHu+' · '+o.wallId+' fal eleje']),
     ...decor.map(o=>[o.id,o.kind==='radiator'?'Fűtés':o.kind==='plant'?'Műnövények':o.kind==='lamp'?'Világítás':o.kind==='tv'||o.kind.startsWith('s')?'Házimozi':o.kind==='table'||o.kind==='chair'?'Étkező':'Textíliák',
       decorName(o)+(o.wallId?' · '+o.wallId+' fal':'')]),
@@ -54,8 +54,8 @@ export function OnSurface({item,add,plants}:{item:Item;add:Add;plants:()=>void})
   </section>
 }
 
-export function Furnish({project,item,preview,select,add,shop,hits,openWardrobes,openStands}:{
-  openWardrobes:()=>void;openStands:()=>void
+export function Furnish({project,item,preview,select,add,shop,hits,openWardrobes,openStraight,openStands}:{
+  openWardrobes:()=>void;openStraight:()=>void;openStands:()=>void
   project:Project;item?:Item;preview:boolean;select:(id:string)=>void;add:Add;shop:(kind:Collection)=>void;hits:Set<string>
 }) {
   const [group,toggle]=useState<'audio'|'dining'>()
@@ -73,8 +73,9 @@ export function Furnish({project,item,preview,select,add,shop,hits,openWardrobes
         <button onClick={()=>add('lamp',item)}><Lightbulb/>Lámpák</button>
         <button onClick={()=>shop('plant')}><Sprout/>Műnövények</button>
         <button onClick={openStands}><Tv/>TV-állvány</button>
+        <button onClick={openStraight}><Columns3/>Gardrób</button>
         <button onClick={openWardrobes}><DoorClosed/>Sarokszekrény</button>
-        <button onClick={()=>add('radiator')}><Heater/>Radiátor</button>
+        <button className="radiator-choice" onClick={()=>add('radiator')}><Heater/>Radiátor</button>
       </div>
       {group==='audio'&&<>
         {(['s809','s810'] as const).map(kind=><button className="add-object" key={kind}
