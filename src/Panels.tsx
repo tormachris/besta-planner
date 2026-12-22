@@ -20,9 +20,10 @@ export function Walls({ walls, active, onWall }: { walls: Wall[]; active: string
 }
 
 export function AreaLabels({display,update}:{display:Project['display'];update:(d:Project['display'])=>void}) {
-  return <button className="switch" role="switch" aria-checked={display.showAreaLabels!==false}
+  return <button className="switch area-labels" role="switch" aria-checked={display.showAreaLabels!==false}
+    aria-label="Területfeliratok" title="Területfeliratok az alaprajzon és 3D-ben"
     onClick={()=>update({...display,showAreaLabels:display.showAreaLabels===false})}>
-    <Tags/>Területfeliratok<i/>
+    <Tags/><span><span>Terület</span>feliratok</span><i/>
   </button>
 }
 
@@ -61,7 +62,6 @@ export function DisplayPanel({ project, walls, active, onWall, update, preview }
         onClick={() => update({ ...project.display, showAreas: !(project.display.showAreas ?? true) })}>
         <Pentagon/>Területek megjelenítése<i/>
       </button>
-      <AreaLabels display={project.display} update={update}/>
     </section>
   </>
 }

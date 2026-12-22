@@ -1,5 +1,5 @@
 import { lazy, memo, Suspense, useEffect, useRef, useState, type PointerEvent } from 'react'
-import { Check, Magnet, RotateCw, Undo2, X } from 'lucide-react'
+import { Check, Magnet, Plus, RotateCw, Trash2, Undo2, X } from 'lucide-react'
 import { AreaInspector, AreaList, palette } from './AreaPanel'
 import type { Dimensions } from './AreaDimensions'
 import { flexVertex } from './areaMeasurements'
@@ -16,7 +16,8 @@ type Options = {
   project: Project; walls: Wall[]; selected: string | null; select: (id: string | null) => void
   update: (areas: FloorArea[]) => void; active: boolean; preview: boolean; rotationDeg: number
 }
-type Drag = { cycle:boolean; pointerId: number; start: Point; area: FloorArea; handle: 'move' | 'rotate' | number }
+type Drag = { moved: boolean; cycle: boolean; pointerId: number; start: Point; area: FloorArea; handle: 'move' | 'rotate' | number }
+type VertexSelection = { kind: 'vertex'; index: number } | { kind: 'edge'; index: number; point: Point }
 type Draft = { room: Project['room']; points: Point[]; snap: boolean }
 
 const AreaDimensions=lazy(async()=>({default:(await import('./AreaDimensions')).AreaDimensions}))
@@ -60,13 +61,15 @@ export function useAreaEditor({ project, walls, selected, select, update, active
   const { areas = [], protrusions = [] } = project.room
   const [draft,setDraft] = useState<Draft | null>(null)
   const [cursor,setCursor] = useState<Point | null>(null)
-  const [corner,setCorner] = useState<number | null>(null)
+  const [selection,setSelection] = useState<VertexSelection | null>(null)
   const [error,setError] = useState('')
   const [measuring,setMeasuring] = useState(false)
   const drag = useRef<Drag | null>(null)
   const drawing = !!draft && active && !preview && draft.room === project.room && !selected
   const chosen = active && !preview ? areas.find(a => a.id === selected) : undefined
   const mode = chosen?.mode ?? 'free'
+  const polygon = chosen?.shape === 'polygon' && mode === 'free' ? chosen : undefined
+  const showLabels = project.display.showAreaLabels !== false
   const flexible = mode === 'free' || (mode === 'lengths' && chosen?.shape === 'polygon' && chosen.points.length > 3)
   const valid = (points: Point[]) => usablePolygon(points,walls,protrusions)
   const targets = () => [
@@ -77,10 +80,16 @@ export function useAreaEditor({ project, walls, selected, select, update, active
   useEffect(() => {
     if (!drawing) setDraft(null)
     setMeasuring(false)
-    setCorner(null)
+    setSelection(null)
     setCursor(null)
     setError('')
-  },[active,selected,drawing])
+    if (!active) drag.current = null
+  },[active,selected,drawing,mode])
+
+  function pick(value: VertexSelection | null) {
+    setSelection(value)
+    setError('')
+  }
 
   function add(shape: FloorArea['shape'], points: Point[], snap: boolean, extra?: Dimensions) {
     const id = newId()
@@ -97,10 +106,15 @@ export function useAreaEditor({ project, walls, selected, select, update, active
     setError('Nincs elég hely a téglalapnak.')
   }
   function change(patch: Partial<FloorArea>) {
-    if (!chosen) return
-    if (patch.points && !valid(patch.points)) return setError(invalid)
+    if (!chosen) return false
+    if (patch.points && !valid(patch.points)) {
+      setError(invalid)
+      return false
+    }
+    if (patch.points && selection?.kind === 'edge') setSelection(null)
     setError('')
     update(areas.map(a => a.id === selected ? { ...a, ...patch } : a))
+    return true
   }
   function resize(w: number,d: number) {
     if (!chosen) return
@@ -114,22 +128,26 @@ export function useAreaEditor({ project, walls, selected, select, update, active
     setMeasuring(false)
   }
 
-  function begin(e: PointerEvent<SVGElement>, area: FloorArea, handle: Drag['handle']) {
+  function begin(e: PointerEvent<SVGElement>, area: FloorArea, handle: Drag['handle'], edge?: number) {
     if (e.button !== 0 || !e.isPrimary || preview) return
     e.stopPropagation()
     e.currentTarget.setPointerCapture(e.pointerId)
-    drag.current = { cycle:area.id===selected&&handle==='move', pointerId: e.pointerId, start: position(e), area, handle }
+    const start = position(e)
+    const cycle = area.id === selected && handle === 'move' && edge === undefined
+    drag.current = { moved: false, cycle, pointerId: e.pointerId, start, area, handle }
     if (area.id !== selected) select(area.id)
-    setCorner(typeof handle === 'number' ? handle : null)
-    setError('')
+    if (edge !== undefined) {
+      const point = projectToEdge(start,area.points[edge],area.points[(edge+1)%area.points.length])
+      pick({ kind: 'edge', index: edge, point })
+    } else pick(typeof handle === 'number' ? { kind: 'vertex', index: handle } : null)
   }
   function move(e: PointerEvent<SVGElement>, px: number) {
     if (!drag.current || drag.current.pointerId !== e.pointerId || !chosen) return
     const { start, area, handle } = drag.current
     if (area.id !== chosen.id) return
     const p = position(e), move = delta(start,p), points = area.points
-    if(drag.current.cycle && distance(start,p)<3*px)return
-    drag.current.cycle=false
+    if (!drag.current.moved && distance(start,p) < 3*px) return
+    drag.current.moved = true
     const withinRoom = (candidate: Point[]) => fitsFloor(candidate,walls,protrusions)
     if (handle === 'rotate') {
       const c = centre(points)
@@ -156,7 +174,7 @@ export function useAreaEditor({ project, walls, selected, select, update, active
   }
   function release(e: PointerEvent) {
     if (e.pointerId !== drag.current?.pointerId) return
-    if (e.type==='pointerup' && drag.current.cycle) {
+    if (e.type==='pointerup' && drag.current.cycle && !drag.current.moved) {
       const next=nextLayer(e.clientX,e.clientY,selected)
       if (next && next!==selected) select(next)
     }
@@ -166,24 +184,24 @@ export function useAreaEditor({ project, walls, selected, select, update, active
     return { onPointerMove: (e: PointerEvent<SVGElement>) => move(e,px), onLostPointerCapture: release,
       onPointerUp: release, onPointerCancel: release }
   }
-  function insert(e: PointerEvent<SVGLineElement>, area: FloorArea, i: number) {
-    if (e.button !== 0 || !e.isPrimary || area.points.length >= maximum) return
-    const points = area.points.slice()
-    const p = projectToEdge(position(e),points[i],points[(i+1)%points.length])
-    points.splice(i+1,0,p)
-    if (!valid(points)) return
-    const ref = area.reference ?? 0
-    change({ points, reference:ref > i ? ref+1 : ref, fixedLengths:undefined, fixedAngles:undefined })
-    begin(e,{ ...area, points },i+1)
-  }
-
-  function deleteCorner() {
-    if (!chosen || corner === null) return
-    const points = chosen.points.filter((_,i) => i !== corner)
-    if (!valid(points)) return setError(invalid)
-    const ref = chosen.reference ?? 0
-    change({ points, reference:ref === corner ? 0 : ref > corner ? ref-1 : ref, fixedLengths:undefined, fixedAngles:undefined })
-    setCorner(null)
+  function editVertex(target: VertexSelection) {
+    if (!polygon || drag.current) return
+    const points = polygon.points.slice()
+    const i = target.index
+    let reference = polygon.reference ?? 0
+    if (target.kind === 'edge') {
+      if (points.length >= maximum) return
+      points.splice(i+1,0,target.point)
+      if (reference > i) reference++
+    } else {
+      if (points.length <= 3) return
+      points.splice(i,1)
+      if (reference === i) reference = 0
+      else if (reference > i) reference--
+    }
+    if (change({ points, reference, fixedLengths: undefined, fixedAngles: undefined })) {
+      setSelection(target.kind === 'edge' ? { kind: 'vertex', index: i+1 } : null)
+    } else setSelection(target)
   }
 
   function finish() {
@@ -223,7 +241,7 @@ export function useAreaEditor({ project, walls, selected, select, update, active
       strokeWidth={px*2} strokeLinejoin="round" onKeyDown={e => {
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(area.id) }
       }} onPointerDown={e => preview ? select(area.id) : begin(e,area,'move')} {...events(px)}/>)}
-      {project.display.showAreaLabels!==false && areas.filter(a=>a!==chosen).map(area =>
+      {showLabels && areas.filter(a=>a!==chosen).map(area =>
         <Badge key={area.id} area={area} px={px} rotationDeg={rotationDeg}/>)}
     </>
   }
@@ -232,20 +250,30 @@ export function useAreaEditor({ project, walls, selected, select, update, active
       <g pointerEvents="none">{areas.map(a=><polygon key={a.id} points={coords(a.points)}
         fill={a.color} fillOpacity=".27" stroke={a.color} strokeWidth={px} strokeLinejoin="round"/>)}</g>
       {drawing && sketch(px,draft)}
-      {chosen && <g {...events(px)}>
+      {chosen && <g {...events(px)} onKeyDown={e => {
+        if (e.key === 'Escape') pick(null)
+      }}>
         <polygon className="area-hit" data-area-move={chosen.id} points={coords(chosen.points)}
           stroke={blue} strokeWidth={px*2.5} strokeLinejoin="round" fill={chosen.color} fillOpacity=".13"
           onPointerDown={e => begin(e,chosen,'move')}/>
-        <Badge area={chosen} px={px} rotationDeg={rotationDeg}/>
+        {showLabels && <Badge area={chosen} px={px} rotationDeg={rotationDeg}/>}
         <g data-area-rotation={chosen.id}><Rotation points={chosen.points} px={px} down={e => begin(e,chosen,'rotate')}/></g>
         {chosen.points.map((a,i) => {
           const b = chosen.points[(i+1)%chosen.points.length]
-          const canInsert = chosen.shape === 'polygon' && mode === 'free' && chosen.points.length < maximum
+          const canInsert = polygon && polygon.points.length < maximum
+          const picked = selection?.kind === 'edge' && selection.index === i
           const label = wallId(i)+(canInsert && distance(a,b)>px*54 ? ' +' : '')
           return <g key={i}>
             {canInsert && <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} data-area-edge={i} stroke="transparent" strokeWidth={px*20}
-              cursor="copy" onPointerDown={e => insert(e,chosen,i)}/>}
-            {(chosen.points.length <= 8 || distance(a,b) > px*35) && <g data-area-label={i} pointerEvents="none"
+              role="button" aria-label={wallId(i)+' él'} aria-pressed={picked} tabIndex={0} cursor="pointer"
+              onPointerDown={e => begin(e,chosen,'move',i)}
+              onKeyDown={e => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  pick({ kind: 'edge', index: i, point: centre([a,b]) })
+                }
+              }}/>}
+            {!picked && (chosen.points.length <= 8 || distance(a,b) > px*35) && <g data-area-label={i} pointerEvents="none"
               transform={at(centre([a,b]),px)+' rotate('+(-rotationDeg)+')'}>
               <rect x={label.length>1 ? -15 : -10} y="-10" width={label.length>1 ? 30 : 20} height="20" rx="7"
                 fill="white" stroke={blue} strokeWidth="1.5"/>
@@ -253,11 +281,28 @@ export function useAreaEditor({ project, walls, selected, select, update, active
             </g>}
           </g>
         })}
+        {selection?.kind === 'edge' && <g pointerEvents="none" transform={at(selection.point,px)+' rotate('+(-rotationDeg)+')'}>
+          <circle r="11" fill={blue} stroke="white" strokeWidth="2"/>
+          <Plus x="-8" y="-8" size={16} color="white"/>
+        </g>}
         {flexible && chosen.points.map((p,i) => <g key={i} data-area-vertex={i} transform={at(p,px)}
-          className="area-handle" onPointerDown={e => begin(e,chosen,i)}>
+          role={polygon ? 'button' : undefined} aria-label={polygon ? (i+1)+'. csúcs' : undefined}
+          aria-pressed={polygon && selection?.kind === 'vertex' && selection.index === i} tabIndex={polygon ? 0 : undefined}
+          onKeyDown={e => {
+            if (!polygon) return
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault()
+              pick({ kind: 'vertex', index: i })
+            } else if ((e.key === 'Delete' || e.key === 'Backspace') && !e.repeat) {
+              e.preventDefault()
+              editVertex({ kind: 'vertex', index: i })
+            }
+          }} className="area-handle" onPointerDown={e => begin(e,chosen,i)}>
           <circle r="16" fill="transparent"/>
-          <circle r="7" stroke={blue} fill={corner === i ? blue : 'white'} strokeWidth="2.5"/>
+          <circle r="7" stroke={blue} fill="white" strokeWidth="2.5"/>
         </g>)}
+        {selection?.kind === 'vertex' && chosen.points[selection.index] &&
+          <circle transform={at(chosen.points[selection.index],px)} pointerEvents="none" r="9" stroke="white" fill={blue} strokeWidth="2.5"/>}
       </g>}
     </>
   }
@@ -265,20 +310,19 @@ export function useAreaEditor({ project, walls, selected, select, update, active
   const panel = <>
     {measuring && <Suspense fallback={<p role="status">Betöltés…</p>}><AreaDimensions area={chosen} walls={walls} protrusions={protrusions} rotationDeg={rotationDeg}
       apply={applyDimensions} cancel={() => setMeasuring(false)}/></Suspense>}
-    {error && !drawing && <p className="area-alert" role="alert">{error}</p>}
+    {error && !drawing && !(polygon && selection) && <p className="area-alert" role="alert">{error}</p>}
     {drawing ? <section>
       <h3>Sokszög · {draft.points.length} csúcs</h3>
       <span>Érintsd meg a csúcsok helyét az alaprajzon. A lezáráshoz érintsd meg az első csúcsot vagy a Befejezés gombot.</span>
-    </section> : chosen ? <AreaInspector key={chosen.id} area={chosen} corner={corner} change={change}
-      resize={resize} measure={() => setMeasuring(true)}
+    </section> : chosen ? <AreaInspector key={chosen.id} area={chosen} change={change}
+      resize={resize} measure={() => { pick(null); setMeasuring(true) }}
       rotate={() => change({ points: rotateArea(chosen.points,Math.PI/2) })}
-      deleteCorner={deleteCorner}
       remove={() => { update(areas.filter(a => a !== chosen)); select(null) }} done={() => select(null)}/> :
       <AreaList areas={areas} preview={preview} choose={select} rectangle={rectangle}
         measure={() => setMeasuring(true)}
         polygon={() => { select(null); setDraft({ room:project.room, points: [], snap: true }) }}/>}
   </>
-  const toolbar = drawing && <div className="tool-group area-tools">
+  const toolbar = drawing ? <div className="tool-group area-tools">
     {error && <p className="area-alert" role="alert">{error}</p>}
     <button className="icon" title="Illesztés" aria-label="Illesztés" aria-pressed={draft.snap}
       onClick={() => setDraft({ ...draft, snap: !draft.snap })}><Magnet/></button>
@@ -286,6 +330,22 @@ export function useAreaEditor({ project, walls, selected, select, update, active
       onClick={() => { setDraft({ ...draft, points: draft.points.slice(0,-1) }); setError(''); setCursor(null) }}><Undo2/></button>
     <button onClick={() => setDraft(null)}><X/>Mégse</button>
     <button className="primary" disabled={draft.points.length < 3} onClick={finish}><Check/>Befejezés</button>
+  </div> : polygon && selection && <div key={selection.kind} className="tool-group area-tools" role="group" aria-label="Csúcs szerkesztése"
+    onKeyDown={e => { if (e.key === 'Escape') pick(null) }}>
+    {error && <p className="area-alert" role="alert">{error}</p>}
+    {selection.kind === 'edge' ? <>
+      <span>{wallId(selection.index)} él</span>
+      <button className="primary" onClick={() => editVertex(selection)}><Plus/>Csúcs hozzáadása</button>
+    </> : <>
+      <select aria-label="Kijelölt csúcs" value={selection.index}
+        onChange={e => pick({ kind: 'vertex', index: Number(e.target.value) })}>
+        {polygon.points.map((_,i) => <option key={i} value={i}>{i+1}. csúcs</option>)}
+      </select>
+      <button className="delete-vertex" disabled={polygon.points.length <= 3} onClick={() => editVertex(selection)}>
+        <Trash2/>Csúcs törlése
+      </button>
+    </>}
+    <button className="icon" aria-label="Mégse" title="Mégse" onClick={() => pick(null)}><X/></button>
   </div>
   return { panel, layer, overlay, toolbar, editing: !!chosen, drawing }
 }

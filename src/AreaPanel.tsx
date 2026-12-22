@@ -29,10 +29,10 @@ export function AreaList({ areas, preview, choose, rectangle, polygon, measure }
   </section>
 }
 
-export function AreaInspector({ area, corner, change, resize, rotate, deleteCorner, remove, done, measure }: {
-  area: FloorArea; corner: number | null; change: (patch: Partial<FloorArea>) => void
+export function AreaInspector({ area, change, resize, rotate, remove, done, measure }: {
+  area: FloorArea; change: (patch: Partial<FloorArea>) => void
   resize: (width: number, depth: number) => void; rotate: () => void
-  deleteCorner: () => void; remove: () => void; done: () => void; measure: () => void
+  remove: () => void; done: () => void; measure: () => void
 }) {
   const [a,b,,d] = area.points
   const [name,setName] = useState<string | null>(null)
@@ -57,12 +57,8 @@ export function AreaInspector({ area, corner, change, resize, rotate, deleteCorn
       <Measure label="Mélység" mm={Math.round(distance(a,d))} change={h => resize(distance(a,b),h)}/>
     </div>}
     <button className="secondary" onClick={measure}><Ruler/>Élek és szögek</button>
-    {mode === 'free' && area.shape === 'polygon' && <>
-      <span>A csúcsokat húzással mozgathatod. Új csúcshoz érints meg egy élt.</span>
-      <button className="secondary" disabled={corner === null || area.points.length <= 3} onClick={deleteCorner}>
-        <Trash2/>Csúcs törlése
-      </button>
-    </>}
+    {mode === 'free' && area.shape === 'polygon' &&
+      <span>A csúcsokat húzással mozgathatod. Törléshez koppints egy csúcsra, új csúcshoz egy élre. A gombokat az alaprajz alatt találod.</span>}
     {mode !== 'free' && <span>{mode === 'lengths' && area.shape === 'polygon' && area.points.length>3 ?
       'A csúcsok mozgatásakor az élek hossza változatlan marad.' :
       'Az alakzatot egyben mozgathatod és forgathatod. A méreteket számokkal adhatod meg.'}</span>}
@@ -85,7 +81,7 @@ export function AreaInspector({ area, corner, change, resize, rotate, deleteCorn
     </button>
     <div className="area-pair">
       <button className="secondary" onClick={rotate}><RotateCw/>90° forgatás</button>
-      <button className="secondary" onClick={remove}><Trash2/>Törlés</button>
+      <button className="secondary" onClick={remove}><Trash2/>Terület törlése</button>
     </div>
     <button className="primary" onClick={done}><Check/>Kész</button>
   </section>

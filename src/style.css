@@ -87,7 +87,8 @@ nav button[aria-pressed=true],.choices button[aria-pressed=true] { color: var(--
 .tool-group .icon:last-child:before { content: ''; height: 23px; border-left: 1px solid var(--border); position: absolute; left: -5px }
 .hint { color: var(--muted); gap: 7px; font-size: 13px; font-weight: 600 }
 .hint svg:not(:first-child) { margin-left: 13px }
-.expand { position: absolute; right: 16px; top: 16px; height: 45px; width: 45px }
+.view-options { position: absolute; top: 16px; right: 16px; display: flex; gap: 8px }
+.expand { height: 45px; width: 45px }
 .drawing { display: block; width: 100%; height: calc(100% - 135px); margin-top: 78px; touch-action: none }
 .drawing [data-item],.sofa { cursor: grab }
 .drawing [data-item]:active,.sofa:active { cursor: grabbing }
@@ -158,6 +159,12 @@ aside { flex: 0 0 var(--side); width: var(--side); background: white; border-lef
 .switch i:before { content: ''; width: 17px; height: 17px; display: block; border-radius: 50%; background: white }
 .switch[aria-checked=true] i { background: var(--blue) }
 .switch[aria-checked=true] i:before { margin-left: auto }
+.view-options .area-labels {
+  height: 45px; padding: 0 12px; color: #465371; font-size: 13px;
+  background: white; border-radius: 13px; box-shadow: var(--shade); border: 1px solid #dfe4eb;
+}
+.area-labels[aria-checked=true] svg { color: var(--blue) }
+.area-labels > span::first-letter { text-transform: uppercase }
 .field { display: flex; flex-direction: column; gap: 7px; font-size: 13px; font-weight: 700; color: #46536b }
 .field span { position: relative }
 .field svg { position: absolute; right: 10px; top: calc(50% - 9px); pointer-events: none }
@@ -252,6 +259,12 @@ tfoot > tr > * { font-size: 18px; font-weight: 800; padding-block: 18px; border:
   .scroll { padding-inline: 18px }
   .panel-title { padding-left: 18px }
   .materials-list .primary { font-size: 12px }
+}
+@media (max-width: 480px) {
+  .view-options { right: 12px; gap: 6px }
+  .view-options .area-labels { padding-inline: 9px; gap: 7px }
+  .area-labels svg,.area-labels span span { display: none }
+  .room-info span { max-width: calc(100vw - 210px) }
 }
 @media (max-width: 374px) {
   .align-wall { padding-inline: 5px; font-size: 12px }

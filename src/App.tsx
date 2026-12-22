@@ -406,7 +406,7 @@ function Planner({ snapshot, restoreLocal, leave, persist }: {
                 <button className="icon" aria-label="Nézet alaphelyzetbe" onClick={() => controls.current?.reset()}><Maximize/></button>
               </div>
               <span className="hint"><Orbit/>Forgatás <Hand/>Mozgatás</span>
-            </> : editor.drawing ? editor.toolbar : <>
+            </> : editor.toolbar && !aligning ? editor.toolbar : <>
               <PlanControls angle={rotationDeg} orientation={orientation} walls={walls} change={changePlan}
                 aligning={aligning} toggle={() => setAligning(!aligning)}/>
               {!preview && !aligning && <span className="hint"><Move/>
@@ -417,7 +417,11 @@ function Planner({ snapshot, restoreLocal, leave, persist }: {
             </>}
           </div>
         </>}
-        {!panel && <button className="icon expand" aria-label="Oldalsáv megnyitása" onClick={() => setPanel(true)}><PanelRightOpen/></button>}
+        <div className="view-options">
+          {(view === 'plan' || view === '3d') &&
+            <AreaLabels display={project.display} update={display => setProject({ ...project, display })}/>}
+          {!panel && <button className="icon expand" aria-label="Oldalsáv megnyitása" onClick={() => setPanel(true)}><PanelRightOpen/></button>}
+        </div>
       </div>
       {panel && <aside>
         <div className="panel-title">
@@ -441,7 +445,6 @@ function Planner({ snapshot, restoreLocal, leave, persist }: {
             {!editor.editing&&!editor.drawing&&selected!=='couch'&&<Furnish project={project} item={item} preview={preview}
               hits={hits} select={id=>openings.some(o=>o.id===id)?inspectOpening(id):select(id)} add={addDecor} shop={setShop}/>}
             {editor.panel}
-            {!editor.editing&&!editor.drawing&&<AreaLabels display={project.display} update={display=>setProject({...project,display})}/>}
             {!editor.editing && !editor.drawing && <PlanPanel project={project} walls={walls} item={item} preview={preview} select={select}
               toggleSofa={() => {
                 if (!couch.removed && selected === 'couch') select(null)

@@ -53,10 +53,13 @@ A kiugráshoz nem rögzíthető bútor. Ha másik kiugrással, bútorral, kanap�
 Az **Alaprajz → Területek** alatt például a konyhasarkot jelölheted meg. Adj nevet a területnek, válassz színt a palettáról, vagy állíts be egyéni színt. A felirat mellett a terület nagysága is megjelenik.
 
 - A **Téglalap** méreteit centiméterben vagy a sarokpontok húzásával állíthatod be.
-- A **Sokszög** csúcsait érintéssel jelölheted ki. A rajzot az első csúcs megérintésével vagy a **Befejezés** gombbal zárhatod le. Az élek nem keresztezhetik egymást. Később egy él megérintésével új csúcsot adhatsz hozzá. A kijelölt csúcsot mozgathatod vagy törölheted, ha legalább három csúcs megmarad.
+- A **Sokszög** csúcsait érintéssel jelölheted ki. A rajzot az első csúcs megérintésével vagy a **Befejezés** gombbal zárhatod le. Az élek nem keresztezhetik egymást.
+- **Szabad** módban koppints egy élre az új csúcs helyének előnézetéhez, majd az alaprajz alatt válaszd a **Csúcs hozzáadása** gombot. Az X gombbal elvetheted az előnézetet.
+- Törléshez koppints a sokszög egyik csúcsára, majd válaszd a **Csúcs törlése** gombot. A közeli csúcsok között a sorszámuk alapján is választhatsz. A billentyűzettel kijelölt csúcsot a Delete vagy a Backspace billentyűvel is törölheted. Legalább három csúcsnak meg kell maradnia.
 - Mindkét alakzatot mozgathatod és forgathatod. Az **Illesztés** segít a falakhoz, kiugrásokhoz és más területekhez igazítani az alakzatot. A jelölések átfedhetik egymást és a bútorokat. A bútor alatt lévő területet az oldalsávban is kijelölheted.
 - A szoba átméretezésekor a terület helye és mérete minden szerkesztési módban arányosan változik. A két méretarány közül a kisebbik érvényes mindkét irányban, így az alakzat megőrzi a szögeit.
-- A **Területfeliratok** kapcsoló egyszerre érvényes az alaprajzra és a 3D nézetre. A tárgyak eltakarhatják a feliratokat. A szerkesztett terület felirata és fogantyúi a tárgyak felett maradnak. Felülnézetben a jelölés a berendezést is színezi, térben a padlót és a szőnyegeket.
+- A jobb felső **Területfeliratok** kapcsolóval (telefonon **Feliratok**) egyszerre rejtheted el az összes terület nevét és méretét az alaprajzon és a 3D nézetben. Ez a kijelölt területre is érvényes. A színezés és a szerkesztőfogantyúk megmaradnak.
+- A tárgyak eltakarhatják a bekapcsolt feliratokat. A szerkesztett terület felirata és fogantyúi a tárgyak felett maradnak. Felülnézetben a jelölés a berendezést is színezi, térben a padlót és a szőnyegeket.
 - A **3D → Területek megjelenítése** kapcsolóval elrejtheted a színezést és a feliratokat a térbeli nézetben. A területek és a falkiugrások kimaradnak az anyaglistából.
 
 ### Pontos méretek

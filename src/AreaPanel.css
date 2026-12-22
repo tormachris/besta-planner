@@ -15,6 +15,9 @@
 .area-tools { position: relative; margin: auto; max-width: 100% }
 .area-tools button[aria-pressed=true] { color: var(--blue); background: #eaf0ff }
 .area-tools button:not(.icon) { min-height: 40px; padding-inline: 12px }
+.area-tools .delete-vertex { background: #fff0f2; color: #b72436; white-space: nowrap }
+.area-tools select { height: 40px; padding: 0 6px; border: 0; background: var(--soft); border-radius: 9px; margin-right: 4px }
+.area-tools > span { padding-inline: 8px }
 .area-tools .area-alert { position: absolute; bottom: calc(100% + 8px); background: white; padding: 8px 12px; box-shadow: var(--shade); border-radius: 9px }
 @media (max-width: 420px) {
   .area-tools button:not(.icon) { padding-inline: 9px }
