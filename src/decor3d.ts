@@ -1,4 +1,6 @@
 import * as THREE from 'three'
+import { lampFor } from './lamps'
+import { makeLamp } from './lamps3d'
 import { tvSize, type PlacedDecor } from './decor'
 import { Piece } from './furniture3d'
 import { collisionRed, Materials } from './materials3d'
@@ -236,6 +238,7 @@ function beanbag(piece: Piece, palette: Materials, { product, w, h, d }: PlacedD
 export function makeDecor(p: PlacedDecor, palette: Materials, red: boolean) {
   const piece = new Piece()
   switch (p.item.kind) {
+    case 'lamp': return makeLamp(lampFor(p.item.lampId)!,palette,red,p.item.on!==false)
     case 'tv': television(piece, palette, p, red); break
     case 'table': table(piece, palette, p, red); break
     case 'chair': chair(piece, palette, red); break
@@ -258,6 +261,7 @@ export function makeDecor(p: PlacedDecor, palette: Materials, red: boolean) {
 }
 
 export function decorKey(p: PlacedDecor, red: boolean) {
+  if (p.item.kind === 'lamp') return JSON.stringify(['lamp',p.item.lampId,p.item.on!==false,red])
   const { kind, wallId } = p.item
   return JSON.stringify([kind, !!wallId, p.w, p.d, p.h,
     p.product?.model, p.product?.rgb, p.product?.accent, twoTone(p.product), red])

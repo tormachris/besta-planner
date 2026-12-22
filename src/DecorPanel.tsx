@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { Armchair, ChevronDown, Copy, Crosshair, Layers, Link2, Magnet, Plus, RotateCw, Speaker, Table2, Trash2, Tv, Unlink, Wallpaper } from 'lucide-react'
+import { Armchair, ChevronDown, Copy, Crosshair, LampDesk, Layers, Lightbulb, Link2, Magnet, Plus, RotateCw, Speaker, Table2, Trash2, Tv, Unlink, Wallpaper } from 'lucide-react'
 import { cm, ft } from './catalog'
 import { Choices, titleOf } from './Inspector'
 import { Measure } from './OpeningInspector'
 import { openingTitle } from './openings'
-import { decorName, names, onTop, remount, supportFits, tvSize, type PlacedDecor } from './decor'
+import { decorName, isAvailable, names, onTop, remount, supportFits, contactPatch, tvSize, type PlacedDecor } from './decor'
+import { lampFor } from './lamps'
 import { normalise } from './planGeometry'
 import { products } from './products'
 import type { Decor, DecorKind, Item, Project, Wall } from './types'
@@ -21,7 +22,7 @@ function RoomContents({project,select,hits}:{project:Project;select:(id:string)=
   const count=objects.length+decor.length+(project.couch.removed?0:1)+(room.openings?.length??0)+(room.protrusions?.length??0)+(room.areas?.length??0)
   const rows=expanded?[
     ...objects.map(o=>[o.id,'BESTÅ',surfaceName(o)]),
-    ...decor.map(o=>[o.id,o.kind==='tv'||o.kind.startsWith('s')?'Házimozi':o.kind==='table'||o.kind==='chair'?'Étkező':'Textíliák',
+    ...decor.map(o=>[o.id,o.kind==='lamp'?'Világítás':o.kind==='tv'||o.kind.startsWith('s')?'Házimozi':o.kind==='table'||o.kind==='chair'?'Étkező':'Textíliák',
       decorName(o)+(o.wallId?' · '+o.wallId+' fal':'')]),
     ...(!project.couch.removed?[['couch','Ülőbútorok','Apollo L sarokkanapé']]:[]),
     ...room.openings?.map(o=>[o.id,'Nyílászárók',o.wallId+' fal · '+openingTitle(o)])??[],
@@ -42,6 +43,7 @@ export function OnSurface({item,add}:{item:Item;add:Add}) {
     <h3>Elhelyezés a tetején</h3>
     <div className="furnish-grid">
       <button onClick={()=>add('tv',item)}><Tv/>OLED TV</button>
+      <button onClick={()=>add('lamp',item)}><LampDesk/>Asztali lámpa</button>
       {(['s801','s81'] as const).map(k=><button key={k} onClick={()=>add(k,item)}><Speaker/>{names[k]}</button>)}
     </div>
   </section>
@@ -60,6 +62,7 @@ export function Furnish({project,item,preview,select,add,shop,hits}:{
         <button aria-expanded={group==='dining'} onClick={()=>toggle(group==='dining'?undefined:'dining')}><Table2/>Étkező</button>
         <button disabled={!products.some(p=>!p.model&&p.available)} onClick={()=>shop('rug')}><Wallpaper/>Szőnyegek</button>
         <button disabled={!products.some(p=>p.model&&p.available)} onClick={()=>shop('beanbag')}><Armchair/>Babzsákok</button>
+        <button onClick={()=>add('lamp',item)}><Lightbulb/>Lámpák</button>
       </div>
       {group==='audio'&&<>
         {equipment.map(kind=><button className="add-object" key={kind} disabled={onTop(kind)&&!project.objects.length}
@@ -97,6 +100,8 @@ export function DecorInspector({p,project,walls,change,duplicate,remove,chairs,s
   chairs:()=>void;shop:(kind:Collection)=>void;red:boolean
 }) {
   const {item:o,product,w,d,h}=p
+  const lamp=lampFor(o.lampId)
+  const base=contactPatch(o)
   const [right,setRight]=useState(false)
   const [centre,setCentre]=useState(false)
   const patch=(changes:Partial<Decor>)=>change({...o,...changes})
@@ -106,12 +111,19 @@ export function DecorInspector({p,project,walls,change,duplicate,remove,chairs,s
   const linked=project.decor?.some(c=>c.tableId===o.id)
   return <>
     <section className="actions">
-      <button className="secondary" disabled={product?.available===false} onClick={duplicate}><Copy/>Másolat</button>
+      <button className="secondary" disabled={!isAvailable(o)} onClick={duplicate}><Copy/>Másolat</button>
       <button className="secondary" onClick={remove}><Trash2/>Törlés</button>
     </section>
     <section className="opening-controls">
       {red&&<strong className="conflict" role="status">{!supportFits(o,project.objects)?'Nem fér el a bútor tetején.':'Ütközik vagy túlnyúlik a szobán.'}</strong>}
       <span>{cm(w)} × {cm(d)} × {cm(h)} cm</span>
+      {lamp&&<>
+        <button className="switch" role="switch" aria-checked={o.on!==false} onClick={()=>patch({on:o.on===false})}>
+          <Lightbulb/>Bekapcsolva<i/>
+        </button>
+        {lamp.mount!=='ceiling'&&<span>IKEA · {lamp.colorName} · {lamp.available?ft(lamp.priceHuf):'Nincs készleten'}</span>}
+        {lamp.source && <a href={lamp.source} target="_blank" rel="noopener noreferrer">{lamp.mount==='ceiling'?'Termékoldal':lamp.articleNumber}</a>}
+      </>}
       {product&&<>
         <h3>{product.color} · {product.material}</h3>
         <span>{product.store} · {product.available?ft(product.priceHuf):'Nincs készleten'}</span>
@@ -134,15 +146,15 @@ export function DecorInspector({p,project,walls,change,duplicate,remove,chairs,s
             onClick={()=>resizeTV(i)}>{i}″</button>)}
         </div>
       </>}
-      {(o.kind==='tv'||onTop(o.kind))&&<label className="field">Elhelyezés
+      {(o.kind==='tv'||onTop(o.kind)||lamp?.mount==='table')&&<label className="field">Elhelyezés
         <span><select aria-label="Elhelyezés" value={o.wallId?'wall/'+o.wallId:o.supportId?'top/'+o.supportId:'floor'}
           onChange={e=>{
             const key=e.target.value
             const support=project.objects.find(obj=>'top/'+obj.id===key)
             change(remount(p,walls.find(w=>support?w.id===support.wallId:'wall/'+w.id===key),support,project.objects))
           }}>
-          {o.kind==='tv'&&<><option value="floor">Padló</option>
-            {walls.map(w=><option key={w.id} value={'wall/'+w.id}>{w.id} fal</option>)}</>}
+          {!onTop(o.kind)&&<option value="floor">Padló</option>}
+          {o.kind==='tv'&&walls.map(w=><option key={w.id} value={'wall/'+w.id}>{w.id} fal</option>)}
           {project.objects.map(obj=><option key={obj.id} value={'top/'+obj.id}>{surfaceName(obj)}</option>)}
         </select><ChevronDown/></span>
       </label>}
@@ -159,7 +171,7 @@ export function DecorInspector({p,project,walls,change,duplicate,remove,chairs,s
           <NumberInput label="Y" unit="cm" value={o.y/10} change={n=>patch({y:n*10})}/>
         </div>
         {o.supportId&&<>
-          <button className="secondary" onClick={()=>patch({x:0,y:0})}><Crosshair/>Középre</button>
+          <button className="secondary" onClick={()=>patch({x:-base.x,y:-base.y})}><Crosshair/>Középre</button>
           <button className="switch" role="switch" aria-checked={o.snap!==false} onClick={()=>patch({snap:o.snap===false})}>
             <Magnet/>Illesztés<i/>
           </button>

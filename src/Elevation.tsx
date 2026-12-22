@@ -5,6 +5,8 @@ import { dimensions, shelfHeights } from './model'
 import { snapItem } from './geometry'
 import { openingTitle, snapOpening } from './openings'
 import { OpeningFace, OpeningMaterials } from './OpeningDrawing'
+import { KitchenElevation } from './KitchenPlan'
+import type { Kitchens } from './kitchenLayouts'
 import { decorName, direction, dragDecor, type PlacedDecor, rotatePoint } from './decor'
 import { DecorFace } from './DecorDrawing'
 import type { Decor, Item, Opening, Point, Project, Protrusion, Section, Unit, Wall } from './types'
@@ -90,12 +92,12 @@ const limit = (k: number) => Math.min(7, Math.max(.45, k))
 const origin = { zoom: 1, x: 0, y: 0 }
 
 type Props = {
-  placed:PlacedDecor[]; project: Project; wall: Wall; walls:Wall[]; onDecor:(d:Decor)=>void; colliding: Set<string>; selected: string | null
+  kitchens:Kitchens; placed:PlacedDecor[]; project: Project; wall: Wall; walls:Wall[]; onDecor:(d:Decor)=>void; colliding: Set<string>; selected: string | null
   onSelect: (id: string | null) => void; onChange: (item: Item) => void
   onOpeningChange: (opening: Opening) => void; onProtrusionChange: (p: Protrusion) => void; preview: boolean
 }
 
-export function Elevation({ placed, project, wall, walls, onDecor, colliding, selected, onSelect, onChange, onOpeningChange, onProtrusionChange, preview }: Props) {
+export function Elevation({ kitchens, placed, project, wall, walls, onDecor, colliding, selected, onSelect, onChange, onOpeningChange, onProtrusionChange, preview }: Props) {
   const [camera, setCamera] = useState<Camera>(origin)
   const pointers = useRef(new Map<number, Point>()).current
   const w = wall.lengthMm, h = project.room.ceilingHeightMm
@@ -179,6 +181,10 @@ export function Elevation({ placed, project, wall, walls, onDecor, colliding, se
       <g transform={`translate(${camera.x} ${camera.y}) scale(${camera.zoom})`}>
         <rect width={w} height={h} fill={project.display.wallColor} stroke="#8e938f" strokeWidth="6"/>
         <rect width={w} y={h} height="65" fill={project.display.floorColor} stroke="#9e8d75" strokeWidth="5"/>
+        <g transform={`translate(0 ${h})`} pointerEvents="none">
+          {[...kitchens].map(([id,kitchen]) =>
+            <KitchenElevation key={id} kitchen={kitchen} wall={wall} red={colliding.has(id)}/>)}
+        </g>
         {items.map(item => {
           const opening = item.kind === 'door' || item.kind === 'window'
           const bump = item.kind === 'protrusion'

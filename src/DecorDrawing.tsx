@@ -1,5 +1,7 @@
 import { memo, useId, type PointerEvent } from 'react'
 import { decorName, tvSize, type PlacedDecor } from './decor'
+import { centrisSpots, lampFor, type Lamp } from './lamps'
+import { lightHeight, spotReach } from './lighting'
 import type { Product } from './types'
 
 export function Textile({ product:p,w,d }: {product:Product;w:number;d:number}) {
@@ -21,12 +23,61 @@ export function Textile({ product:p,w,d }: {product:Product;w:number;d:number}) 
   </>
 }
 
+export function LampBeams({p,px}:{p:PlacedDecor;px:number}) {
+  const height = lightHeight(p.item, p.bottom)
+  const radius = spotReach(height)
+  return <g data-beams={p.item.id} pointerEvents="none" transform={`translate(${p.x} ${p.y}) rotate(${p.rotationDeg})`}
+    fill="#fcb93b" fillOpacity=".18" stroke="#dc900c" strokeOpacity=".8" strokeWidth={px} strokeDasharray={px*4}>
+    {p.item.lampId === 'centris' ? centrisSpots.map(({x,dx,dz}) => {
+      const cx=x+dx*height, cy=dz*height
+      return <g key={x}>
+        <line x1={x} x2={cx} y2={cy}/>
+        <circle cx={cx} cy={cy} r={radius}/>
+      </g>
+    }) : <circle r={Math.max(p.w/2, radius)}/>}
+  </g>
+}
+
+function LampSymbol({lamp,px,ink,on,red,selected}:{
+  lamp:Lamp; px:number; ink:string; on:boolean; red:boolean; selected:boolean
+}) {
+  const {w,d,model,baseZ,baseMm,rgb}=lamp
+  const glow = on ? '#ffc03b' : '#f1f0eb'
+  const hitW = Math.max(w,32*px), hitD = Math.max(d,32*px)
+  return <g stroke={ink} strokeWidth={px} fill={glow}>
+    <rect x={-hitW/2} y={-hitD/2} width={hitW} height={hitD} fill="transparent" stroke="none"/>
+    {model==='centris' ? <>
+      <rect x={-w/2} y={-d/2} width={w} height={d} rx="10" fill={rgb}/>
+      <rect x="-386" y="-38" width="516" height="76" rx="8"/>
+      {centrisSpots.map(({x})=><circle key={x} cx={x} r="30" strokeWidth={px*.6}/>)}
+    </> : model==='paranday' ? <>
+      <rect x="-97" y="-56" width="194" height="112" fill={rgb}/>
+      {[-1,1].map(side=><g key={side} fill="none" transform={`translate(${side*107.5} 0)`}>
+        <rect x="-146" y="-146" width="292" height="292" strokeWidth={18+px*1.6}/>
+        <rect x="-146" y="-146" width="292" height="292" stroke={glow} strokeWidth={Math.max(14,px)}/>
+      </g>)}
+    </> : baseZ ? <>
+      <circle cy={baseZ} r={baseMm/2} fill={rgb}/>
+      <line y1={baseZ} y2={d/2-36} strokeWidth={px*2}/>
+      <circle cy={model==='tagarp' ? baseZ : d/2-w/2} r={w/2}/>
+      {model==='tagarp' && <circle cy="146" r="44"/>}
+    </> : <>
+      <circle r={w/2} fill={on ? glow : rgb}/>
+      <circle r={w*.18} fill={model==='varmblixt' ? '#fff' : on ? '#fff5cd' : '#bec3c9'}/>
+    </>}
+    {(red || selected) && <rect x={-w/2} y={-d/2} width={w} height={d} rx={lamp.shape==='round' ? w/2 : 8}
+      fill={red?'#fb485388':'none'} strokeWidth={px*(selected?3:1)}/>}
+  </g>
+}
+
 const Footprint=memo(function Footprint(p:Pick<PlacedDecor,'item'|'w'|'d'|'product'>&{
   px:number;red:boolean;selected:boolean
 }) {
   const {px,red,selected}=p
   const {item,w,d,product}=p
   const ink=red?'#bf172d':selected?'#315ce8':'#354357'
+  if(item.kind==='lamp') return <LampSymbol lamp={lampFor(item.lampId)!} px={px} ink={ink}
+    on={item.on!==false} red={red} selected={selected}/>
   const tv=item.kind==='tv'&&tvSize(item.inches!,!!item.wallId)
   const round=product&&product.shape!=='rect'
   return <g transform={`translate(${-w/2} ${-d/2})`} stroke={ink} strokeWidth={px}>
@@ -78,6 +129,26 @@ export function DecorPlan({p,px,red,selected,preview,start,select}:{
 
 export function DecorFace({p}:{p:PlacedDecor}) {
   const {item,w,h}=p
+  if (item.kind==='lamp') {
+    const {model,baseMm,rgb,emitterY}=lampFor(item.lampId)!
+    const glow=item.on!==false?'#ffd478':'#f3f0e9'
+    const shade=(h-emitterY)*2
+    return <g stroke="#3d434a" strokeWidth="5" strokeLinejoin="round" fill={glow}>
+      {model==='fado' ? <ellipse cx={w/2} cy={h/2} rx={w/2} ry={h/2}/> :
+        model==='varmblixt' ? <rect width={w} height={h} rx={h/2} fill={item.on!==false ? '#ff9f3c' : rgb}/> :
+        model==='taernaby' ? <>
+          <rect x="28" width={w-56} height={h-62} rx="34"/>
+          <rect width={w} y={h-90} height="90" rx="20" fill={rgb}/>
+        </> : <>
+          <rect x={(w-baseMm)/2} y={h-15} width={baseMm} height="15" rx="6" fill={rgb}/>
+          <rect x={w/2-8} y={shade*.6} width="16" height={h-shade*.6-15} fill={rgb}/>
+          {model==='dejsa'||model==='blasverk' ? <>
+            <rect x={w/2-baseMm/4} y={shade*.6} width={baseMm/2} height={h-shade*.6-15} fill={rgb}/>
+            <rect width={w} height={shade} rx={shade*.45}/>
+          </> : <path d={`M${w*.18} 0H${w*.82}L${w} ${shade}H0Z`}/>}
+        </>}
+    </g>
+  }
   if(item.kind==='tv'){
     const {panelH,standH,standW}=tvSize(item.inches!,!!item.wallId)
     return <>

@@ -26,7 +26,6 @@ function lightScene(scene: THREE.Scene, renderer: THREE.WebGLRenderer) {
   studio.dispose()
   generator.dispose()
   scene.environment = reflections.texture
-  scene.environmentIntensity = .32
 
   const sun = new THREE.DirectionalLight('#fff9f0', 1.62)
   sun.castShadow = true
@@ -35,9 +34,18 @@ function lightScene(scene: THREE.Scene, renderer: THREE.WebGLRenderer) {
   shadow.bias = -.00012
   shadow.normalBias = 2
   shadow.radius = 4
-  scene.add(sun, sun.target, new THREE.HemisphereLight('#f4f8ff', '#e3dcd4', 1.31))
+  const sky=new THREE.HemisphereLight('#f4f8ff', '#e3dcd4')
+  scene.add(sun,sun.target,sky)
   return {
     reflections,
+    setNight(night:boolean) {
+      scene.environmentIntensity=night ? .036 : .27
+      sun.color.set(night ? '#91afff' : '#fff9f0')
+      sun.intensity=night ? .12 : 1.42
+      sky.intensity=night ? .17 : 1.14
+      sky.color.set(night ? '#82a6ed' : '#f4f8ff')
+      sky.groundColor.set(night ? '#827c9c' : '#e3dcd4')
+    },
     fit(centre: THREE.Vector3, radius: number) {
       sun.target.position.copy(centre)
       sun.position.set(.52, 1, .76).multiplyScalar(radius * 2).add(centre)
@@ -88,7 +96,8 @@ function mount(host: HTMLDivElement) {
   if (!context) return null
   host.appendChild(canvas)
   const renderer = new THREE.WebGLRenderer({ canvas, context, antialias: true, alpha: true })
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+  const pixelRatio=Math.min(window.devicePixelRatio,2)
+  renderer.setPixelRatio(pixelRatio)
   renderer.toneMapping = THREE.NeutralToneMapping
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = THREE.PCFShadowMap
@@ -131,14 +140,35 @@ function mount(host: HTMLDivElement) {
     orbitDrawn = false
     if (visible && !frame) frame = requestAnimationFrame(render)
   }
-  controls.addEventListener('change', schedule)
+  let pendingRestore=0, lastMotion=-Infinity
+  function restoreResolution() {
+    clearTimeout(pendingRestore)
+    pendingRestore=0
+    lastMotion=-Infinity
+    if (renderer.getPixelRatio()!==pixelRatio) {
+      renderer.setPixelRatio(pixelRatio)
+      orbitDrawn=false
+      schedule()
+    }
+  }
+  function motion() {
+    const now=performance.now()
+    if (visible && (pendingRestore || now-lastMotion<100)) {
+      if (!pendingRestore) renderer.setPixelRatio(Math.min(pixelRatio,.9))
+      clearTimeout(pendingRestore)
+      pendingRestore=window.setTimeout(restoreResolution,180)
+    }
+    lastMotion=now
+    schedule()
+  }
+  controls.addEventListener('change', () => moved ? motion() : schedule())
   controls.addEventListener('start', () => { moved = true })
 
   const updatePose = () => {
     if (!walk) return
     applyWalkPose(visitor, walk.getPose())
     mark.visible = false
-    schedule()
+    motion()
   }
 
   function setWalk(next?: WalkBridge) {
@@ -200,6 +230,7 @@ function mount(host: HTMLDivElement) {
       visible = view.visible
       if (!visible) {
         setWalk()
+        restoreResolution()
         cancelAnimationFrame(frame)
         frame = 0
         return
@@ -215,6 +246,10 @@ function mount(host: HTMLDivElement) {
         camera.updateProjectionMatrix()
         visitor.updateProjectionMatrix()
         controls.maxDistance = radius * 50
+      }
+      if (!display || display.night!==project.display.night) {
+        light.setNight(!!project.display.night)
+        backing.set(project.display.night?'#181e32':'#a69f96')
       }
       if (edited) renderer.shadowMap.needsUpdate = true
       const face = newRoom || activeWall !== view.activeWall
@@ -254,6 +289,7 @@ function mount(host: HTMLDivElement) {
     dispose() {
       visible = false
       setWalk()
+      clearTimeout(pendingRestore)
       observer.disconnect()
       canvas.removeEventListener('webglcontextrestored', schedule)
       cancelAnimationFrame(frame)

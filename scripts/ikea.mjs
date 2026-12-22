@@ -3,18 +3,20 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { inspect, discoverRugs } from './ikea-page.mjs'
 
-const catalogFile = 'src/catalog.json', rugsFile = 'src/stock/ikea.json'
+const catalogFile = 'src/catalog.json', rugsFile = 'src/stock/ikea.json', lampsFile = 'src/stock/lamps.json'
 const stamp = new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Budapest'}).format(new Date())
 const read = async file => JSON.parse(await readFile(file,'utf8'))
 const write = (file, data) => writeFile(file,JSON.stringify(data,null,2)+'\n')
 
 async function refresh() {
   const writeChanges = process.argv.includes('--write')
-  const [catalog,rugs] = await Promise.all([read(catalogFile),read(rugsFile)])
+  const lampsOnly = process.argv.includes('--lamps')
+  const [catalog,rugs,lamps] = await Promise.all([read(catalogFile),read(rugsFile),read(lampsFile)])
   const parts = Object.values(catalog).flat().filter(p => p.articleNumber)
-  const items = [...parts,...rugs]
-  const ids = new Set(items.map(item => item.articleNumber))
-  if (!parts.length || !rugs.length || ids.size !== items.length) throw Error('Invalid IKEA catalogue')
+  const all = [...parts,...rugs,...lamps]
+  const ids = new Set(all.map(item => item.articleNumber))
+  if (!parts.length || !rugs.length || !lamps.length || ids.size !== all.length) throw Error('Invalid IKEA catalogue')
+  const items = lampsOnly ? lamps : all
   const changes = [], failed = []
   const bySource = new Map(items.map(item => [item.source,item]))
   if (bySource.size !== items.length) throw Error('Duplicate product links')
@@ -45,14 +47,14 @@ async function refresh() {
     restocked:changes.filter(c => c.after.available && !c.before.available).length,unavailable:shortages,
     errors:failed.length,candidates:candidates.length,report})
   if (failed.length || visited.size !== items.length || shortages > items.length/3 ||
-      !rugs.some(r => r.available) || !parts.some(p => p.available))
+      !lamps.some(l => l.available) || (!lampsOnly && (!rugs.some(r => r.available) || !parts.some(p => p.available))))
     throw Error('Review stock results. Previous IKEA catalogue unchanged.')
   if (!writeChanges) return
   catalog.catalogVersion = stamp
-  await write(catalogFile+'.tmp',catalog)
-  await write(rugsFile+'.tmp',rugs)
-  await rename(catalogFile+'.tmp',catalogFile)
-  await rename(rugsFile+'.tmp',rugsFile)
+  const updates = [[lampsFile,lamps]]
+  if (!lampsOnly) updates.push([catalogFile,catalog], [rugsFile,rugs])
+  for (const [file, data] of updates) await write(file+'.tmp',data)
+  for (const [file] of updates) await rename(file+'.tmp',file)
 }
 
 refresh().catch(error => { console.error(error.message); process.exitCode = 1 })

@@ -89,6 +89,7 @@ export function makeOpening(opening: Opening, palette: Materials, red: boolean, 
   group.position.set(opening.offsetMm, opening.bottomMm, 0)
   if (glazed) {
     const outside = daylight(opening)
+    outside.userData.sky = true
     outside.position.set(w / 2, h / 2, -thickness)
     outside.scale.set(1 / scale, 1 / scale, 1)
     group.add(outside)

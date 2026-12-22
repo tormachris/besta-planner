@@ -1,14 +1,17 @@
 import { article } from './catalog'
 import { dimensions, newId } from './model'
 import { productFor, sku } from './products'
+import { lampFor } from './lamps'
 import type { Decor, DecorKind, Item, Point, Product, Project, Wall } from './types'
 
 export const names:Record<DecorKind,string> = {
   tv:'OLED TV', s809:'Jamo S 809', s801:'Jamo S 801', s81:'Jamo S 81 CEN', s810:'Jamo S 810 SUB',
-  table:'Novel étkezőasztal', chair:'Dieter Knoll karosszék', rug:'Szőnyeg', beanbag:'Babzsákfotel',
+  table:'Novel étkezőasztal', chair:'Dieter Knoll karosszék', rug:'Szőnyeg', beanbag:'Babzsákfotel', lamp:'Lámpa',
 }
+export const isCeiling = (item:Decor) => item.kind==='lamp' && lampFor(item.lampId)?.mount==='ceiling'
+export const isAvailable = (item:Decor) => item.kind==='lamp' ? lampFor(item.lampId)?.available===true : productFor(item.sku)?.available!==false
 export const onTop = (kind:DecorKind) => kind==='s801' || kind==='s81'
-export const decorName = (item:Decor) => productFor(item.sku)?.nameHu ?? (item.kind==='tv' ? item.inches+'″ OLED TV' : names[item.kind])
+export const decorName = (item:Decor) => lampFor(item.lampId)?.nameHu ?? productFor(item.sku)?.nameHu ?? (item.kind==='tv' ? item.inches+'″ OLED TV' : names[item.kind])
 const radians = Math.PI/180
 export const direction = (w:Wall) => Math.atan2(w.end.y-w.start.y,w.end.x-w.start.x)/radians
 export function rotatePoint(x:number,y:number,deg:number) {
@@ -41,6 +44,10 @@ export function decorSize(item:Decor) {
     case 's81': return {w:435,d:220,h:184}
     case 'table': return {w:item.extended?1300:900,d:900,h:760}
     case 'chair': return {w:640,d:630,h:860}
+    case 'lamp': {
+      const { w,d,h } = lampFor(item.lampId)!
+      return { w,d,h }
+    }
     default: {
       const {w,d,h}=productFor(item.sku!)!
       return {w,d,h}
@@ -57,7 +64,8 @@ export function placedDecor(project:Project,walls:Wall[]):PlacedDecor[] {
     const support=item.supportId && project.objects.find(o=>o.id===item.supportId)
     const size=decorSize(item)
     const place={item,...size,product:productFor(item.sku)}
-    if (!support && !item.wallId) return {...place,x:item.x,y:item.y,rotationDeg:item.rotationDeg,bottom:0}
+    if (!support && !item.wallId) return {...place,x:item.x,y:item.y,rotationDeg:item.rotationDeg,
+      bottom:isCeiling(item) ? project.room.ceilingHeightMm-size.h : 0}
     const wall=walls.find(w=>w.id===(support?support.wallId:item.wallId))!
     const surface=support && supportTop(support,project.objects)
     const angle=direction(wall)
@@ -65,8 +73,8 @@ export function placedDecor(project:Project,walls:Wall[]):PlacedDecor[] {
       bottom:surface?surface.bottom:item.y,rotationDeg:angle+item.rotationDeg}
   })
 }
-export function outline(p:PlacedDecor,w=p.w,d=p.d,x=0,y=0) {
-  if (p.product && p.product.shape!=='rect') {
+export function outline(p:PlacedDecor,w=p.w,d=p.d,x=0,y=0,rounded=true) {
+  if (rounded && ((p.product && p.product.shape!=='rect') || lampFor(p.item.lampId)?.shape==='round')) {
     return Array.from({length:24},(_,i)=>localPoint(p,Math.cos(i*Math.PI/12)*w/2,Math.sin(i*Math.PI/12)*d/2))
   }
   return [[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>localPoint(p,x+i*w/2,y+j*d/2))
@@ -102,18 +110,26 @@ export function solids(p:PlacedDecor) {
   return parts
 }
 export function touchSize(item:Decor) {
+  const lamp=lampFor(item.lampId)
+  if (lamp) return {w:lamp.baseMm,d:lamp.baseMm}
   const size=decorSize(item)
   const footprint=item.kind==='tv' && !item.wallId?tvSize(item.inches!,false):null
   const w=footprint?.standW??size.w, d=footprint?.standD??size.d
   const c=Math.abs(Math.cos(item.rotationDeg*radians)),s=Math.abs(Math.sin(item.rotationDeg*radians))
   return { w:w*c+d*s,d:w*s+d*c }
 }
+
+export function contactPatch(item:Decor) {
+  const offset=lampFor(item.lampId)?.baseZ
+  const centre=offset ? rotatePoint(0,offset,item.rotationDeg) : {x:0,y:0}
+  return {...centre,...touchSize(item)}
+}
 export function supportFits(item:Decor, objects:Item[]) {
   if (!item.supportId) return true
   const o=objects.find(o=>o.id===item.supportId)
   if (!o) return false
-  const top=supportTop(o,objects), footprint=touchSize(item)
-  return 2*Math.abs(item.x)+footprint.w<=top.w+.001 && 2*Math.abs(item.y)+footprint.d<=top.d+.001
+  const top=supportTop(o,objects), footprint=contactPatch(item)
+  return 2*Math.abs(item.x+footprint.x)+footprint.w<=top.w+.001 && 2*Math.abs(item.y+footprint.y)+footprint.d<=top.d+.001
 }
 export function newDecor(kind:DecorKind,walls:Wall[],product?:Product):Decor {
   const x=Math.round(walls.reduce((sum,w)=>sum+w.start.x,0)/walls.length)
@@ -141,9 +157,9 @@ export function remount(p:PlacedDecor, wall?:Wall, support?:Item, objects:Item[]
   if(support) {
     const top=supportTop(support,objects)
     const relative=rotatePoint(p.x-wall.start.x,p.y-wall.start.y,-direction(wall))
-    const {w,d}=touchSize({...item,rotationDeg:0})
+    const {w,d,x,y}=contactPatch({...item,rotationDeg:0})
     const fit=(n:number,r:number)=>r<=0?0:Math.max(-r,Math.min(n,r))
-    return onSurface({...item,rotationDeg:0,x:fit(relative.x-top.x,(top.w-w)/2),y:fit(relative.y-top.y,(top.d-d)/2)},support,objects)
+    return onSurface({...item,rotationDeg:0,x:fit(relative.x-top.x+x,(top.w-w)/2)-x,y:fit(relative.y-top.y+y,(top.d-d)/2)-y},support,objects)
   }
   const along=rotatePoint(p.x-wall.start.x,p.y-wall.start.y,-direction(wall)).x
   return {...item,x:Math.max(p.w/2,Math.min(wall.lengthMm-p.w/2,Math.round(along))),
@@ -156,9 +172,10 @@ export function dragDecor(item:Decor,project:Project,walls:Wall[],dx:number,dy:n
   const delta=rotatePoint(dx,dy,wall?-direction(wall):0)
   const x=item.x+delta.x,y=item.wallId?item.y:item.y+delta.y
   if (o && item.snap!==false) {
-    const top=supportTop(o,project.objects), footprint=touchSize(item)
+    const top=supportTop(o,project.objects), footprint=contactPatch(item)
     const snap=(n:number,r:number)=>[0,r,-r].reduce((a,b)=>Math.abs(n-b)<Math.min(threshold,Math.abs(n-a))?b:a,Infinity)
-    const tx=snap(x,(top.w-footprint.w)/2), ty=snap(y,(top.d-footprint.d)/2)
+    const tx=snap(x+footprint.x,(top.w-footprint.w)/2)-footprint.x
+    const ty=snap(y+footprint.y,(top.d-footprint.d)/2)-footprint.y
     return {...item,x:Number.isFinite(tx)?tx:Math.round(x),y:Number.isFinite(ty)?ty:Math.round(y)}
   }
   return {...item,x:Math.round(x),y:item.wallId?item.y:Math.round(y)}
@@ -208,6 +225,6 @@ export function copyItem(project:Project,parent:Item) {
   })]
   const ids=new Map(items.map(o=>[o.id,newId()]))
   const copies=items.map(o=>({...o,id:ids.get(o.id)!,offsetMm:o.offsetMm+dx}))
-  const extras=project.decor?.filter(o=>o.supportId&&ids.has(o.supportId)).map(o=>({...o,id:newId(),supportId:ids.get(o.supportId!)!}))
+  const extras=project.decor?.filter(o=>o.supportId&&ids.has(o.supportId)&&isAvailable(o)).map(o=>({...o,id:newId(),supportId:ids.get(o.supportId!)!}))
   return {objects:[...project.objects,...copies],decor:extras&&[...project.decor!,...extras],id:copies[0].id}
 }

@@ -2,6 +2,7 @@ import { article, catalog, defaultHardware, defaultShelf, frameOf, frontOf, fron
 import { openingPresets, type OpeningPreset } from './openings'
 import { fourChairs } from './decor'
 import { products, sku } from './products'
+import { lampFor } from './lamps'
 import type { Article, Column, Frame, FrontType, Item, Opening, Panel, Pane, Project, Room, Section, Unit, Wall } from './types'
 
 export const newId = () => globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2)
@@ -169,10 +170,10 @@ export function sampleProject(): Project {
     ...defaultRoom,
     walls:[9680,7250,9680,7250].map((lengthMm,i)=>({id:'ABCD'[i],lengthMm})),
     cornerAnglesDeg:{...defaultRoom.cornerAnglesDeg,'D/A':90},
-    openings: [balcony, fixed, makeOpening('double-window', 'C', 1950), entrance],
+    openings: [balcony, fixed, makeOpening('double-window', 'C', 3470), entrance],
     protrusions: [{ id: newId(), wallId: 'A', offsetMm: 0, widthMm: 600, depthMm: 300 }],
     areas: [{
-      id: newId(), name: 'Konyha', color: '#078b82', shape: 'polygon', snap: true,
+      id: newId(), name: 'Konyha', color: '#078b82', shape: 'polygon', snap: true, kitchen: true,
       points: [{ x: 7680, y: 4750 }, { x: 9680, y: 4750 }, { x: 9680, y: 7250 },
         { x: 6500, y: 7250 }, { x: 6500, y: 6400 }, { x: 7680, y: 6400 }],
     }],
@@ -240,5 +241,16 @@ export function sampleProject(): Project {
   const bag=products.find(p=>p.model==='xl'&&p.available&&p.color==='Narancs')??products.find(p=>p.model&&p.available)
   if (rug) project.decor.push({id:newId(),kind:'rug',sku:sku(rug),x:2780,y:1680,rotationDeg:90})
   if (bag) project.decor.push({id:newId(),kind:'beanbag',sku:sku(bag),x:4920,y:5360,rotationDeg:120})
+  function light(lampId:string, x:number, y:number, supportId?:string) {
+    if (lampFor(lampId)?.available) project.decor!.push({
+      id:newId(), kind:'lamp', lampId, x, y, rotationDeg:0, on:true, ...(supportId && {supportId}),
+    })
+  }
+  light('centris', 2700, 2690)
+  light('paranday', table.x, table.y)
+  light('304.050.42', 770, 3400)
+  light('003.091.98', 8810, 630)
+  light('800.963.72', -310, 0, side.id)
+  light('904.049.83', 0, 0, end.id)
   return project
 }

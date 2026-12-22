@@ -1,6 +1,7 @@
 import { couchFootprints, footprint } from './geometry'
 import { outline, placedDecor } from './decor'
 import { dimensions } from './model'
+import { kitchensFor } from './kitchenLayouts'
 import type { Point, Project, WalkPose, Wall } from './types'
 
 export const radius = 200
@@ -187,6 +188,9 @@ export function makeWalkSpace(project: Project, walls: Wall[], eyeMm: number) {
     const { w, d, bottom, legs } = dimensions(o,project.objects)
     return { corners: footprint(byId.get(o.wallId)!,o.offsetMm,w,d), overhead: bottom-legs >= head }
   })
+  for (const kitchen of kitchensFor(project.room,walls).values()) {
+    for (const corners of kitchen.walk) furniture.push({corners,overhead:false})
+  }
   const decor=placedDecor(project,walls)
   const rugs=decor.filter(p=>p.item.kind==='rug')
   const rounded:Point[][]=[]
@@ -199,7 +203,7 @@ export function makeWalkSpace(project: Project, walls: Wall[], eyeMm: number) {
       for (let i=0;i<8;i++){
         const depth=p.d/8
         const k=Math.max(0,Math.abs(i-3.5)-.5)/4
-        rounded.push(outline({...p,product:undefined},p.w*Math.sqrt(1-k*k),depth,0,(i-3.5)*depth))
+        rounded.push(outline(p,p.w*Math.sqrt(1-k*k),depth,0,(i-3.5)*depth,false))
       }
     }
   }

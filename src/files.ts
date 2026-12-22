@@ -3,6 +3,7 @@ import { solveRoom } from './geometry'
 import { names, onTop } from './decor'
 import { productFor } from './products'
 import { usablePolygon } from './floorGeometry'
+import { lampFor } from './lamps'
 import { openingFinishes } from './openings'
 import type { Article, FloorArea, Item, Opening, Project, Wall } from './types'
 
@@ -46,6 +47,7 @@ function validOpening(o: Opening): boolean {
 }
 
 function validArea(area: FloorArea, walls: Wall[]) {
+  if ([area.kitchen,area.kitchenLight].some(v=>v!==undefined && typeof v!=='boolean')) return false
   const { points, color, name, shape } = area
   if (typeof name !== 'string' || !name.trim() || name.length > 60 || typeof area.snap !== 'boolean' ||
       typeof color !== 'string' || !/^#[0-9a-f]{6}$/i.test(color) ||
@@ -81,7 +83,7 @@ export function parseProject(text: string): Project | null {
         !Array.isArray(areas) || !areas.every(a => validArea(a,walls)) ||
         (p.display.showAreas !== undefined && typeof p.display.showAreas !== 'boolean') ||
         (p.display.showDoorSwings !== undefined && typeof p.display.showDoorSwings !== 'boolean')) return null
-    if (p.display.showAreaLabels!==undefined && typeof p.display.showAreaLabels!=='boolean') return null
+    if ([p.display.showAreaLabels,p.display.night,p.display.showCeilingLights].some(v=>v!==undefined&&typeof v!=='boolean')) return null
     const decor=p.decor??[]
     if (p.decor===null || !Array.isArray(decor) || !decor.every(o=>{
       if (typeof o.kind!=='string' || !Object.hasOwn(names,o.kind) ||
@@ -90,7 +92,9 @@ export function parseProject(text: string): Project | null {
       if (o.kind==='tv' && (!Number.isFinite(o.inches)||o.inches!<1||o.inches!>1000)) return false
       if (o.wallId!==undefined && (o.kind!=='tv'||o.supportId!==undefined||o.rotationDeg!==0||o.y<0||!walls.some(w=>w.id===o.wallId))) return false
       if (onTop(o.kind) && !o.supportId) return false
-      if (o.supportId!==undefined && (!(onTop(o.kind)||o.kind==='tv') || !p.objects.some(i=>i.id===o.supportId))) return false
+      const lamp = lampFor(o.lampId)
+      if (o.kind==='lamp' ? !lamp || (o.on!==undefined && typeof o.on!=='boolean') : o.lampId!==undefined || o.on!==undefined) return false
+      if (o.supportId!==undefined && (!(onTop(o.kind)||o.kind==='tv'||lamp?.mount==='table') || !p.objects.some(i=>i.id===o.supportId))) return false
       if (o.tableId!==undefined && (o.kind!=='chair'||!decor.some(t=>t.id===o.tableId&&t.kind==='table'))) return false
       if (o.kind==='rug'||o.kind==='beanbag') {
         const product=productFor(o.sku)

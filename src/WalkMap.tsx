@@ -1,6 +1,7 @@
 import { Map, Maximize2, Minimize2, Minus, UserRound } from 'lucide-react'
 import { memo, useLayoutEffect, useRef, useState, useSyncExternalStore, type PointerEvent } from 'react'
 import { degrees, heading, rotatedBounds } from './planGeometry'
+import { kitchenFor } from './kitchen'
 import { outline } from './decor'
 import { radius } from './walkGeometry'
 import { facing, invalidPosition, startPose, type WalkSpace } from './walkMotion'
@@ -19,7 +20,7 @@ const Floor = memo(function Floor({ walls, room, space, showAreas, scale }: Pick
   return <>
     <polygon points={coords(starts)} fill="#fcfcfb" stroke="#455369" strokeWidth={scale*2} strokeLinejoin="round"/>
     {space.rugs.map(p=><polygon key={p.item.id} points={coords(outline(p))} fill={p.product?.rgb}/>)}
-    {showAreas && room.areas?.map(a => <polygon key={a.id} points={coords(a.points)} fill={a.color} opacity=".35"/>)}
+    {showAreas && room.areas?.map(a => !kitchenFor(a,room,walls) && <polygon key={a.id} points={coords(a.points)} fill={a.color} opacity=".35"/>)}
     {room.openings?.map(o => {
       const wall = walls.find(w => w.id === o.wallId)!
       return <g key={o.id} transform={`translate(${wall.start.x} ${wall.start.y}) rotate(${degrees(heading(wall))})`}>

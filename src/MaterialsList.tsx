@@ -1,5 +1,5 @@
 import { ArrowLeft, Copy, Download, ShoppingBasket } from 'lucide-react'
-import { categories, colorOf, csv, groups, total, type Line } from './bom'
+import { categories, colorOf, csv, groups, hasPrice, totals, type Line } from './bom'
 import { ft } from './catalog'
 import { copyNumber, exportFile } from './files'
 
@@ -25,17 +25,19 @@ export default function MaterialsList({ lines, back }: { lines: Line[]; back: ()
               {rows.map(({ part, count, total }) => <tr key={part.articleNumber}>
                 <td><button title="Cikkszám másolása" onClick={() => copyNumber(part.articleNumber)}>{part.articleNumber}<Copy size={15}/></button></td>
                 <td>{part.source?<a href={part.source} target="_blank" rel="noopener noreferrer">{part.nameHu}</a>:part.nameHu}
-                  {part.available===false && <small>Nincs készleten</small>}</td>
+                  {!part.available && <small>Nincs készleten{hasPrice(part) && ' · Utolsó ellenőrzött ár'}</small>}</td>
                 <td>{colorOf(part)}</td><td>{count}</td>
-                <td>{part.available===false?'–':ft(part.priceHuf)}</td><td>{part.available===false?'–':ft(total)}</td>
+                <td>{hasPrice(part) ? ft(part.priceHuf) : '–'}</td><td>{hasPrice(part) ? ft(total) : '–'}</td>
               </tr>)}
             </tbody> : null
           })}
-          <tfoot><tr><th colSpan={5}>Részösszeg</th><td>{ft(total(storeRows))}</td></tr></tfoot>
+          <tfoot>{totals(storeRows).map(([label, amount]) =>
+            <tr key={label}><th colSpan={5}>{label}</th><td>{ft(amount)}</td></tr>)}</tfoot>
         </table>
       </div>
       </section>)}
-      {!!lines.length && <h2 className="grand-total">Összesen {ft(total(lines))}</h2>}
+      {!!lines.length && totals(lines,true).map(([label, amount]) =>
+        <h2 className="grand-total" key={label}>{label} {ft(amount)}</h2>)}
       {!lines.length && <div className="empty"><ShoppingBasket/>Az anyaglista üres.</div>}
     </div>
   </main>

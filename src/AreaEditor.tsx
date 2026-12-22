@@ -1,4 +1,4 @@
-import { lazy, memo, Suspense, useEffect, useRef, useState, type PointerEvent } from 'react'
+import { lazy, memo, Suspense, useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { Check, Magnet, Plus, RotateCw, Trash2, Undo2, X } from 'lucide-react'
 import { AreaInspector, AreaList, palette } from './AreaPanel'
 import type { Dimensions } from './AreaDimensions'
@@ -10,10 +10,12 @@ import { fitArea, fitsFloor, labelPoint, placeRectangle, protrusionPoints, usabl
 import { wallId } from './geometry'
 import { nextLayer } from './planSelection'
 import { newId } from './model'
+import type { Kitchens } from './kitchenLayouts'
 import type { FloorArea, Point, Project, Wall } from './types'
 
 type Options = {
   project: Project; walls: Wall[]; selected: string | null; select: (id: string | null) => void
+  kitchens: Kitchens; hits: Set<string>
   update: (areas: FloorArea[]) => void; active: boolean; preview: boolean; rotationDeg: number
 }
 type Drag = { moved: boolean; cycle: boolean; pointerId: number; start: Point; area: FloorArea; handle: 'move' | 'rotate' | number }
@@ -57,7 +59,7 @@ function Rotation({ points, px, down }: { points: Point[]; px: number; down: (e:
   </g>
 }
 
-export function useAreaEditor({ project, walls, selected, select, update, active, preview, rotationDeg }: Options) {
+export function useAreaEditor({ project, walls, selected, select, update, active, preview, rotationDeg, kitchens, hits }: Options) {
   const { areas = [], protrusions = [] } = project.room
   const [draft,setDraft] = useState<Draft | null>(null)
   const [cursor,setCursor] = useState<Point | null>(null)
@@ -234,13 +236,14 @@ export function useAreaEditor({ project, walls, selected, select, update, active
     </g>
   }
 
-  function layer(px: number) {
+  function layer(px: number, kitchenDrawings: ReactNode) {
     return <>
       {areas.map(area => <polygon key={area.id} data-area={area.id} role="button" aria-label={area.name} tabIndex={0}
       className="area-hit" points={coords(area.points)} fill={area.color} fillOpacity="0" stroke={preview && selected === area.id ? blue : area.color}
       strokeWidth={px*2} strokeLinejoin="round" onKeyDown={e => {
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(area.id) }
       }} onPointerDown={e => preview ? select(area.id) : begin(e,area,'move')} {...events(px)}/>)}
+      {kitchenDrawings}
       {showLabels && areas.filter(a=>a!==chosen).map(area =>
         <Badge key={area.id} area={area} px={px} rotationDeg={rotationDeg}/>)}
     </>
@@ -248,7 +251,8 @@ export function useAreaEditor({ project, walls, selected, select, update, active
   function overlay(px: number) {
     return <>
       <g pointerEvents="none">{areas.map(a=><polygon key={a.id} points={coords(a.points)}
-        fill={a.color} fillOpacity=".27" stroke={a.color} strokeWidth={px} strokeLinejoin="round"/>)}</g>
+        fill={a.color} fillOpacity={kitchens.has(a.id) ? 0 : .27} stroke={hits.has(a.id)?'#bf172d':a.color}
+        strokeWidth={px} strokeLinejoin="round"/>)}</g>
       {drawing && sketch(px,draft)}
       {chosen && <g {...events(px)} onKeyDown={e => {
         if (e.key === 'Escape') pick(null)
@@ -315,6 +319,7 @@ export function useAreaEditor({ project, walls, selected, select, update, active
       <h3>Sokszög · {draft.points.length} csúcs</h3>
       <span>Érintsd meg a csúcsok helyét az alaprajzon. A lezáráshoz érintsd meg az első csúcsot vagy a Befejezés gombot.</span>
     </section> : chosen ? <AreaInspector key={chosen.id} area={chosen} change={change}
+      kitchen={kitchens.get(chosen.id)} red={hits.has(chosen.id)}
       resize={resize} measure={() => { pick(null); setMeasuring(true) }}
       rotate={() => change({ points: rotateArea(chosen.points,Math.PI/2) })}
       remove={() => { update(areas.filter(a => a !== chosen)); select(null) }} done={() => select(null)}/> :

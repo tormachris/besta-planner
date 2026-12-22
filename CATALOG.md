@@ -1,6 +1,6 @@
 # Szobarista termékkatalógus
 
-A [BESTÅ alkatrészek](src/catalog.json) és a [lakástextilek](src/stock) adatai a build részei. Az alkalmazás tervezéskor nem kér le adatokat az áruházaktól.
+A [BESTÅ alkatrészek](src/catalog.json), a [lámpák](src/stock/lamps.json) és a [lakástextilek](src/stock) adatai a build részei. Az alkalmazás tervezéskor nem kér le adatokat az áruházaktól.
 
 ## Árak és készlet frissítése
 
@@ -14,7 +14,13 @@ A projekt gyökeréből futtasd az érintett áruház parancsát. Az első futta
 
 A 2026. december 21-i ellenőrzéskor 199 BESTÅ cikkből 188 volt készleten. A kínálatban 135 [IKEA-szőnyeg](https://www.ikea.com/hu/hu/cat/szonyegek-10653/) és 48 HuppanjBele-változat szerepelt. A [XXXLutz](https://www.xxxlutz.hu/szonyegek-C11C1) és a [mömax](https://www.moemax.hu/szott-szonyegek-C24C4) ellenőrzésre váró cikkeit a [külön termékjegyzék](scripts/lutz-candidates.json) tartalmazza. Igazolt készlet nélkül ezek kimaradnak az alkalmazásból. A rendelhetőség és a várható szállítási idő önmagában nem elegendő.
 
-Csak az `available: true` jelzésű változatokat lehet újonnan felvenni. A készletjelzés a választékot határozza meg, a tervezhető darabszámot nem korlátozza. Ha egy tétel elfogyott, a cikkszámát és méreteit őrizd meg `available: false` jelzéssel. A tervező ezzel a korábbi terveket és megosztásokat is meg tudja nyitni. Az ilyen tétel mennyisége a listán marad, ára kimarad a részösszegből és a végösszegből. Az automatikusan hozzáadott alkatrészek készlete is számít.
+A [lámpakínálatban](src/stock/lamps.json) 7 álló- és 8 asztali lámpa szerepel. A 2026. december 22-i ellenőrzéskor mind a 15 elérhető volt. Külön is frissíthetők a `node scripts/ikea.mjs --lamps` paranccsal. A mennyezeti modellek méretei a [Philips Hue Centris](https://www.philips-hue.com/en-gb/p/hue-white-and-colour-ambience-centris-3-spot-ceiling-light/8720169318434) és az [EGLO PARANDAY-Z](https://store.eglo.com/en-int/products/ceiling-light-black-paranday-z-900316) termékoldaláról származnak.
+
+Az elfogyott tételeket őrizd meg `available: false` jelzéssel, az eredeti cikkszámmal és méretekkel, hogy a korábbi tervek és megosztások is megnyíljanak.
+
+- A BESTÅ elemeinél a készlet tájékoztató jellegű. Minden kompatibilis alkatrész használható, az automatikusan hozzáadott szerelvények is. A készlethiányos tételeknél az utolsó ellenőrzött ár szerepel a becslésben.
+- A szőnyegek, babzsákfotelek és IKEA-lámpák közül csak az `available: true` jelzésű változatokat lehet hozzáadni és másolni. A korábbi tervben szereplő, azóta elfogyott termék mennyisége megmarad, de az ára kimarad az összegekből.
+- Ha valamelyik tétel elfogyott, az anyaglista és a CSV az érintett áruháznál és a teljes tervnél is külön mutatja a készleten lévő tételek összegét és a becsült költséget. A CSV-ben az ár ellenőrzését és a készletállapotot külön oszlop jelzi.
 
 Ellenőrizd a módosított adatfájlokat és futtasd az `npm run check` parancsot. A frissítés az alkalmazás következő közzétételével jelenik meg.
 
@@ -31,10 +37,11 @@ Az egyes cikkek `source` mezője az IKEA magyar termékoldalára mutat. A `verif
 | [Belső kiegészítők](https://www.ikea.com/hu/hu/cat/besta-belso-kiegeszitok-12158/) | 8 polc, 6 fiókkeret, 2 fióksínpár, 1 pántcsomag és 1 felfüggesztő sín |
 | [Gombok és fogantyúk](https://www.ikea.com/hu/hu/cat/gombok-fogantyuk-16298/) | 36 fogantyú a BAGGANÄS, BILLSBRO, ENERYDA és KALLRÖR kínálatából |
 
-A kiindulópontot a magyar BESTÅ-alkatrészkategóriák és az egyes termékoldalakon elérhető méret- és színváltozatok adták. A 60 cm-es felső panel, a fekete-barna váz és a HJORTVIKEN előlap nem szerepelt az ellenőrzött magyar kínálatban. A fogantyúk az IKEA általános választékából származnak. A katalógus a tervezhető alkatrészekre terjed ki. A kész bútorkombinációk, rendszerezők, világítás, szállítás és a fal anyagától függő rögzítőelemek kimaradnak az árból.
+A kiindulópontot a magyar BESTÅ-alkatrészkategóriák és az egyes termékoldalakon elérhető méret- és színváltozatok adták. A 60 cm-es felső panel, a fekete-barna váz és a HJORTVIKEN előlap nem szerepelt az ellenőrzött magyar kínálatban. A fogantyúk az IKEA általános választékából származnak. A katalógus a tervezhető alkatrészekre terjed ki. A kész bútorkombinációk, rendszerezők, szállítás és a fal anyagától függő rögzítőelemek kimaradnak az árból.
 
 ## Hogyan készül az anyaglista?
 
+- Az IKEA álló- és asztali lámpái cikkszámonként összesítve jelennek meg, a kapcsoló állásától függetlenül. A mennyezeti lámpák, a konyhasarok és a pultvilágítás csak a látványtervben szerepelnek.
 - A vázakhoz külön kell polcot venni. A [128 cm-es vázhoz](https://www.ikea.com/hu/hu/p/besta-vaz-feher-40245840/) legalább egy, a [192 cm-eshez](https://www.ikea.com/hu/hu/p/besta-vaz-feher-00245842/) legalább két polc tartozik a tervbe. A magas vázaknál a tervező a [merevítéshez javasolt bútorlapot](https://www.ikea.com/gb/en/p/besta-frame-white-00245842/) használja.
 - A [felfüggesztő sínből](https://www.ikea.com/hu/hu/p/besta-felfueggeszto-sin-ezuestszinu-70488318/) 60 centiméterenként egy kell. A TV-állványok mindkét magasságban csak a padlóra helyezhetők a tervezőben.
 - Láb választásakor négy lábat számolunk vázanként. A 120 cm széles vázhoz még egy, a 180 cm széleshez két [támasztóláb](https://www.ikea.com/hu/hu/p/besta-tamasztolab-szuerke-50293604/) kerül. A csomagok számát az azonos cikkszámok összesítése után kerekítjük felfelé.

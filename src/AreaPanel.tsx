@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Check, ChevronRight, Magnet, Pentagon, RectangleHorizontal, RotateCw, Ruler, Trash2 } from 'lucide-react'
+import { Check, ChevronRight, CookingPot, Lightbulb, Magnet, Pentagon, RectangleHorizontal, RotateCw, Ruler, Trash2 } from 'lucide-react'
+import type { Kitchen } from './kitchen'
 import { areaLabelText, distance } from './areaTransforms'
 import { Choices } from './Inspector'
 import { Measure } from './OpeningInspector'
@@ -29,7 +30,8 @@ export function AreaList({ areas, preview, choose, rectangle, polygon, measure }
   </section>
 }
 
-export function AreaInspector({ area, change, resize, rotate, remove, done, measure }: {
+export function AreaInspector({ area, change, resize, rotate, remove, done, measure, kitchen, red }: {
+  kitchen?: Kitchen; red: boolean
   area: FloorArea; change: (patch: Partial<FloorArea>) => void
   resize: (width: number, depth: number) => void; rotate: () => void
   remove: () => void; done: () => void; measure: () => void
@@ -39,6 +41,17 @@ export function AreaInspector({ area, change, resize, rotate, remove, done, meas
   const mode = area.mode ?? 'free'
   return <section className="area-controls">
     <div className="row"><h3>{area.shape === 'polygon' ? 'Sokszög' : 'Téglalap'}</h3><span>{areaLabelText(area).size}</span></div>
+    <button role="switch" aria-checked={!!area.kitchen} className="switch" onClick={()=>change({kitchen: !area.kitchen})}>
+      <CookingPot/>Konyhasarok<i/>
+    </button>
+    {area.kitchen && (!kitchen ?
+      <strong className="area-alert" role="status">Nem fér el a konyhasarok. Növeld a területet, vagy hagyd szabadon a nyílászárókat.</strong> :
+      red ? <strong className="area-alert" role="status">A konyhasarok ütközik egy másik elemmel.</strong> :
+      <span>{kitchen.layout === 'straight' ? 'Egyenes' : kitchen.layout+' alakú'} konyha · A terület méretéhez igazodik.</span>)}
+    {!!kitchen?.lights.length && <button className="switch" role="switch" aria-checked={area.kitchenLight!==false}
+      onClick={()=>change({kitchenLight:area.kitchenLight===false})}>
+      <Lightbulb/>Pultvilágítás<i/>
+    </button>}
     <label className="field">Név
       <span className="rs-measure">
         <input value={name ?? area.name} maxLength={60} onFocus={e => e.currentTarget.select()}

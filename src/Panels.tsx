@@ -1,4 +1,4 @@
-import { ArrowRight, Check, ChevronRight, DoorOpen, Tags, Pentagon, RotateCw, Sofa } from 'lucide-react'
+import { ArrowRight, Check, ChevronRight, DoorOpen, LampCeiling, Tags, Pentagon, RotateCw, Sofa } from 'lucide-react'
 import { article, cm, size } from './catalog'
 import { Choices, InspectorActions, titleOf } from './Inspector'
 import { Measure } from './OpeningInspector'
@@ -61,6 +61,10 @@ export function DisplayPanel({ project, walls, active, onWall, update, preview }
       <button className="switch" role="switch" aria-checked={project.display.showAreas ?? true}
         onClick={() => update({ ...project.display, showAreas: !(project.display.showAreas ?? true) })}>
         <Pentagon/>Területek megjelenítése<i/>
+      </button>
+      <button className="switch" role="switch" aria-checked={!!project.display.showCeilingLights}
+        onClick={() => update({ ...project.display, showCeilingLights: !project.display.showCeilingLights })}>
+        <LampCeiling/>Mennyezeti lámpák<i/>
       </button>
     </section>
   </>

@@ -1,5 +1,9 @@
 import * as THREE from 'three'
-import { placedDecor } from './decor'
+import { kitchensFor } from './kitchenLayouts'
+import { makeKitchen, setKitchenLight } from './kitchen3d'
+import type { Kitchen } from './kitchen'
+import { LightField } from './lightField3d'
+import { isCeiling, placedDecor } from './decor'
 import { decorKey, makeDecor } from './decor3d'
 import { makeCouch, makeItem } from './furniture3d'
 import { Materials } from './materials3d'
@@ -38,7 +42,7 @@ function disposeParts(objects: THREE.Object3D[], palette: Materials, releasePale
   for (const texture of textures) {
     texture.dispose()
     // Release the backing stores promptly on devices with tight canvas limits.
-    if (texture.image instanceof HTMLCanvasElement) texture.image.width = texture.image.height = 0
+    if (typeof HTMLCanvasElement !== 'undefined' && texture.image instanceof HTMLCanvasElement) texture.image.width = texture.image.height = 0
   }
 }
 
@@ -54,18 +58,32 @@ function wallPanel(project: Project, wall: Wall, previous: Wall, palette: Materi
 
 const wallContents = (p: Project) => [...p.objects, ...(p.room.openings ?? []), ...(p.room.protrusions ?? [])]
 const noHits = new Set<string>()
-const onFloor = (item: Decor) => !item.supportId && !item.wallId
+const onFloor = (item: Decor) => !item.supportId && !item.wallId && !isCeiling(item)
+
+function samePlacement(a:Decor,b:Decor) {
+  return a===b || (a.kind==='lamp' && a.lampId===b.lampId && a.id===b.id &&
+    a.x===b.x && a.y===b.y && a.supportId===b.supportId && a.rotationDeg===b.rotationDeg)
+}
+
+function sameAreas(a:Project,b:Project) {
+  const before=a.room.areas??[], after=b.room.areas??[]
+  return before===after || (before.length===after.length && before.every((area,i)=>{
+    const next=after[i]
+    return area===next || (area.id===next.id && area.points===next.points && area.color===next.color &&
+      area.name===next.name && area.kitchen===next.kitchen)
+  }))
+}
 
 // Keep board, textile and label buffers during wall-mounted and supported
 // accessory edits. Only objects touching the floor change its contact shadows.
 function floorChanged(previous: Project, project: Project, old: Set<string>, hits: Set<string>) {
   const { room } = project
-  if (previous.room.areas !== room.areas || previous.room.openings !== room.openings ||
+  if (!sameAreas(previous,project) || previous.room.openings !== room.openings ||
       previous.room.protrusions !== room.protrusions || previous.objects !== project.objects ||
       previous.couch !== project.couch) return true
   const a = previous.decor?.filter(onFloor) ?? []
   const b = project.decor?.filter(onFloor) ?? []
-  return a.length !== b.length || b.some((item, i) => item !== a[i] ||
+  return a.length !== b.length || b.some((item, i) => !samePlacement(item,a[i]) ||
     (item.kind === 'rug' && old.has(item.id) !== hits.has(item.id)))
 }
 
@@ -74,6 +92,11 @@ function floorChanged(previous: Project, project: Project, old: Set<string>, hit
 export class RoomModel {
   private readonly palette = new Materials()
   private readonly contents = new THREE.Group()
+  private readonly field = new LightField()
+  private readonly ceilingLights:THREE.Group[]=[]
+  private readonly sky:THREE.MeshBasicMaterial[]=[]
+  private readonly kitchenIds=new WeakMap<Kitchen,number>()
+  private kitchenId=0
   private project?: Project
   private hits = noHits
   private assemblies = new Map<string, THREE.Group>()
@@ -158,19 +181,44 @@ export class RoomModel {
         cabinet.translateX(item.offsetMm)
         this.contents.add(cabinet)
       }
+      for (const [id,kitchen] of kitchensFor(project.room,walls)) {
+        if (!this.kitchenIds.has(kitchen)) this.kitchenIds.set(kitchen,++this.kitchenId)
+        const red=hits.has(id)
+        const on=project.room.areas?.find(a=>a.id===id)?.kitchenLight!==false
+        const mesh=instance('kitchen-'+this.kitchenIds.get(kitchen)+'-'+red,()=>makeKitchen(kitchen,this.palette,red,on))
+        setKitchenLight(mesh,on)
+        this.contents.add(mesh)
+      }
+      this.ceilingLights.length=0
       for (const p of decor) {
         if (p.item.kind === 'rug') continue
         const red = hits.has(p.item.id)
         const mesh = instance(decorKey(p, red), () => makeDecor(p, this.palette, red))
         mesh.rotation.set(0, -THREE.MathUtils.degToRad(p.rotationDeg), 0)
         mesh.position.set(p.x, p.bottom, p.y)
+        if (isCeiling(p.item)) this.ceilingLights.push(mesh)
         this.contents.add(mesh)
+      }
+      // Keep at most one spare power state for each lamp model in the room.
+      // Repeated group switching then only exchanges references to GPU buffers.
+      for (const p of decor) {
+        if (p.item.kind !== 'lamp') continue
+        const other = { ...p, item: { ...p.item, on:p.item.on===false } }
+        const key = decorKey(other, hits.has(p.item.id))
+        const cached = this.assemblies.get(key)
+        if (cached && !assemblies.has(key)) assemblies.set(key,cached)
       }
       for (const [key, mesh] of this.assemblies) if (!assemblies.has(key)) retired.push(mesh)
       this.assemblies = assemblies
       this.hits = hits
-      this.project = project
       if (retired.length) disposeParts(retired, this.palette)
+      this.sky.length=0
+      this.scene.traverse(object=>{
+        if (!(object instanceof THREE.Mesh)) return
+        if (object.userData.sky) this.sky.push(object.material)
+        if (Array.isArray(object.material)) object.material.forEach(m=>this.field.bind(m))
+        else this.field.bind(object.material)
+      })
       this.blockers.length = 0
       this.contents.traverse(object => {
         if (object instanceof THREE.Mesh && !object.material.transparent) this.blockers.push(object)
@@ -178,6 +226,13 @@ export class RoomModel {
     }
 
     const { wallColor, floorColor, showDoorSwings, showAreas, showAreaLabels } = project.display
+    const { night, showCeilingLights } = project.display
+    if (changed || night!==last?.display.night) {
+      this.field.update(project,walls)
+      for (const sky of this.sky) sky.color.set(night?'#203256':'#ffffff')
+    }
+    for (const lamp of this.ceilingLights) lamp.visible=!!walk || !!showCeilingLights
+    this.project = project
     const floor = this.floor!
     floor.color.set(floorColor)
     floor.ceiling.visible = !!walk
@@ -185,7 +240,11 @@ export class RoomModel {
     floor.areas.visible = walk ? walk.showAreas : showAreas !== false
     for (const label of floor.labels) label.visible = !walk && showAreaLabels !== false
     for (const wall of this.panels) wall.paint(wallColor)
-    return { edited, newRoom, changed }
+    const geometryChanged=newRoom || (edited && (!last || !sameAreas(last,project) ||
+      last.objects!==project.objects || last.couch!==project.couch || last.room.openings!==project.room.openings ||
+      last.room.protrusions!==project.room.protrusions || last.decor?.length!==project.decor?.length ||
+      project.decor?.some((o,i)=>!samePlacement(o,last.decor![i]))))
+    return { edited:geometryChanged, newRoom, changed }
   }
 
   resizeLabels(camera: THREE.PerspectiveCamera, height: number) {
@@ -197,6 +256,7 @@ export class RoomModel {
   }
 
   dispose() {
-    disposeParts([this.scene], this.palette, true)
+    this.field.dispose()
+    disposeParts([this.scene,...this.assemblies.values()], this.palette, true)
   }
 }

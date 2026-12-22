@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { bill, colorOf, csv, groups, storeOf, total } from '../src/bom'
-import { catalog, frameInStock } from '../src/catalog'
+import { catalog } from '../src/catalog'
 import {
   changeDecor, copyItem, decorSize, deleteItem, dragDecor, fourChairs, newDecor, onSurface, placedDecor,
   remount, removeDecor, supportFits, supports, touchSize, tvSize,
@@ -22,8 +22,8 @@ const room = {
 const walls = solveRoom(room)!
 const centre = { x: 4000, y: 3000 }
 const frame = (width = 600) => catalog.frames.find(f =>
-  f.w === width && f.d === 400 && f.h === 640 && !f.tvBench && frameInStock(f))!
-const top = catalog.topPanels.find(p => p.w === 1200 && p.available)!
+  f.w === width && f.d === 400 && f.h === 640 && !f.tvBench)!
+const top = catalog.topPanels.find(p => p.w === 1200)!
 const stocked = products.filter(p => p.available)
 const rug = stocked.find(p => !p.model && p.shape === 'rect' && p.w < 3000 && p.d < 4000)!
 const bag = stocked.find(p => p.model === 'xl' && p.shape === 'round')!
@@ -340,7 +340,7 @@ describe('design files', () => {
 describe('shopping list and sample room', () => {
   it('omits decorative equipment and dining furniture from purchases', () => {
     const p = sampleProject()
-    const extras = p.decor!.filter(d => !d.sku)
+    const extras = p.decor!.filter(d => !d.sku && d.kind !== 'lamp')
     expect(bill(p.objects, extras)).toEqual(bill(p.objects))
     expect(bill([], extras)).toEqual([])
   })
@@ -386,7 +386,7 @@ describe('shopping list and sample room', () => {
     expect(rows.at(-1)).toContain('"' + total(lines) + '"')
   })
 
-  it('opens the stocked 70 m² design collision-free with a complete 5.1 set and a clear walking route', () => {
+  it('opens the 70 m² design collision-free with a complete 5.1 set and a clear walking route', () => {
     const p = sampleProject()
     const walls = solveRoom(p.room)!
     expect(usableFloorArea(walls, p.room.protrusions!)).toBeCloseTo(70)
@@ -394,8 +394,11 @@ describe('shopping list and sample room', () => {
     expect(roundTrip(p)).toEqual(p)
     const kinds = p.decor!.map(o => o.kind).sort()
     expect(kinds).toEqual(['tv', 's809', 's809', 's801', 's801', 's810', 's81', 'table',
-      'chair', 'chair', 'chair', 'chair', 'rug', 'beanbag'].sort())
-    expect(bill(p.objects, p.decor).every(row => row.part.available)).toBe(true)
+      'chair', 'chair', 'chair', 'chair', 'rug', 'beanbag', ...Array(6).fill('lamp')].sort())
+    const extras = bill([], p.decor)
+    expect(extras.filter(row => row.part.category === 'lamps')
+      .reduce((count, row) => count + row.count, 0)).toBe(4)
+    expect(extras.every(row => row.part.available)).toBe(true)
     const walk = makeWalkSpace(p, walls, 1850)
     expect(walk.route({ x: 2400, y: 5500 }, { x: 8200, y: 1200 })).not.toBeNull()
   })

@@ -63,7 +63,7 @@ function inside(points: Point[], p: Point) {
   return odd
 }
 
-function bounds(points: Point[]) {
+export function bounds(points: Point[]) {
   const xs = points.map(p => p.x), ys = points.map(p => p.y)
   const left = Math.min(...xs), top = Math.min(...ys)
   return { left, top, width: Math.max(...xs)-left, height: Math.max(...ys)-top }

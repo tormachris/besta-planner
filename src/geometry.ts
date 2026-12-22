@@ -1,4 +1,5 @@
 import { dimensions } from './model'
+import { kitchensFor } from './kitchenLayouts'
 import { outline, placedDecor, solids, supportFits } from './decor'
 import type { Couch, Item, Opening, Point, Project, Room, Wall } from './types'
 
@@ -228,10 +229,14 @@ function coversOpening(base: Point[], wall: Wall, opening: Opening): boolean {
   return high - low > EPS_MM
 }
 
-export function collisions(project: Project, walls: Wall[], placed = placedDecor(project,walls)): Set<string> {
+export function collisions(project: Project, walls: Wall[], placed = placedDecor(project,walls),
+  kitchens = kitchensFor(project.room,walls)): Set<string> {
   const hits = new Set<string>()
   const byId = new Map(walls.map(w => [w.id, w]))
   const boxes = couchBoxes(project.couch)
+  for (const [id,kitchen] of kitchens) {
+    for (const solid of kitchen.solids) boxes.push({id,...solid})
+  }
   for (const item of project.objects) {
     const wall = byId.get(item.wallId)
     if (!wall) {
@@ -269,7 +274,7 @@ export function collisions(project: Project, walls: Wall[], placed = placedDecor
   // Stop as soon as the remaining parts are to the right, especially for groups of chairs.
   for (const [i,u] of bounds.entries()) {
     const a=u.box
-    if (a.top > project.room.ceilingHeightMm ||
+    if (a.bottom < -EPS_MM || a.top > project.room.ceilingHeightMm ||
         boundaries.some(({ start, inward }) => a.base.some(p => dot(delta(start, p), inward) < -EPS_MM))) {
       hits.add(a.id)
     }

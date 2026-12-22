@@ -1,0 +1,38 @@
+.scene.night { background: radial-gradient(ellipse at 42% 34%, #394463, #111827) }
+.night .room-info button,.night .room-info h2 { color: #fff }
+.night .room-info svg,.night .room-info span,.night .hint:not(.walk-hint) { color: #d3ddf2 }
+.view-options { align-items: center; z-index: 1 }
+.view-options .expand[aria-pressed=true] { color: white; background: var(--blue); border-color: var(--blue) }
+.view-options .expand[aria-pressed=true]:hover { color: white; background: #214aca }
+.stage { container-type: inline-size }
+.stage.walk:has(.walk-map) .view-options { flex-direction: column }
+.stage.walk.night .walk-hint { color: #465371 }
+.stage .view-options { top: 14px }
+@container (max-width: 610px) {
+  .view-options .area-labels > span span { display: none }
+  .view-options .area-labels svg { display: block }
+  .view-options .area-labels { padding-inline: 8px; gap: 5px }
+  .scene .room-info span { max-width: calc(100cqw - 245px) }
+}
+@container (max-width: 510px) {
+  .view-options .area-labels > span { display: none }
+}
+@container (max-width: 405px) {
+  .view-options .area-labels i { display: none }
+  .view-options .area-labels { width: 40px; height: 40px }
+  .scene .room-info span { max-width: calc(100cqw - 222px) }
+  .scene .room-info { top: 13px }
+  .scene .room-info button { font-size: 17px }
+}
+.scroll .lamp-picker,.scroll .light-circuits { gap: 10px }
+.lamp-picker .choices button { font-size: 13px; padding-inline: 6px; flex: auto }
+.lamp-picker > button { padding: 10px; text-align: left; background: var(--soft) }
+.lamp-picker > button span { flex: 1 }
+.lamp-picker > button svg { color: var(--blue) }
+.lamp-picker small { display: block; color: var(--muted); font-weight: 550; margin-top: 4px; line-height: 1.4 }
+.light-group { border-top: 1px solid var(--border); padding-top: 6px }
+.light-group .switch { width: 100%; font-size: 15px }
+.light-group .row { font-size: 13px; gap: 12px; min-height: 46px; color: #44546b }
+.light-group .row button:first-child { flex: 1; text-align: left; justify-content: space-between; min-height: 40px }
+.light-group .icon { background: var(--soft); border-radius: 50% }
+.light-group .icon[aria-checked=true] { color: #1740bc; background: #e6edff }

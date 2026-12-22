@@ -1,5 +1,7 @@
 import * as THREE from 'three'
 import { areaLabelText } from './areaTransforms'
+import { lampFor } from './lamps'
+import { kitchensFor } from './kitchenLayouts'
 import { localPoint, outline, placedDecor, type PlacedDecor } from './decor'
 import { labelPoint, protrusionPoints } from './floorGeometry'
 import { couchFootprints, footprint } from './geometry'
@@ -181,6 +183,16 @@ function areaLabel(area: FloorArea, { x, y }: Point) {
 function contacts(ctx: CanvasRenderingContext2D, decor: PlacedDecor[], scale: number) {
   for (const p of decor) {
     if (p.bottom > 0 || p.item.wallId || p.item.kind === 'rug') continue
+    const lamp=lampFor(p.item.lampId)
+    if (lamp) {
+      const centre=localPoint(p,0,lamp.baseZ)
+      ctx.shadowBlur=65*scale
+      ctx.fillStyle='#777'
+      ctx.beginPath()
+      ctx.arc(centre.x,centre.y,lamp.baseMm*.45,0,Math.PI*2)
+      ctx.fill()
+      continue
+    }
     const legs = p.item.kind === 'table' ? 360 : p.item.kind === 'chair' ? 230 : 0
     if (legs) {
       ctx.shadowBlur = 62 * scale
@@ -215,6 +227,7 @@ export function makeFloor(project: Project, walls: Wall[], palette = new Materia
 
   // Localised contact shadows stay put when the viewer orbits the scene.
   const scale = 1024 / Math.max(width, depth)
+  const kitchens = kitchensFor(project.room,walls)
   const occlusion = paint(Math.ceil(width * scale), Math.ceil(depth * scale), ctx => {
     ctx.scale(scale, scale)
     ctx.translate(-x, -y)
@@ -243,12 +256,18 @@ export function makeFloor(project: Project, walls: Wall[], palette = new Materia
       path(ctx, footprint(wall, item.offsetMm, w, d))
       ctx.fill()
     }
+    for (const kitchen of kitchens.values()) {
+      for (const points of kitchen.walk) {
+        path(ctx, points)
+        ctx.fill()
+      }
+    }
     contacts(ctx, decor, scale)
   })
 
   const floor = new THREE.Group()
   const areas = new THREE.Group()
-  const regions = project.room.areas ?? []
+  const regions = project.room.areas?.filter(a => !kitchens.has(a.id)) ?? []
   // Give coincident surfaces a millimetre of separation. Without this, a
   // grazing camera shows fragments of the textile underneath an oval rug.
   const rugs = decor.filter(p => p.item.kind === 'rug').sort((a, b) => a.h - b.h)

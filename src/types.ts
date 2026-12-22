@@ -35,6 +35,7 @@ export type FloorArea = {
   shape: 'rectangle' | 'polygon'; points: Point[]
   mode?: 'free' | 'lengths' | 'locked'; reference?: number
   fixedLengths?: boolean[]; fixedAngles?: boolean[]
+  kitchen?: boolean; kitchenLight?: boolean
 }
 export type Room = {
   ceilingHeightMm: number
@@ -90,17 +91,19 @@ export type Product = {
   model?:'medium'|'xl'|'neo'|'hb'|'pillow'
   priceHuf:number; priceDate:string; source:string; available:boolean
 }
-export type DecorKind = 'tv'|'s809'|'s801'|'s81'|'s810'|'table'|'chair'|'rug'|'beanbag'
+export type DecorKind = 'tv'|'s809'|'s801'|'s81'|'s810'|'table'|'chair'|'rug'|'beanbag'|'lamp'
 // Floor coordinates are absolute. On furniture they are relative to the centre
 // of the top surface. A wall TV stores its centre along the wall and base height.
 export type Decor = {
   id:string; kind:DecorKind; x:number; y:number; rotationDeg:number
   wallId?:string; supportId?:string; snap?:boolean; inches?:number
   extended?:boolean; tableId?:string; linked?:boolean; sku?:string
+  lampId?: string; on?: boolean
 }
 export type Project = {
   schemaVersion: 1; catalogVersion: string; room: Room
-  display: { wallColor: string; floorColor: string; showDoorSwings?: boolean; showAreas?: boolean; showAreaLabels?: boolean }
+  display: { wallColor: string; floorColor: string; showDoorSwings?: boolean; showAreas?: boolean; showAreaLabels?: boolean
+    night?: boolean; showCeilingLights?: boolean }
   couch: Couch; objects: Item[]; decor?: Decor[]
   plan?: PlanOrientation; walk?: WalkPose
 }

@@ -1,4 +1,4 @@
-import data from './catalog.json'
+import data from './catalog.json' with { type: 'json' }
 import type { Article, Catalog, Column, Frame, Front, FrontType, Hardware, Section, Unit } from './types'
 
 export const catalog = data as Catalog
@@ -67,34 +67,21 @@ export function shelfRange(frame: Frame, column: Column) {
   return { min, max }
 }
 
-// Compatibility includes retired parts so old plans can still be opened.
-export const inStock = (part: Article | undefined) => part?.available === true
-
 export function defaultShelf(frame: Frame) {
-  const choices = shelvesFor(frame).filter(inStock)
+  const choices = shelvesFor(frame)
   return (choices.find(s => s.finish === frame.finish) ??
     choices.find(s => s.finish !== 'glass') ?? choices[0])?.articleNumber ?? null
 }
 
-export const frameInStock = (f: Frame) => inStock(f) &&
-  ((f.requiredShelves ?? 0) <= f.includedShelves || shelvesFor(f).some(inStock))
 export const supportLeg = () => catalog.legs.find(l => l.shape === 'support')!
-export const canAddLegs = (f: Frame) => !catalog.rules.supportLegsByFrameWidth[f.w] || inStock(supportLeg())
 
 export function drawerBox(frame: Frame, height: number) {
   const choices = boxesFor(frame, height)
   return choices.find(b => b.finish === frame.finish) ?? choices[0]
 }
 
-export function availableFronts(frame: Frame, height: number, type: FrontType) {
-  if (type === 'open') return []
-  if (type === 'drawer' ? !inStock(drawerBox(frame, height)) || !runnersFor(frame).some(inStock)
-    : !catalog.hinges.some(inStock)) return []
-  return frontsFor(frame, height, type).filter(inStock)
-}
-
 type HardwarePart = Article & { modes: Hardware[] }
-export const hardwareModes = (parts: HardwarePart[]) => unique(parts.filter(inStock).flatMap(p => p.modes))
+export const hardwareModes = (parts: HardwarePart[]) => unique(parts.flatMap(p => p.modes))
 export const defaultHardware = (parts: HardwarePart[], preferred: Hardware = 'soft') => {
   const modes = hardwareModes(parts)
   return modes.includes(preferred) ? preferred : modes[0] ?? preferred

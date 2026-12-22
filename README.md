@@ -1,6 +1,6 @@
 # Szobarista
 
-Magyar nyelvű szobatervező IKEA BESTÅ bútorokkal, házimozival, étkezővel és lakástextilekkel. A berendezést megnézheted felülről, falanként, 3D-ben és a szobában állva. Az alkalmazás statikus fájlokból áll. A tervek a böngészőben maradnak.
+Magyar nyelvű szobatervező IKEA BESTÅ bútorokkal, konyhasarokkal, világítással, házimozival, étkezővel és lakástextilekkel. A berendezést megnézheted felülről, falanként, 3D-ben és a szobában állva. Az alkalmazás statikus fájlokból áll. A tervek a böngészőben maradnak.
 
 ## Tervezés
 
@@ -11,7 +11,7 @@ Első indításkor egy 70 m²-es, berendezett mintaszoba látható. A **Projekt 
 3. A **Falnézet** katalógusából válassz vázat, TV-állványt vagy felső panelt. Húzással helyezd el. A fali vázat függőlegesen is mozgathatod. Az illesztéshez mindkét elemnél be kell kapcsolni az **Illesztés** kapcsolót. A felső panel az alatta lévő legmagasabb álló vázra kerül.
 4. A kijelölt váz oszlopait külön állíthatod be. Az előlapok sorrendje alulról felfelé halad. A balra mutató nyíl visszavisz a katalógushoz. A **Másolat** a jobb oldalra kerül, a **Törlés** azonnali.
 5. A **3D** nézetben egy ujjal forgathatod, kettővel mozgathatod és nagyíthatod a képet. Egérrel a bal gomb forgat, a jobb mozgat, a görgő nagyít. A megjelenítéshez WebGL 2 szükséges.
-6. Az ütköző elemek pirosak maradnak, amíg át nem helyezed őket. Az **Anyaglista** áruházanként és kategóriánként összesíti a BESTÅ alkatrészeket, a szőnyegeket és a babzsákokat. A cikkszám érintésre másolható, a terméknév az áruház oldalára visz. A teljes lista CSV-ként letölthető.
+6. Az ütköző elemek pirosak maradnak, amíg át nem helyezed őket. Az **Anyaglista** áruházanként és kategóriánként összesíti a BESTÅ alkatrészeket, az IKEA álló- és asztali lámpáit, a szőnyegeket és a babzsákokat. A cikkszám érintésre másolható, a terméknév az áruház oldalára visz. A teljes lista CSV-ként letölthető.
 
 ## Berendezés
 
@@ -19,11 +19,22 @@ Az **Alaprajz → Berendezés** alatt válassz tárgyat. A padlón álló tárgy
 
 - **OLED TV**. A képátlót hüvelykben adhatod meg. A tévé állhat a padlón vagy egy BESTÅ bútoron, illetve felkerülhet egy falra. A talpnak teljes egészében el kell férnie a bútoron. A képernyő túlnyúlhat a széleken. A **Falnézet → TV a falra** talp nélküli tévét ad hozzá. Az alsó él vagy a képernyő közepe alapján állíthatod a magasságot.
 - **Hangtechnika**. A Jamo S 809 és S 810 SUB a padlóra, az S 801 és S 81 CEN a bútor tetejére kerül. Mindegyikből több darabot is elhelyezhetsz. A diószínű hangfalak előlapját szürke szövet borítja.
-- **Bútorra helyezés**. Válassz bútort a falnézetben, vagy használd a tévé és a kis hangfalak **Elhelyezés** mezőjét. Az eltolás a bútor tetejének közepétől értendő. Az **Illesztés** a középhez és a szélekhez igazít. A tetejére helyezett tárgyak a bútorral együtt mozognak, másolódnak és törlődnek. A több vázon átnyúló panelt az utolsó tartóváz törlése távolítja el.
+- **Bútorra helyezés**. Válassz bútort a falnézetben, vagy használd a tévé, az asztali lámpa vagy a kis hangfalak **Elhelyezés** mezőjét. Az eltolás a bútor tetejének közepétől értendő. Az **Illesztés** a középhez és a szélekhez igazít. A tetejére helyezett tárgyak a bútorral együtt mozognak, másolódnak és törlődnek. A több vázon átnyúló panelt az utolsó tartóváz törlése távolítja el.
 - **Étkező**. A [Novel asztal](https://www.xxxlutz.hu/p/novel-tkezoasztal-000069006301) 90 vagy 130 cm hosszú. A [Dieter Knoll karosszéket](https://www.xxxlutz.hu/p/dieter-knoll-karosszek-antracit-000496001906) egyenként is hozzáadhatod. A **Négy szék hozzáadása** után az asztallal együtt mozgathatod és forgathatod a székeket. Az egyes székeket külön is eltolhatod vagy leválaszthatod.
 - **Szőnyegek és babzsákok**. Szűrj méret, ár, áruház, forma, szín, minta és anyag szerint. Egy termék változatai közül a kártyáján választhatsz. A **Termék cseréje** megtartja a középpontot és a forgatást. A szőnyegek átfedhetik egymást, járhatók, és bútorokat is tehetsz rájuk. A babzsákok helyet foglalnak.
 
-A házimozi és az étkező elemei a látványterv részei. Az árakat és a készletet a [katalógus](CATALOG.md) legutóbbi ellenőrzése rögzíti. A régebbi tervben szereplő, azóta elfogyott tételeket továbbra is láthatod és lecserélheted. Az összegzésből ezek kimaradnak.
+A házimozi és az étkező elemei a látványterv részei. Az árakat és a készletet a [katalógus](CATALOG.md) legutóbbi ellenőrzése rögzíti. A katalógus összes kompatibilis BESTÅ eleme használható. Ha egy tétel elfogyott, külön láthatod a készleten lévő termékek összegét és a becsült teljes költséget. A becslés a hiányzó BESTÅ elemek utolsó ellenőrzött árát is tartalmazza. Szőnyegből, babzsákból és IKEA-lámpából csak készleten lévő változatot adhatsz hozzá.
+
+## Világítás
+
+Az **Alaprajz** jobb felső sarkában koppints az izzóra. A **Világítás** nézetben halványabban látszanak a bútorok, és a mennyezetre helyezett lámpák is kijelölhetők. A lámpákat húzhatod, forgathatod és másolhatod. Az X és Y mezőben pontosan is megadhatod a helyüket. Az izzóra újra koppintva visszatérsz a szokásos alaprajzhoz.
+
+- Az állólámpák a padlóra kerülnek. Az asztali lámpákat a padlóra vagy egy BESTÅ bútorra teheted. A bútorral együtt mozognak, másolódnak és törlődnek.
+- A Philips Hue Centris három irányított spotja és a hosszú fényfelület egy kapcsolóval működik. Kijelöléskor a három fényfolt követi a lámpa forgatását. Az EGLO PARANDAY-Z két négyzetből álló lámpatest. A mennyezeti lámpák a szoba átméretezésekor megtartják arányos helyüket. Kizárólag a látványtervben szerepelnek.
+- A **3D → Megjelenés → Mennyezeti lámpák** kapcsolóval megmutathatod a lámpatesteket. A bekapcsolt lámpák rejtve is világítanak. A **Bejárás** nézetben mindig láthatók.
+- A **3D** és a **Bejárás** nézetben a nap vagy a hold ikonjával válthatsz nappal és éjszaka között. Éjjel kevesebb fény jut be az üvegezett felületeken. A váltás megőrzi a kapcsolók állását.
+- Az izzó gombbal mindhárom nézetből elérheted az egyes lámpák, a csoportok és a teljes szoba kapcsolóit. A pultvilágítás konyhánként külön kapcsolható. A fényerő, a színhőmérséklet és a fényfoltok a látványt szemléltetik.
+- A terv megőrzi a világítás beállításait. Megosztott előnézetben a kapcsolókat a saját mentésed és az eredeti terv módosítása nélkül próbálhatod ki.
 
 ## Tájolás és mozgatás
 
@@ -58,9 +69,17 @@ Az **Alaprajz → Területek** alatt például a konyhasarkot jelölheted meg. A
 - Törléshez koppints a sokszög egyik csúcsára, majd válaszd a **Csúcs törlése** gombot. A közeli csúcsok között a sorszámuk alapján is választhatsz. A billentyűzettel kijelölt csúcsot a Delete vagy a Backspace billentyűvel is törölheted. Legalább három csúcsnak meg kell maradnia.
 - Mindkét alakzatot mozgathatod és forgathatod. Az **Illesztés** segít a falakhoz, kiugrásokhoz és más területekhez igazítani az alakzatot. A jelölések átfedhetik egymást és a bútorokat. A bútor alatt lévő területet az oldalsávban is kijelölheted.
 - A szoba átméretezésekor a terület helye és mérete minden szerkesztési módban arányosan változik. A két méretarány közül a kisebbik érvényes mindkét irányban, így az alakzat megőrzi a szögeit.
-- A jobb felső **Területfeliratok** kapcsolóval (telefonon **Feliratok**) egyszerre rejtheted el az összes terület nevét és méretét az alaprajzon és a 3D nézetben. Ez a kijelölt területre is érvényes. A színezés és a szerkesztőfogantyúk megmaradnak.
+- A jobb felső **Területfeliratok** kapcsolóval (keskeny képernyőn a címke ikonnal) egyszerre rejtheted el az összes terület nevét és méretét az alaprajzon és a 3D nézetben. Ez a kijelölt területre is érvényes. A színezés és a szerkesztőfogantyúk megmaradnak.
 - A tárgyak eltakarhatják a bekapcsolt feliratokat. A szerkesztett terület felirata és fogantyúi a tárgyak felett maradnak. Felülnézetben a jelölés a berendezést is színezi, térben a padlót és a szőnyegeket.
 - A **3D → Területek megjelenítése** kapcsolóval elrejtheted a színezést és a feliratokat a térbeli nézetben. A területek és a falkiugrások kimaradnak az anyaglistából.
+
+### Konyhasarok
+
+Jelölj ki egy területet, és kapcsold be a **Konyhasarok** kapcsolót. A mintaszobában a B és a C fal találkozásánál láthatsz egy L alakú példát. A kapcsoló kikapcsolásával az eredeti jelöléshez térhetsz vissza.
+
+A tervező a hely és a falak alapján egyenes, L vagy U alakú konyhát illeszt a területbe. Az ajtók és ablakok előtt szabadon hagyja a helyet. A faltól távolabb álló alsó szekrények hátlapot kapnak. Ahol elfér, a pult mellé mosogató, főzőlap, sütő, hűtő, mosogatógép és felső szekrény is kerül. A **Pultvilágítás** a felső szekrények alatti LED-eket vezérli.
+
+Húzáskor a fogantyú elengedése után készül el az új kiosztás. Ha a terület túl szűk, az oldalsáv jelzi. Az ütköző elemek pirosra váltanak, a bejárás során a szekrények helyét ki kell kerülni. A konyha illusztráció, az elemeit a tervező automatikusan választja ki, és kihagyja az anyaglistából.
 
 ### Pontos méretek
 
@@ -121,6 +140,8 @@ npm run check
 Az `npm run build` a `dist/` mappába ír. A böngészőtesztek alapértelmezésben a Vite előnézeti szerverét indítják el. A `PLAYWRIGHT_BASE_URL` környezeti változóval már futó kiszolgáló is megadható.
 
 Az `npm run benchmark` az éles buildet méri Chromium alatt, 36 vázzal és 20 jelölt területtel. Kiírja az első megjelenítés, a három visszaváltás, a kanapé húzása, a bejárás indítása és a körülnézés idejét ezredmásodpercben, valamint a húzás alatti mentések és a WebGL-környezetek számát. Korábbi builddel ugyanazon a gépen az `npm run benchmark -- ../korabbi/dist` paranccsal hasonlíthatod össze. Az `npm run benchmark -- dist --furnished` további 28 tárggyal végzi el a mérést. A mérés külön fut a böngészőtesztektől.
+
+A `node benchmarks/lighting.mjs` a mintaszoba nappali és éjszakai nézetét, a bejárást és a konyhasarok mozgatását méri. A kimenet tartalmazza a WebGL-megjelenítés típusát (hardveres vagy szoftveres), a mentések számát és a nyugalmi állapotban végzett rajzolások számát. Az eredményeket azonos eszközön és azonos megjelenítővel érdemes összevetni.
 
 ## Konténer
 

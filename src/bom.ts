@@ -1,4 +1,5 @@
-import { article, catalog, drawerBox, finish, frameOf, frontOf, inStock, runnersFor, supportLeg } from './catalog'
+import { article, catalog, drawerBox, finish, frameOf, frontOf, runnersFor, supportLeg } from './catalog'
+import { lampFor } from './lamps'
 import { productFor, stores } from './products'
 import type { Article, Decor, Item } from './types'
 
@@ -6,7 +7,7 @@ export const categories: Record<string, string> = {
   frames: 'Vázak és TV-állványok', fronts: 'Ajtók és fiókelőlapok', shelves: 'Polclapok',
   topPanels: 'Felső panelek', drawerBoxes: 'Fiókvázak', runners: 'Fióksínek',
   hinges: 'Ajtópántok', handles: 'Fogantyúk', legs: 'Lábak', rails: 'Falisínek',
-  rugs: 'Szőnyegek', beanbags: 'Babzsákfotelek',
+  rugs: 'Szőnyegek', beanbags: 'Babzsákfotelek', lamps: 'Lámpák',
 }
 export type Line = { part: Article; count: number; total: number }
 
@@ -42,25 +43,9 @@ function partsOf(item: Item, add: (part: Article, amount?: number) => void) {
   }
 }
 
-// Compare pieces before rounding to packs. A spare handle in an old pack still
-// counts as a new selection, and copying an old unit always creates a new ID.
-export function newUnavailable(previous: Item[], next: Item[]): Article | undefined {
-  if (previous === next) return
-  const old = new Map(previous.map(item => [item.id, item]))
-  for (const item of next) {
-    const before = old.get(item.id)
-    if (item === before) continue
-    const needed = new Map<Article, number>()
-    partsOf(item, (part, amount = 1) => {
-      if (amount > 0 && !inStock(part)) needed.set(part, (needed.get(part) ?? 0) + amount)
-    })
-    if (!needed.size) continue
-    if (before) partsOf(before, (part, amount = 1) => {
-      if (needed.has(part)) needed.set(part, needed.get(part)! - amount)
-    })
-    for (const [part, count] of needed) if (count > 0) return part
-  }
-}
+// Only BESTÅ contributes a historical price when stock runs out.
+export const hasPrice = (part: Article) => part.available === true ||
+  (part.verified && article(part.articleNumber)?.category === part.category)
 
 export function bill(objects: Item[], decor:Decor[]=[]): Line[] {
   const amounts = new Map<Article, number>()
@@ -70,7 +55,12 @@ export function bill(objects: Item[], decor:Decor[]=[]): Line[] {
   }
   for (const item of objects) partsOf(item, add)
   const extra=new Map<string,Article>()
-  for (const {sku} of decor) {
+  for (const {kind, lampId, sku} of decor) {
+    if (kind === 'lamp') {
+      const lamp = lampFor(lampId)
+      if (lamp && lamp.mount !== 'ceiling') add(lamp)
+      continue
+    }
     if (!sku) continue
     const p=productFor(sku)!
     if (!extra.has(sku)) extra.set(sku,{...p,category:p.model?'beanbags':'rugs',colorName:p.color,finish:'',verified:true,
@@ -80,7 +70,7 @@ export function bill(objects: Item[], decor:Decor[]=[]): Line[] {
   const order = Object.keys(categories)
   return Array.from(amounts, ([part, pieces]) => {
     const count = Math.ceil(pieces / ('packSize' in part ? Number(part.packSize) : 1))
-    return { part, count, total: part.available===false ? 0 : count * part.priceHuf }
+    return { part, count, total: hasPrice(part) ? count * part.priceHuf : 0 }
   }).sort((a,b) => stores.indexOf(storeOf(a.part))-stores.indexOf(storeOf(b.part))||
     order.indexOf(a.part.category) - order.indexOf(b.part.category) ||
     a.part.articleNumber.localeCompare(b.part.articleNumber))
@@ -88,23 +78,30 @@ export function bill(objects: Item[], decor:Decor[]=[]): Line[] {
 export function groups(lines:Line[]) {
   return stores.map(store=>({store,rows:lines.filter(l=>storeOf(l.part)===store)})).filter(s=>s.rows.length)
 }
-export function unavailable(objects:Item[]) {
-  return bill(objects).filter(l=>l.part.available===false)
+export const total = (lines: Line[]) => lines.reduce((s,row) => s + row.total, 0)
+export function totals(lines: Line[], grand = false): [string,number][] {
+  const stocked = lines.filter(row => row.part.available)
+  if (stocked.length === lines.length) return [[grand ? 'Összesen' : 'Részösszeg', total(lines)]]
+  return [
+    ['Készleten lévő tételek', total(stocked)],
+    [grand ? 'Becsült végösszeg' : 'Becsült részösszeg', total(lines)],
+  ]
 }
 
-export const total = (lines: Line[]) => lines.reduce((s,row) => s + row.total, 0)
 export function csv(lines: Line[]) {
+  const summary = (lines: Line[], store = '') => totals(lines, !store).map(([label, amount]) =>
+    ['', '', label, '', '', '', amount, '', store, '', '', ''])
   const rows = [
-    ['Kategória', 'Cikkszám', 'Megnevezés', 'Szín', 'Mennyiség', 'Egységár (Ft)', 'Részösszeg (Ft)', 'Ellenőrzés','Áruház','Termékoldal','Ár dátuma'],
+    ['Kategória', 'Cikkszám', 'Megnevezés', 'Szín', 'Mennyiség', 'Egységár (Ft)', 'Részösszeg (Ft)', 'Ellenőrzés','Áruház','Termékoldal','Ár dátuma','Készlet'],
     ...groups(lines).flatMap(({store,rows})=>[
       ...rows.map(({ part, count, total }) => [
         categories[part.category], part.articleNumber, part.nameHu, colorOf(part),
-        count, part.available===false?'':part.priceHuf, total, part.available===false?'nincs készleten':part.verified ? 'ellenőrzött' : 'ellenőrizetlen',
-        store,part.source??'',part.priceDate,
+        count, hasPrice(part) ? part.priceHuf : '', hasPrice(part) ? total : '', part.verified ? 'ellenőrzött' : 'ellenőrizetlen',
+        store,part.source??'',part.priceDate,part.available ? 'készleten' : 'nincs készleten',
       ]),
-      ['', '', 'Részösszeg', '', '', '', total(rows), '',store,'',''],
+      ...summary(rows,store),
     ]),
-    ['', '', 'Összesen', '', '', '', total(lines), '','','',''],
+    ...summary(lines),
   ]
   return '\uFEFF' + rows.map(row => row.map(cell => '"' + String(cell).replaceAll('"', '""') + '"').join(';')).join('\r\n')
 }
