@@ -1,3 +1,4 @@
+import { standFor } from './tvStands'
 import { wardrobeFor } from './wardrobes'
 import { catalog, frameOf, frontsFor, legs, runnersFor, shelfRange, shelvesFor, stacks } from './catalog'
 import { solveRoom } from './geometry'
@@ -14,6 +15,7 @@ const has = (parts: Article[], id: string) => parts.some(part => part.articleNum
 
 function validItem(item: Item): boolean {
   if (typeof item.id !== 'string' || !item.id || item.id === 'couch' || !mm(item.offsetMm) || typeof item.snap !== 'boolean') return false
+  if (item.kind === 'stand') return !!standFor(item.model)
   if (item.kind === 'topPanel') return has(catalog.topPanels, item.article)
   if (item.kind !== 'unit') return false
   const frame = frameOf(item)

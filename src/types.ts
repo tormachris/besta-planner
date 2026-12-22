@@ -71,7 +71,9 @@ export type Unit = Anchor & {
   handle: string | null; hinge: Hardware; runner: Hardware; columns: Column[]
 }
 export type Panel = Anchor & { kind: 'topPanel'; article: string }
-export type Item = Unit | Panel
+export type Stand = Anchor & { kind:'stand'; model:string }
+export type BestaItem = Unit | Panel
+export type Item = BestaItem | Stand
 // The wall that starts at the corner anchors both arms of the wardrobe.
 export type CornerWardrobe = { id: string; wallId: string; model: string }
 export type PlanOrientation = { rotationDeg: number; wallId?: string; flipped?: boolean }

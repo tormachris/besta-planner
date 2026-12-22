@@ -11,7 +11,7 @@ import { Inspector } from '../src/Inspector'
 import { lamps } from '../src/lamps'
 import MaterialsList from '../src/MaterialsList'
 import { defaultRoom, makePanel, makeUnit, newProject } from '../src/model'
-import type { Article, Decor, Item } from '../src/types'
+import type { Article, BestaItem, Decor } from '../src/types'
 
 const restore = new Map<Article, boolean | undefined>()
 function stock(part: Article, available: boolean) {
@@ -26,7 +26,7 @@ afterEach(() => {
 const unit = (id: string) => makeUnit(catalog.frames.find(f => f.articleNumber === id)!, 'A', 0)
 const door = { type: 'door', heightMm: 640, article: '502.916.76' } as const
 const noop = () => {}
-const inspector = (item: Item) => renderToStaticMarkup(createElement(Inspector, {
+const inspector = (item: BestaItem) => renderToStaticMarkup(createElement(Inspector, {
   item, remove: noop, duplicate: noop, onChange: noop,
 }))
 

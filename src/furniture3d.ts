@@ -4,7 +4,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { article, catalog, finish, frameOf, frontOf, profile } from './catalog'
 import { shelfHeights } from './model'
 import { collisionRed, Materials } from './materials3d'
-import type { Couch, Handle, Item, Leg, Unit } from './types'
+import type { BestaItem, Couch, Handle, Leg, Unit } from './types'
 
 type XYZ = [number, number, number]
 
@@ -257,7 +257,7 @@ function cabinet(piece: Piece, unit: Unit, palette: Materials, red: boolean) {
   })
 }
 
-export function makeItem(item: Item, palette: Materials, red: boolean) {
+export function makeItem(item: BestaItem, palette: Materials, red: boolean) {
   const piece = new Piece()
   if (item.kind === 'topPanel') {
     const { w, h, d, finish: id, nameHu } = article(item.article)

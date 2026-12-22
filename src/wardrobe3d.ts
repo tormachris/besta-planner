@@ -1,14 +1,14 @@
 import { Piece } from './furniture3d'
 import { collisionRed, type Materials } from './materials3d'
-import type { Wardrobe } from './wardrobes'
+import { wardrobeDoors, type Wardrobe } from './wardrobes'
 
 type XYZ = [number, number, number]
 
 // Share the screen's studio highlight map. The room environment provides
 // view-dependent reflections without rendering the scene a second time.
-function mirror(palette: Materials, color: string) {
+function mirror(palette: Materials) {
   const surface = palette.screen(false).clone()
-  surface.color.set(color)
+  surface.color.set('#c9d8de')
   surface.metalness = .7
   surface.emissiveIntensity = .13
   surface.envMapIntensity = 1.5
@@ -22,13 +22,16 @@ export function makeWardrobe(model: Wardrobe, palette: Materials, red: boolean) 
   const piece = new Piece()
   const grain = style === 'panel' ? '' : 'wood'
   const frame = palette.solid(red ? collisionRed : model.rgb, grain)
-  const front = style === 'mirror' && !red
-    ? mirror(palette, model.frontColor) : palette.solid(red ? collisionRed : model.frontColor, grain)
+  const front = palette.solid(red ? collisionRed : model.frontColor, grain)
+  let glass: ReturnType<typeof mirror> | undefined
   const shadow = palette.solid(red ? '#84121b' : '#655e55')
+  const pullColor = style === 'plain' ? '#78472c' : style === 'panel' ? '#353431' : '#a9acaf'
+  const fittings = palette.solid(red ? '#84121b' : pullColor, style === 'plain' ? '' : 'metal')
   const plinth = 64, height = h - plinth - 2
-  const door = style === 'panel' ? 19 : 18
+  const drawerHeight = 188
+  const door = style === 'panel' || style === 'oakPanel' ? 19 : 18
 
-  function run(left: boolean, start: number, end: number, depth: number, corner: number) {
+  function run(left: boolean, start: number, end: number, depth: number) {
     const xyz = (u: number, y: number, d: number): XYZ => left ? [d, y, u] : [u, y, d]
     const body = depth - door
     const width = end - start - 18
@@ -36,42 +39,65 @@ export function makeWardrobe(model: Wardrobe, palette: Materials, red: boolean) 
     piece.box(frame, xyz(start, 0, 0), xyz(width, plinth, body - 27))
     piece.box(frame, xyz(end - 18, 0, 0), xyz(18, h, body), 1)
 
-    const w = Math.min(495, end - corner - 6)
-    const x = end - w - 3
-    piece.box(shadow, xyz(x - 2, plinth, body), xyz(w + 4, height, 2))
+    const doors = wardrobeDoors(model, left)
+    const first = doors[0], last = doors[doors.length - 1]
+    piece.box(shadow, xyz(first.x - 2, plinth, body), xyz(last.x + last.w - first.x + 4, height, 2))
     const y = plinth + height / 2
-    if (style === 'panel') {
-      // GRIMO has two recessed panels and a broad rail at hand height.
-      piece.box(front, xyz(x, plinth, body + 2), xyz(w, height, door - 10), 1)
-      const stile = 80
-      for (const edge of [x, x + w - stile]) {
-        piece.box(front, xyz(edge, plinth, depth - 8), xyz(stile, height, 8), 1.5)
+    for (const [i, leaf] of doors.entries()) {
+      const { x, w, style, pull, drawers = 0, doubleDrawers } = leaf
+      const paneled = style === 'panel' || style === 'oakPanel'
+      const bottom = plinth + drawers * drawerHeight
+      const leafHeight = height - drawers * drawerHeight
+      if (drawers && !(doubleDrawers && doors[i - 1]?.doubleDrawers)) {
+        // The middle pair of mirrors shares a single full-width stack.
+        const next = doors[i + 1]
+        const span = doubleDrawers ? next.x + next.w - x : w
+        for (let j = 0; j < drawers; j++) {
+          const base = plinth + j * drawerHeight
+          piece.box(front, xyz(x, base, body + 2), xyz(span, drawerHeight - 3, door - 2), 1)
+          piece.box(fittings, xyz(x + span / 2 - 80, base + drawerHeight - 24, depth), xyz(160, 12, 21))
+        }
       }
-      for (const [bottom, size] of [[plinth, 92], [y - 95, 190], [h - 94, 92]]) {
-        piece.box(front, xyz(x + stile, bottom, depth - 8), xyz(w - stile * 2, size, 8), 1.5)
+
+      if (paneled) {
+        // Keep the bevel on the slab and use square rails for the recessed panels.
+        piece.box(front, xyz(x, bottom, body + 2), xyz(w, leafHeight, door - 10), 1)
+        const stile = style === 'panel' ? 80 : 64
+        for (const edge of [x, x + w - stile]) {
+          piece.box(front, xyz(edge, bottom, depth - 8), xyz(stile, leafHeight, 8))
+        }
+        const panels = style === 'panel' ? 2 : 5
+        for (let j = 0; j <= panels; j++) {
+          const rail = style === 'oakPanel' ? stile : j === 0 || j === panels ? 92 : 190
+          const base = bottom + (leafHeight - rail) * j / panels
+          piece.box(front, xyz(x + stile, base, depth - 8), xyz(w - stile * 2, rail, 8))
+        }
+      } else if (style === 'mirror') {
+        piece.box(frame, xyz(x, bottom, body + 2), xyz(w, leafHeight, door - 5), 1)
+        const surface = red ? frame : (glass ??= mirror(palette))
+        piece.box(surface, xyz(x + 5, bottom + 5, depth - 3), xyz(w - 10, leafHeight - 10, 3), 1)
+      } else {
+        piece.box(front, xyz(x, bottom, body + 2), xyz(w, leafHeight, door - 2), 2)
       }
-      if (!left) {
-        const knob = palette.solid(red ? '#84121b' : '#353431', 'metal')
-        piece.rod(knob, xyz(x + 40, y, depth), xyz(x + 40, y, depth + 15), 8, 8, 12)
-        piece.rod(knob, xyz(x + 40, y, depth + 15), xyz(x + 40, y, depth + 23), 15, 14, 16)
+
+      if (pull === 'none') continue
+      const at = (inset: number, width = 0) => pull === 'start' ? x + inset : x + w - inset - width
+      if (paneled) {
+        piece.rod(fittings, xyz(at(40), y, depth), xyz(at(40), y, depth + 15), 8, 8, 12)
+        piece.rod(fittings, xyz(at(40), y, depth + 15), xyz(at(40), y, depth + 23), 15, 14, 16)
+      } else if (style === 'plain') {
+        for (const offset of [-23, 23]) {
+          piece.box(fittings, xyz(at(39, 14), y + offset - 4, depth), xyz(14, 8, 17))
+        }
+        piece.box(fittings, xyz(at(39, 14), y - 27, depth + 17), xyz(14, 54, 6), 2)
+      } else {
+        piece.box(fittings, xyz(at(18, 5), bottom, depth), xyz(5, y - bottom, 17))
+        piece.box(fittings, xyz(at(18, 16), bottom, depth + 17), xyz(16, y - bottom, 4))
       }
-    } else if (style === 'mirror') {
-      const rail = palette.solid(red ? '#84121b' : '#a9acaf', 'metal')
-      piece.box(frame, xyz(x, plinth, body + 2), xyz(w, height, door - 5), 1)
-      piece.box(front, xyz(x + 5, plinth + 5, depth - 3), xyz(w - 10, height - 10, 3), 1)
-      piece.box(rail, xyz(x + 18, plinth, depth), xyz(5, height / 2, 17), 1)
-      piece.box(rail, xyz(x + 18, plinth, depth + 17), xyz(16, height / 2, 4), 1)
-    } else {
-      const pull = palette.solid(red ? '#84121b' : '#78472c')
-      piece.box(front, xyz(x, plinth, body + 2), xyz(w, height, door - 2), 2)
-      for (const offset of [-23, 23]) {
-        piece.box(pull, xyz(x + 39, y + offset - 4, depth), xyz(14, 8, 17), 2)
-      }
-      piece.box(pull, xyz(x + 39, y - 27, depth + 17), xyz(14, 54, 6), 2)
     }
   }
 
-  run(false, model.backGapMm ?? 0, rightMm, rightDepth, leftDepth)
-  run(true, rightDepth - door, leftMm, leftDepth, rightDepth)
+  run(false, model.backGapMm ?? 0, rightMm, rightDepth)
+  run(true, rightDepth - door, leftMm, leftDepth)
   return piece.assemble()
 }

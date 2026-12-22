@@ -1,13 +1,16 @@
 import { memo, useMemo, useRef, useState, type PointerEvent } from 'react'
 import { Maximize, Minus, Plus } from 'lucide-react'
 import { article, catalog, cm, finish, frameOf, frontOf, profile } from './catalog'
-import { dimensions, shelfHeights } from './model'
+import { dimensions, itemArticle, shelfHeights } from './model'
 import { snapItem } from './geometry'
 import { openingTitle, snapOpening } from './openings'
 import { OpeningFace, OpeningMaterials } from './OpeningDrawing'
 import { KitchenElevation } from './KitchenPlan'
 import type { Kitchens } from './kitchenLayouts'
-import { placedWardrobes, wardrobeSpans, type Wardrobe } from './wardrobes'
+import { placedWardrobes, wardrobeSpans } from './wardrobes'
+import { WardrobeFace } from './WardrobeDrawing'
+import { standFor } from './tvStands'
+import { TvStandFace } from './TvStandFace'
 import { decorName, direction, dragDecor, type PlacedDecor, rotatePoint } from './decor'
 import { DecorFace } from './DecorDrawing'
 import type { Decor, Item, Opening, Point, Project, Protrusion, Section, Unit, Wall } from './types'
@@ -65,36 +68,6 @@ export const Cabinet = memo(function Cabinet({ unit }: { unit: Unit }) {
       </g>
     })}
   </>
-})
-
-const WardrobeFace = memo(function WardrobeFace({ model, left, red, selected }: {
-  model:Wardrobe; left:boolean; red:boolean; selected:boolean
-}) {
-  const { h, style, rgb, frontColor } = model
-  const span = left ? model.leftMm : model.rightMm
-  const side = left ? model.rightDepth : model.leftDepth
-  const w = Math.min(495,span-side-6), x = span-w-3
-  const height = h-66, middle = height/2
-  // The return projects as a full-height side panel next to the door.
-  return <g transform={left ? `translate(${span} 0) scale(-1 1)` : undefined} stroke="#29271f77" strokeWidth="5">
-    <rect width={span} height={h} fill={rgb}/>
-    <rect y={h-64} width={span} height="64" fill="#362d222b"/>
-    <rect width={side} height={h} fill="#362d221c"/>
-    <g transform={`translate(${x} 2)`}>
-      <rect width={w} height={height} fill={frontColor}/>
-      {style === 'panel' ? <>
-        {[92,middle+95].map(y => <rect key={y} x="80" y={y} width={w-160} height={middle-187}
-          fill="#00000008" strokeWidth="7" stroke="#847f7655"/>)}
-        {!left && <circle cx="40" cy={middle} r="15" fill="#353431"/>}
-      </> : style === 'mirror' ? <>
-        <rect width={w} height={height} fill="url(#shine)"/>
-        <rect x="18" y={middle} width="20" height={middle} fill="#abb1b6"/>
-      </> : <rect x="32" y={middle-27} width="14" height="54" rx="4" fill="#78472c"/>}
-    </g>
-    {style !== 'panel' && <rect width={style === 'mirror' ? side : span} height={h} fill="url(#wardrobe-grain)" stroke="none"/>}
-    <rect width={span} height={h} fill={red ? '#fa2032af' : 'transparent'}
-      stroke={red ? '#de1721' : selected ? '#315ce8' : 'none'} strokeWidth="3" vectorEffect="non-scaling-stroke"/>
-  </g>
 })
 
 function Materials() {
@@ -255,7 +228,7 @@ export function Elevation({ kitchens, placed, project, wall, walls, onDecor, col
             data-item={opening || bump ? undefined : item.id} data-opening={opening ? item.id : undefined}
             data-protrusion={bump ? item.id : undefined} role="button" tabIndex={0} cursor={preview ? 'pointer' : 'grab'}
             aria-label={bump ? `Falkiugrás, ${cm(item.widthMm)} × ${cm(item.depthMm)} cm` :
-              opening ? `${openingTitle(item)}, ${cm(box.w)} × ${cm(box.h)} cm` : article(panel ? item.article : item.frame).nameHu}
+              opening ? `${openingTitle(item)}, ${cm(box.w)} × ${cm(box.h)} cm` : itemArticle(item).nameHu}
             onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect(item.id) } }}>
             {bump ? <>
               <rect x={Math.min(100,item.depthMm/5)} width={box.w} height={h} fill="#19273925"/>
@@ -264,6 +237,7 @@ export function Elevation({ kitchens, placed, project, wall, walls, onDecor, col
               {box.w >= 240 && <text x={box.w/2} y={h/2} fontSize={Math.min(78,box.w/6)} fontWeight="700"
                 textAnchor="middle" fill="#435268">{cm(item.depthMm)} cm</text>}
             </> : opening ? <OpeningFace opening={item}/>
+              : item.kind === 'stand' ? <TvStandFace model={standFor(item.model)!}/>
               : panel ? <rect width={box.w} height={box.h} fill={finish(article(item.article).finish).rgb} stroke="#413122" strokeWidth="3"/>
               : <Cabinet unit={item}/>}
             <rect width={box.w} height={box.h+box.legs} fill={red ? '#fa2032af' : 'transparent'}

@@ -1,3 +1,4 @@
+import { standFor } from './tvStands'
 import { article, catalog, drawerBox, finish, frameOf, frontOf, runnersFor, supportLeg } from './catalog'
 import { lampFor } from './lamps'
 import { productFor, stockLabel, stores } from './products'
@@ -8,7 +9,7 @@ export const categories: Record<string, string> = {
   frames: 'Vázak és TV-állványok', fronts: 'Ajtók és fiókelőlapok', shelves: 'Polclapok',
   topPanels: 'Felső panelek', drawerBoxes: 'Fiókvázak', runners: 'Fióksínek',
   hinges: 'Ajtópántok', handles: 'Fogantyúk', legs: 'Lábak', rails: 'Falisínek',
-  wardrobes: 'Sarokszekrények', rugs: 'Szőnyegek', beanbags: 'Babzsákfotelek', lamps: 'Lámpák', plants: 'Műnövények',
+  wardrobes: 'Sarokszekrények', tvStands:'TV-állványok', rugs: 'Szőnyegek', beanbags: 'Babzsákfotelek', lamps: 'Lámpák', plants: 'Műnövények',
 }
 export type Line = { part: Article; count: number; total: number }
 
@@ -16,6 +17,10 @@ export const storeOf = (p:Article)=>p.store??'IKEA'
 export const colorOf = (p:Article)=>p.colorName??finish(p.finish).nameHu
 function partsOf(item: Item, add: (part: Article, amount?: number) => void) {
   const { rules } = catalog
+  if (item.kind === 'stand') {
+    add(standFor(item.model)!)
+    return
+  }
   if (item.kind === 'topPanel') {
     add(article(item.article))
     return
@@ -55,7 +60,9 @@ export function bill(objects: Item[], decor:Decor[]=[], wardrobes:CornerWardrobe
     if (amount > 0) amounts.set(part, (amounts.get(part) ?? 0) + amount)
   }
   for (const item of objects) partsOf(item, add)
-  for (const {model} of wardrobes) add(wardrobeFor(model)!)
+  for (const {model} of wardrobes) {
+    for (const part of wardrobeFor(model)!.parts) add(part)
+  }
   const extra=new Map<string,Article>()
   for (const {kind, lampId, sku} of decor) {
     if (kind === 'lamp') {

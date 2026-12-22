@@ -70,7 +70,7 @@ test('add a plant directly to a cabinet and see it in the elevation, plan, inven
   await page.locator('[data-item="'+cabinet.id+'"]').press('Enter')
   await button(page,'Műnövény').tap()
   const shop = page.getByRole('dialog')
-  await expect(shop).toContainText('A kiválasztott BESTÅ bútorra kerül')
+  await expect(shop).toContainText('A kiválasztott bútorra kerül')
   await button(page,'IKEA').tap()
   await shop.getByLabel('Rendezés').selectOption('size')
   const card = shop.locator('article').first()

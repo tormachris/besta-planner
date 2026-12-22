@@ -1,39 +1,94 @@
 import type { Article, CornerWardrobe, Opening, Point, Project, Store, Wall } from './types'
 
-export type Wardrobe = Article & {
-  store: Store; source: string; colorName: string
-  leftMm: number; rightMm: number; leftDepth: number; rightDepth: number
-  backGapMm?: number; minCeilingMm: number; style: 'plain' | 'panel' | 'mirror'
-  rgb: string; frontColor: string; note?: string
+type Style = 'plain'|'panel'|'mirror'|'oakPanel'|'oak'
+type Door = {style:Style; pull:'start'|'end'|'none'; drawers?:number; doubleDrawers?:boolean}
+export type WardrobeDoor = Door & {x:number; w:number}
+export type Wardrobe = {
+  id:string; nameHu:string; parts:Article[]; colorName:string; priceHuf:number; h:number
+  leftMm:number; rightMm:number; leftDepth:number; rightDepth:number
+  backGapMm?:number; minCeilingMm:number; style:Style; rgb:string; frontColor:string
+  doors?:[Door[],Door[]]; note?:string
 }
 
-// Lengths follow the two walls as seen from inside the room. Depths include the doors.
-export const wardrobes: Wardrobe[] = ([
-  {
-    store:'IKEA', available:true, articleNumber:'396.027.74', nameHu:'PAX / FORSAND', priceHuf:147000,
-    leftMm:1105, rightMm:880, leftDepth:373, rightDepth:598, backGapMm:132, h:2012, minCeilingMm:2020,
-    style:'plain', colorName:'Fehérre pácolt tölgy hatású', rgb:'#d6bb94', frontColor:'#dfc9aa',
-    source:'https://www.ikea.com/hu/hu/p/pax-forsand-sarok-gardrob-feherre-pacolt-toelgy-hatas-feherre-pacolt-toelgy-hatas-s39602774/',
-  },
-  {
-    store:'IKEA', available:true, articleNumber:'392.185.12', nameHu:'PAX / GRIMO', priceHuf:190000,
-    leftMm:1105, rightMm:1105, leftDepth:599, rightDepth:599, backGapMm:107, h:2364, minCeilingMm:2370,
-    style:'panel', colorName:'Fehér, keretes', rgb:'#e6e5df', frontColor:'#faf9f4',
-    note:'A méretrajz alapján oldalanként 110,5 cm-rel számolunk. A termékleírásban 110,2 cm szerepel.',
-    source:'https://www.ikea.com/hu/hu/p/pax-grimo-sarok-gardrob-feher-feher-s39218512/',
-  },
-  {
-    store:'XXXLutz', available:false, stockUnknown:true, articleNumber:'038004563D', nameHu:'Rauch ALABAMA', priceHuf:227900,
-    leftMm:1001, rightMm:1022, leftDepth:540, rightDepth:540, h:2290, minCeilingMm:2290,
-    style:'mirror', colorName:'Sonoma tölgy, tükrös', rgb:'#c9ae8a', frontColor:'#c9d8de',
-    note:'A 52,2 cm mély vázhoz a tükrös ajtókkal együtt kb. 54 cm-t számolunk.',
-    source:'https://www.xxxlutz.hu/p/sarok-ruhasszekreny-00038004563D',
-  },
-] as const).map((p): Wardrobe => ({...p,
-  category:'wardrobes', w:p.leftMm, d:p.rightMm, finish:'', listed:true, verified:true,
-  priceDate:'2026-12-22'}))
+// A connected run is one design object. Only the manufacturer's articles are purchased.
+function part(store:Store, articleNumber:string, nameHu:string, colorName:string, priceHuf:number,
+  w:number, d:number, h:number, source:string, available?:boolean):Article {
+  return {store,articleNumber,nameHu,colorName,priceHuf,w,d,h,source,available,
+    category:'wardrobes',finish:'',verified:true,listed:true,stockUnknown:available===undefined,priceDate:'2026-12-22'}
+}
 
-export const wardrobeFor = (sku: string) => wardrobes.find(m => m.articleNumber === sku)
+const oak = 'Fehérre pácolt tölgy hatású'
+const sonoma = 'Sonoma tölgy'
+const forsand = part('IKEA','396.027.74','PAX / FORSAND',oak,147000,1105,880,2012,
+  'https://www.ikea.com/hu/hu/p/pax-forsand-sarok-gardrob-feherre-pacolt-toelgy-hatas-feherre-pacolt-toelgy-hatas-s39602774/',true)
+const grimo = part('IKEA','392.185.12','PAX / GRIMO','Fehér, keretes',190000,1105,1105,2364,
+  'https://www.ikea.com/hu/hu/p/pax-grimo-sarok-gardrob-feher-feher-s39218512/',true)
+const alabama = part('XXXLutz','038004563D','Rauch ALABAMA',sonoma+', tükrös',227900,1001,1022,2290,
+  'https://www.xxxlutz.hu/p/sarok-ruhasszekreny-00038004563D')
+const grimoWide = part('IKEA','894.968.51','PAX / GRIMO · 100 cm','Fehér, keretes',113000,1000,600,2364,
+  'https://www.ikea.com/hu/hu/p/pax-grimo-gardrob-feher-feher-s89496851/',true)
+const forsandWide = part('IKEA','592.860.91','PAX / FORSAND · 150 cm',oak,175500,1500,600,2012,
+  'https://www.ikea.com/hu/hu/p/pax-forsand-gardrob-feherre-pacolt-toelgy-hatas-feherre-pacolt-toelgy-hatas-s59286091/',true)
+const bergsbo = part('IKEA','996.025.11','PAX / BERGSBO / ÅHEIM','Tölgy furnér, tükör',536500,1605,2105,2364,
+  'https://www.ikea.com/hu/hu/p/pax-bergsbo-aheim-sarok-gardrob-feherre-pacolt-toelgy-hatas-toelgy-furner-s99602511/',true)
+const solid = part('XXXLutz','038004563C','Rauch ALABAMA · sarokelem',sonoma,199900,1001,1022,2290,
+  'https://www.xxxlutz.hu/p/sarok-ruhasszekreny-00038004563C')
+const wide = part('XXXLutz','038004561P','Rauch ALABAMA · 4 ajtós',sonoma,169900,1810,540,2290,
+  'https://www.xxxlutz.hu/p/nyiloajtos-szekreny-sonoma-toelgy-00038004561P')
+const narrow = part('Mömax','0380045643','Rauch ALABAMA · 1 ajtós',sonoma,74990,470,540,2290,
+  'https://www.moemax.hu/p/ruhasszekreny-1-ajtos-alabama-000380045643')
+const drawers = part('Mömax','0380045645','Rauch ALABAMA · 4 ajtós, 3 fiókos',sonoma+', tükrös',249900,1810,540,2290,
+  'https://www.moemax.hu/p/ruhasszekreny-4-ajtos-alabama-000380045645')
+
+function corner(p:Article, style:Style, rgb:string, frontColor:string, leftDepth:number, rightDepth:number,
+  minCeilingMm:number, backGapMm?:number, note?:string):Wardrobe {
+  return {id:p.articleNumber,nameHu:p.nameHu,colorName:p.colorName!,priceHuf:p.priceHuf,parts:[p],
+    leftMm:p.w,rightMm:p.d,h:p.h,style,rgb,frontColor,leftDepth,rightDepth,minCeilingMm,backGapMm,note}
+}
+
+function run(base:Wardrobe, id:string, nameHu:string, left:Article[], right:Article[], doors:[Door[],Door[]]):Wardrobe {
+  const parts = [...left,...base.parts,...right]
+  return {...base,id,nameHu,parts,doors,priceHuf:parts.reduce((sum,p)=>sum+p.priceHuf,0),
+    leftMm:left.reduce((mm,p)=>mm+p.w,base.leftMm), rightMm:right.reduce((mm,p)=>mm+p.w,base.rightMm),
+    leftDepth:Math.max(base.leftDepth,...left.map(p=>p.d)), rightDepth:Math.max(base.rightDepth,...right.map(p=>p.d))}
+}
+
+const oakCorner = corner(forsand,'plain','#d6bb94','#dfc9aa',373,598,2020,132)
+const whiteCorner = corner(grimo,'panel','#e6e5df','#faf9f4',599,599,2370,107,
+  'A sarokelem méretrajza alapján oldalanként 110,5 cm-rel számolunk. A termékleírásban 110,2 cm szerepel.')
+const alabamaNote = 'A 52,2 cm mély vázhoz az ajtókkal együtt kb. 54 cm-t számolunk.'
+const mirrorCorner = corner(alabama,'mirror','#c9ae8a','#c9ae8a',540,540,2290,0,alabamaNote)
+const solidCorner = corner(solid,'oak','#c9ae8a','#c9ae8a',540,540,2290,0,alabamaNote)
+const door = (style:Style,pull:Door['pull']='start'):Door=>({style,pull})
+const pair = (style:Style) => [door(style,'end'),door(style)]
+const mirrorDrawers = pair('mirror').map(d=>({...d,drawers:3,doubleDrawers:true}))
+
+// Door order runs outwards from the inner corner along each wall.
+export const longWardrobes:Wardrobe[] = [
+  run(whiteCorner,'grimo-3105','PAX / GRIMO L',[],[grimoWide,grimoWide],
+    [[door('panel','none')],[door('panel'),...pair('panel'),...pair('panel')]]),
+  run(oakCorner,'forsand-2380','PAX / FORSAND L',[],[forsandWide],
+    [[door('plain')],[door('plain'),...pair('plain'),door('plain')]]),
+  {...corner(bergsbo,'oakPanel','#d6b890','#d6b890',599,599,2370,107,
+    'Tükrözött sarokszerelés a hosszabbik szárral a jobb oldalon.'),
+    doors:[[door('oakPanel'),door('oakPanel')],[door('oakPanel'),...pair('mirror')]]},
+  run(mirrorCorner,'alabama-2832','ALABAMA L',[],[wide],
+    [[door('mirror')],[door('mirror'),...pair('oak'),...pair('oak')]]),
+  {...run(solidCorner,'alabama-2832-drawers','ALABAMA L · fiókos',[narrow],[drawers],
+    [[door('oak'),door('oak')],[door('oak'),door('oak','end'),...mirrorDrawers,door('oak')]]),
+    colorName:sonoma+', tükrös, 3 fiókos'},
+]
+export const cornerUnits = [oakCorner,whiteCorner,mirrorCorner]
+export const wardrobes = [...longWardrobes,...cornerUnits]
+export const wardrobeFor = (id:string) => wardrobes.find(m=>m.id===id)
+
+export function wardrobeDoors(m:Wardrobe,left:boolean):WardrobeDoor[] {
+  const leaves = m.doors?.[left?0:1] ?? [door(m.style,left && m.style==='panel'?'none':'start')]
+  const span = left ? m.leftMm : m.rightMm
+  const side = left ? m.rightDepth : m.leftDepth
+  const pitch = Math.min(500,(span-side)/leaves.length)
+  return leaves.map((leaf,i)=>({...leaf,x:span-(leaves.length-i)*pitch+3,w:pitch-6}))
+}
 
 export function corners(walls: Wall[], openings: Opening[] = []) {
   return walls.map((right,i) => {
@@ -60,10 +115,13 @@ export function fitCorner({left,right,skew}: Corner, model: Wardrobe) {
   return {square, inset, fits: square && left.lengthMm >= model.leftMm && right.lengthMm >= model.rightMm + inset}
 }
 
-export function preferredCorner(options: Corner[], active?: string) {
+export function preferredCorner(options: Corner[], active?: string):Corner {
   const candidates = active ? options.filter(c => c.left.id === active || c.right.id === active) : options
-  const suitable = candidates.filter(c => wardrobes.some(m => fitCorner(c,m).fits))
-  const clear = suitable.filter(c => wardrobes.some(m => {
+  const long = candidates.filter(c => longWardrobes.some(m => fitCorner(c,m).fits))
+  if (!long.length && active) return preferredCorner(options)
+  const suitable = long.length ? long : candidates.filter(c => cornerUnits.some(m => fitCorner(c,m).fits))
+  const models = long.length ? longWardrobes : cornerUnits
+  const clear = suitable.filter(c => models.some(m => {
     const {fits,inset} = fitCorner(c,m)
     return fits && c.leftDoor >= m.leftMm && c.rightDoor >= m.rightMm + inset
   }))

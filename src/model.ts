@@ -1,3 +1,4 @@
+import { standFor } from './tvStands'
 import type { WallSpan } from './wardrobes'
 import { article, catalog, defaultHardware, defaultShelf, frameOf, frontOf, frontsFor, legs, runnersFor, shelfRange, shelfSpaces, shelvesFor, stacks } from './catalog'
 import { openingPresets, type OpeningPreset } from './openings'
@@ -85,8 +86,15 @@ function frameDimensions(unit: Unit) {
   return { w: frame.w, h: frame.h, d: frame.d + thickness, bottom: unit.mount === 'wall' ? unit.bottomMm : legs, legs }
 }
 
+export const itemArticle = (item:Item) => item.kind==='stand' ? standFor(item.model)! :
+  item.kind==='unit' ? frameOf(item) : article(item.article)
+
 export function dimensions(item: Item, objects: Item[]) {
   if (item.kind === 'unit') return frameDimensions(item)
+  if (item.kind === 'stand') {
+    const {w,h,d} = standFor(item.model)!
+    return {w,h,d,bottom:0,legs:0}
+  }
   const { w, h, d } = article(item.article)
   let bottom = 0
   for (const u of objects) {
@@ -122,7 +130,7 @@ export function shelfHeights(unit: Unit, column: Column): number[] {
 
 export function placement(objects: Item[], wall: Wall, part: Article, panel: boolean, fixed: WallSpan[] = []) {
   const onWall = objects.filter(o => o.wallId === wall.id).sort((a,b) => a.offsetMm - b.offsetMm)
-  const floor = onWall.filter(o => o.kind === 'unit' && o.mount === 'floor')
+  const floor = onWall.filter(o => (!panel && o.kind === 'stand') || (o.kind === 'unit' && o.mount === 'floor'))
   const candidates = panel ? onWall.filter(o => o.kind === 'topPanel') : floor
   const low = Math.max(0,...fixed.filter(s => s.atStart).map(s => s.x+s.w))
   const high = Math.min(wall.lengthMm,...fixed.filter(s => !s.atStart).map(s => s.x))

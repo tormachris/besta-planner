@@ -21,7 +21,7 @@ function Picker({support,add}:{support?:Item;add:Props['add']}) {
     <h3>Lámpa hozzáadása</h3>
     <Choices<Lamp['mount']> label="Lámpatípus" value={mount} onChange={setMount}
       options={[[ 'ceiling','Mennyezeti' ],['floor','Álló'],['table','Asztali']]}/>
-    {support && mount==='table' && <span>A kiválasztott BESTÅ bútorra kerül.</span>}
+    {support && mount==='table' && <span>A kiválasztott bútorra kerül.</span>}
     {lamps.filter(l => l.mount === mount && l.available===true).map(lamp => {
       const Icon=icons[lamp.mount]
       return <button key={lamp.articleNumber} data-lamp={lamp.articleNumber} onClick={()=>add(lamp)}>

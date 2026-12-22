@@ -21,7 +21,7 @@ function RoomContents({project,select,hits}:{project:Project;select:(id:string)=
   const [expanded,expand]=useState(false)
   const count=objects.length+decor.length+wardrobes.length+(project.couch.removed?0:1)+(room.openings?.length??0)+(room.protrusions?.length??0)+(room.areas?.length??0)
   const rows=expanded?[
-    ...objects.map(o=>[o.id,'BESTÅ',surfaceName(o)]),
+    ...objects.map(o=>[o.id,o.kind==='stand'?'TV-állványok':'BESTÅ',surfaceName(o)]),
     ...wardrobes.map(o=>[o.id,'Sarokszekrények',wardrobeFor(o.model)!.nameHu+' · '+o.wallId+' fal eleje']),
     ...decor.map(o=>[o.id,o.kind==='plant'?'Műnövények':o.kind==='lamp'?'Világítás':o.kind==='tv'||o.kind.startsWith('s')?'Házimozi':o.kind==='table'||o.kind==='chair'?'Étkező':'Textíliák',
       decorName(o)+(o.wallId?' · '+o.wallId+' fal':'')]),
@@ -51,8 +51,8 @@ export function OnSurface({item,add,plants}:{item:Item;add:Add;plants:()=>void})
   </section>
 }
 
-export function Furnish({project,item,preview,select,add,shop,hits,openWardrobes}:{
-  openWardrobes:()=>void
+export function Furnish({project,item,preview,select,add,shop,hits,openWardrobes,openStands}:{
+  openWardrobes:()=>void;openStands:()=>void
   project:Project;item?:Item;preview:boolean;select:(id:string)=>void;add:Add;shop:(kind:Collection)=>void;hits:Set<string>
 }) {
   const [group,toggle]=useState<'audio'|'dining'>()
@@ -67,12 +67,13 @@ export function Furnish({project,item,preview,select,add,shop,hits,openWardrobes
         <button disabled={!products.some(p=>collection(p)==='beanbag'&&selectable(p))} onClick={()=>shop('beanbag')}><Armchair/>Babzsákok</button>
         <button onClick={()=>add('lamp',item)}><Lightbulb/>Lámpák</button>
         <button onClick={()=>shop('plant')}><Sprout/>Műnövények</button>
-        <button onClick={openWardrobes}><DoorClosed/>Sarokszekrény</button>
+        <button onClick={openStands}><Tv/>TV-állvány</button>
+        <button className="plant-choice" onClick={openWardrobes}><DoorClosed/>Sarokszekrény</button>
       </div>
       {group==='audio'&&<>
         {equipment.map(kind=><button className="add-object" key={kind} disabled={onTop(kind)&&!project.objects.length}
           onClick={()=>add(kind,onTop(kind)?item:undefined)}>{names[kind]}<small>{onTop(kind)?'Bútorra':'Padlóra'}</small><Plus/></button>)}
-        {!project.objects.length&&<span>A kis hangfalakhoz előbb adj hozzá egy BESTÅ bútort.</span>}
+        {!project.objects.length&&<span>A kis hangfalakhoz előbb adj hozzá egy bútort.</span>}
       </>}
       {group==='dining'&&(['table','chair'] as const).map(kind=><button className="add-object" key={kind}
         onClick={()=>add(kind)}>{names[kind]}<Plus/></button>)}

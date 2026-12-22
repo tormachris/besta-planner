@@ -1,5 +1,6 @@
 import { ArrowRight, Check, ChevronRight, DoorOpen, LampCeiling, Tags, Pentagon, RotateCw, Sofa } from 'lucide-react'
-import { article, cm, size } from './catalog'
+import { cm, size } from './catalog'
+import { itemArticle } from './model'
 import { Choices, InspectorActions, titleOf } from './Inspector'
 import { Measure } from './OpeningInspector'
 import type { Item, Project, Protrusion, Wall } from './types'
@@ -95,7 +96,7 @@ export function PlanPanel({ project, walls, item, onWall, rotate, selectSofa, se
   return <>
     {item && <section>
       <h3>{titleOf(item)}</h3>
-      <span>{size(article(item.kind === 'unit' ? item.frame : item.article))}</span>
+      <span>{size(itemArticle(item))}</span>
       <button className="primary" onClick={() => onWall(item.wallId)}>{preview ? 'Megtekintés falnézetben' : 'Szerkesztés falnézetben'} <ArrowRight/></button>
     </section>}
     <section><h3>Falak</h3>

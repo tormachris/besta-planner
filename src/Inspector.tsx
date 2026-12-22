@@ -1,16 +1,16 @@
 import { useState } from 'react'
 import { ChevronDown, Copy, DoorClosed, Magnet, Minus, Plus, Trash2 } from 'lucide-react'
 import {
-  article, catalog, cm, defaultHardware, finish, frameOf, frontOf, frontsFor, ft,
+  catalog, cm, defaultHardware, finish, frameOf, frontOf, frontsFor, ft,
   hardwareModes, legs, runnersFor, shelfRange, shelvesFor, size, stacks, unique,
 } from './catalog'
-import { changeFrame, fitColumn, makeOpening, open } from './model'
+import { changeFrame, fitColumn, itemArticle, makeOpening, open } from './model'
 import { OpeningFace } from './OpeningDrawing'
 import { openingPresets, openingTitle, type OpeningPreset } from './openings'
 import { wardrobeFor } from './wardrobes'
-import type { Article, CornerWardrobe, Column, Frame, FrontType, Hardware, Item, Opening, Protrusion, Section, Unit } from './types'
+import type { Article, BestaItem, CornerWardrobe, Column, Frame, FrontType, Hardware, Item, Opening, Protrusion, Section, Unit } from './types'
 
-export const titleOf = (item: Item) => item.kind === 'topPanel' ? 'Felső panel' : frameOf(item).tvBench ? 'TV-állvány' : 'BESTÅ váz'
+export const titleOf = (item: Item) => item.kind==='stand' ? itemArticle(item).nameHu : item.kind === 'topPanel' ? 'Felső panel' : frameOf(item).tvBench ? 'TV-állvány' : 'BESTÅ váz'
 const colourName = (a: Article) => finish(a.finish).nameHu
 const description = (a: Article) => a.nameHu + ' · ' + colourName(a)
 const stockLabel = (a: Article) => a.available ? '' : ' · nincs készleten'
@@ -91,10 +91,10 @@ function OpeningCards({ add }: { add: (preset: OpeningPreset) => void }) {
 }
 
 export type Group = 'frames' | 'tv' | 'panels' | 'openings' | 'protrusions'
-export function CatalogPanel({ add, items, select, wardrobes, openWardrobes, openings, addOpening, protrusions, addProtrusion,
+export function CatalogPanel({ add, items, select, wardrobes, openWardrobes, openStands, openings, addOpening, protrusions, addProtrusion,
   preview, selectedGroup: group, onGroup }: {
   add: (part: Article) => void; items: Item[]; select: (id: string) => void
-  wardrobes: CornerWardrobe[]; openWardrobes: () => void
+  wardrobes: CornerWardrobe[]; openWardrobes: () => void; openStands: () => void
   preview: boolean; protrusions: Protrusion[]; addProtrusion: () => void
   openings: Opening[]; addOpening: (preset: OpeningPreset) => void; selectedGroup: Group; onGroup: (group: Group) => void
 }) {
@@ -108,6 +108,10 @@ export function CatalogPanel({ add, items, select, wardrobes, openWardrobes, ope
       <Choices<Group> label="Termékcsoport" options={[['frames','Vázak'],['tv','TV-állvány'],['panels','Panelek'],
         ['openings','Nyílászárók'],['protrusions','Falkiugrások']]} value={group} onChange={onGroup}/>
       {group === 'frames' && <button className="secondary" onClick={openWardrobes}><DoorClosed/>Sarokszekrény</button>}
+      {group === 'tv' && <>
+        <button className="secondary" onClick={openStands}><Plus/>Kész TV-állványok</button>
+        <h3>BESTÅ TV-állványok</h3>
+      </>}
       {(group === 'frames' || group === 'tv') && <div className="frame-colours">
         {colours.map(id => <button key={id} title={finish(id).nameHu} aria-pressed={id === current}
           style={{ background:finish(id).rgb }} onClick={() => setColour(id)}/>)}
@@ -142,7 +146,7 @@ export function CatalogPanel({ add, items, select, wardrobes, openWardrobes, ope
         {openingTitle(o)}<span>{openingSize(o)}<br/>Bal széltől {cm(o.offsetMm)} cm</span>
       </button>)}
       {items.map(o => <button className="wall-row" key={o.id} onClick={() => select(o.id)}>{titleOf(o)}
-        <span>{size(article(o.kind === 'unit' ? o.frame : o.article))}</span></button>)}
+        <span>{size(itemArticle(o))}</span></button>)}
     </section> : preview && <section><span>Ez a fal üres.</span></section>}
   </>
 }
@@ -262,7 +266,7 @@ export function InspectorActions({ snap, toggleSnap, duplicate, remove }: {
 }
 
 export function Inspector({ item, onChange, duplicate, remove }: {
-  item: Item; onChange: (item: Item) => void; duplicate: () => void; remove: () => void
+  item: BestaItem; onChange: (item: Item) => void; duplicate: () => void; remove: () => void
 }) {
   return <>
     <InspectorActions snap={item.snap} toggleSnap={() => onChange({ ...item, snap: !item.snap })} duplicate={duplicate} remove={remove}/>

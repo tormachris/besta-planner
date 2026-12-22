@@ -1,0 +1,13 @@
+.stand-filters { display:grid; grid-template-columns:minmax(290px,460px) minmax(100px,160px); gap:12px }
+.stand-filters .choices { min-width:0 }
+.stand-shop .products { grid-template-columns:repeat(auto-fit,minmax(min(100%,268px),1fr)) }
+.stand-shop .products article { grid-template-rows:auto 1fr auto auto auto auto }
+.stand .swatch { position:relative; height:132px; border-radius:10px; background:#f3f4f6; padding:32px 10px 12px }
+.products .stand .swatch { padding-top:32px }
+.stand .row b { white-space:nowrap }
+.stand a { font-size:13px; color:#274c9b; text-underline-offset:3px }
+.stand small { color:var(--muted); font-size:12px }
+.stand small.conflict { color:#b31b32 }
+@media(max-width:540px) {
+  .stand-filters { grid-template-columns:1fr; gap:8px }
+}

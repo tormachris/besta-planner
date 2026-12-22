@@ -138,7 +138,7 @@ export default function Shop({kind,choose,close,current,onCabinet}:{
         </div>)}
         <button onClick={()=>apply({})}>Szűrők törlése</button>
       </div>}
-      <small>{onCabinet && <strong>A kiválasztott BESTÅ bútorra kerül. </strong>}
+      <small>{onCabinet && <strong>A kiválasztott bútorra kerül. </strong>}
         {kind==='plant'?'A lomb és a cserép mérete közelítő.':'A minták tájékoztató jellegűek.'}
         {!!rows.length && ' Árak · '+unique(rows.flatMap(([,variants])=>variants.map(p=>p.priceDate))).join(', ')}</small>
     </div>

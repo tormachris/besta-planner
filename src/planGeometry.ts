@@ -3,7 +3,7 @@ import { article } from './catalog'
 import { footprint, snapItem } from './geometry'
 import { dimensions } from './model'
 import { snapOpening } from './openings'
-import type { Item, Opening, Panel, PlanOrientation, Point, Project, Unit, Wall } from './types'
+import type { Item, Opening, Panel, PlanOrientation, Point, Project, Stand, Unit, Wall } from './types'
 
 export const degrees = (rad: number) => rad*180/Math.PI
 export const heading = (w: Wall) => Math.atan2(w.end.y-w.start.y,w.end.x-w.start.x)
@@ -43,7 +43,7 @@ export function planItems(objects: Item[], walls: Wall[]) {
   }).sort((a,b) => (a.box.bottom+a.box.h)-(b.box.bottom+b.box.h))
 }
 
-type Assembly = { unit: Unit; panel?: Panel }
+type Assembly = { unit: Unit | Stand; panel?: Panel }
 
 function support(panel: Panel, objects: Item[]) {
   const w = article(panel.article).w
@@ -59,6 +59,7 @@ export function movableItem(item: Item, objects: Item[]): Assembly | undefined {
     const unit = support(item,objects)
     return unit && { unit, panel:item }
   }
+  if (item.kind === 'stand') return {unit:item}
   if (item.mount !== 'floor') return
   const panel = objects.find((p): p is Panel => p.kind === 'topPanel' &&
     p.wallId === item.wallId && p.offsetMm === item.offsetMm && support(p,objects) === item)

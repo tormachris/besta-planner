@@ -1,7 +1,6 @@
 .shop.wardrobe-shop { width: min(940px,96vw); height: fit-content }
 .wardrobe-shop .field { max-width: 290px }
-.wardrobe-shop .products { grid-template-columns: repeat(auto-fit,minmax(min(100%,235px),1fr)) }
-.wardrobe-shop article { grid-template-rows: auto auto 1fr auto auto auto auto }
+.wardrobe-shop article { grid-template-rows: auto auto auto auto auto 1fr auto }
 .products .wardrobe .swatch,.wardrobe .swatch { position: relative; height: 154px; padding: 8px; background: #f4f4f3; border-radius: 10px }
 .wardrobe dl { display: flex; justify-content: space-between; gap: 5px; margin: 0; padding-block: 10px; border-block: 1px solid var(--border) }
 .wardrobe dt,.wardrobe small { color: var(--muted); font-size: 12px }
@@ -9,3 +8,14 @@
 .wardrobe a { font-size: 13px; color: #274c9b; text-underline-offset: 3px }
 .fit-status { display: flex; gap: 6px; align-items: center; font-weight: 700; font-size: 13px }
 .fit-status:not(.conflict) { color: #246144 }
+.wardrobe-options { display:grid; grid-template-columns: minmax(140px,260px) minmax(290px,360px); gap:18px; align-items:end }
+.wardrobe-options .choices button:first-child { flex:1.55 }
+.wardrobe-replace { display:flex; align-items:center; gap:9px; font-size:14px; cursor:pointer; padding:8px; background:var(--soft); border-radius:10px }
+.wardrobe-shop .wardrobe-replace input[type=checkbox] { width:21px; height:21px; flex:none; margin:3px; accent-color:var(--blue) }
+.wardrobe-parts { display:grid; gap:6px; align-content:start }
+.wardrobe-parts a { min-height:24px; display:inline-flex; align-items:center }
+.wardrobe-shop .products { grid-template-columns:repeat(auto-fit,minmax(min(100%,257px),1fr)) }
+@media(max-width:610px) {
+  .wardrobe-options { grid-template-columns:1fr; gap:10px }
+  .wardrobe-shop .field { max-width:none }
+}

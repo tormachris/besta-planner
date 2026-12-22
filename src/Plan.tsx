@@ -1,5 +1,7 @@
+import { standFor } from './tvStands'
 import { memo, useLayoutEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react'
-import { article, cm, finish, frameOf } from './catalog'
+import { cm, finish } from './catalog'
+import { itemArticle } from './model'
 import { couchFootprints } from './geometry'
 import { protrusionPoints } from './floorGeometry'
 import { degrees as deg, heading as angle, movableItem, planItems, planObstacles, rotatedBounds, slideAssembly, slideOpening } from './planGeometry'
@@ -57,12 +59,12 @@ function PlanOpening({ opening, wall, px, red, select, start }: {
 const PlanItem = memo(function PlanItem({ item, points, red, selected, preview }: {
   item:Item; points:string; red:boolean; selected:boolean; preview:boolean
 }) {
-  const part = item.kind === 'unit' ? frameOf(item) : article(item.article)
+  const part = itemArticle(item)
   const suspended = item.kind === 'unit' && item.mount === 'wall'
   return <g tabIndex={0} role="button" aria-label={part.nameHu} data-object={item.id}
-    style={{ cursor: !preview && item.kind === 'unit' && !suspended ? 'grab' : 'pointer' }}>
+    style={{ cursor: !preview && item.kind !== 'topPanel' && !suspended ? 'grab' : 'pointer' }}>
     <polygon points={points}
-      fill={red ? '#fb4853' : finish(part.finish).rgb} fillOpacity={item.kind === 'topPanel' ? .8 : 1}
+      fill={red ? '#fb4853' : item.kind==='stand' ? standFor(item.model)!.topColor : finish(part.finish).rgb} fillOpacity={item.kind === 'topPanel' ? .8 : 1}
       stroke={red ? '#c61426' : selected ? '#315ce8' : '#697483'}
       strokeDasharray={suspended ? '6 3' : undefined}
       vectorEffect="non-scaling-stroke" strokeWidth={selected ? 3.5 : 1.5}/>

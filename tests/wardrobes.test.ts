@@ -6,7 +6,7 @@ import { collisions, snapItem, solveRoom } from '../src/geometry'
 import { makeOpening, makeUnit, newProject, openingPlacement, placement } from '../src/model'
 import { readSharedProject, shareLink } from '../src/sharedProject'
 import { makeWalkSpace } from '../src/walkGeometry'
-import { corners, placedWardrobes, preferredCorner, wardrobeSpans, wardrobes } from '../src/wardrobes'
+import { cornerUnits, corners, placedWardrobes, preferredCorner, wardrobeSpans, wardrobes } from '../src/wardrobes'
 
 const item = {id:'wardrobe',wallId:'A',model:'396.027.74'}
 function room(angle=90) {
@@ -23,16 +23,22 @@ function room(angle=90) {
 describe('corner wardrobes',()=>{
   it('prefers the near rectangular corner at the door, accounting for rounding and door clearance',()=>{
     const p = room(89.98)
+    p.room.walls[0].lengthMm=p.room.walls[2].lengthMm=6500
     const walls = solveRoom(p.room)!
-    const door = makeOpening('single-door','A',1400)
+    const door = makeOpening('single-door','A',2200)
     const options = corners(walls,[door])
     expect(preferredCorner(options).right.id).toBe('A')
     expect(preferredCorner(options,'C').right.id).toMatch(/^[CD]$/)
-    expect(preferredCorner(corners(walls,[{...door,offsetMm:600}])).right.id).toBe('B')
+    expect(preferredCorner(corners(walls,[{...door,offsetMm:1400}])).right.id).toBe('B')
     expect(placedWardrobes(p,walls)[0].inset).toBe(1)
     expect(collisions(p,walls).size).toBe(0)
     p.room.openings=[makeOpening('single-window','D',3000)]
     expect(collisions(p,walls)).toEqual(new Set([item.id,p.room.openings[0].id]))
+  })
+
+  it('finds a square corner elsewhere if neither end of the active wall can take a run',()=>{
+    const options=corners(solveRoom(room().room)!).map(c=>c.right.id==='C'?c:{...c,skew:0.1})
+    expect(preferredCorner(options,'A').right.id).toBe('C')
   })
 
   it('preserves both arms in every orientation and moves the anchor on resizing',()=>{
@@ -41,7 +47,7 @@ describe('corner wardrobes',()=>{
       p.room.walls[0].lengthMm=p.room.walls[2].lengthMm=width
       const walls=solveRoom(p.room)!
       for (const wall of walls) for (const m of wardrobes) {
-        p.wardrobes=[{...item,model:m.articleNumber,wallId:wall.id}]
+        p.wardrobes=[{...item,model:m.id,wallId:wall.id}]
         const [{outline,origin}] = placedWardrobes(p,walls)
         expect(origin).toEqual(wall.start)
         const length = (i:number)=>Math.hypot(outline[i].x-origin.x,outline[i].y-origin.y)
@@ -110,15 +116,15 @@ describe('corner wardrobes',()=>{
 
   it('shares and validates the whole wardrobe and counts each set only once',async()=>{
     const p=room()
-    const first=wardrobes[0], other=wardrobes.find(m=>m.store==='XXXLutz')!
-    p.wardrobes!.push({...item,id:'second',wallId:'B'},{...item,id:'third',wallId:'C',model:other.articleNumber})
+    const [first,,other]=cornerUnits
+    p.wardrobes!.push({...item,id:'second',wallId:'B'},{...item,id:'third',wallId:'C',model:other.id})
     const link=await shareLink(p,'https://example.org/')
     expect(await readSharedProject(new URL(link).hash)).toEqual(p)
     const rows=bill([],[],p.wardrobes)
     expect(groups(rows).map(group=>group.store)).toEqual(['IKEA','XXXLutz'])
     expect(total(rows)).toBe(first.priceHuf*2+other.priceHuf)
     expect(csv(rows)).toContain('Sarokszekrények')
-    expect(csv(rows)).toContain(other.source)
+    expect(csv(rows)).toContain(other.parts[0].source)
     for (const bad of [null,{},[item,item],[{...item,model:'other'}],[{...item,wallId:'Z'}]]) {
       expect(parseProject(JSON.stringify({...p,wardrobes:bad}))).toBeNull()
     }

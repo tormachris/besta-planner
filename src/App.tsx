@@ -11,7 +11,8 @@ import './Lighting.css'
 import { collection, selectable, sku, type Collection } from './products'
 import { bill } from './bom'
 import { placedWardrobes, wardrobeFor, wardrobeSpans } from './wardrobes'
-import { cm } from './catalog'
+import { cm, frameOf } from './catalog'
+import type { wardrobeRow } from './storagePlacement'
 import { exportFile, parseProject, restore, save } from './files'
 import { collisions, solveRoom } from './geometry'
 import { defaultRoom, makeOpening, makePanel, makeUnit, newId, newProject, openingPlacement, placement, sampleProject } from './model'
@@ -29,8 +30,9 @@ import { PlanControls } from './PlanControls'
 import { alignWall, resolveOrientation } from './planGeometry'
 import { useWalk } from './Walk'
 import { relocateWalk } from './walkGeometry'
-import type { Article, CornerWardrobe, Decor, DecorKind, Product, Frame, Item, Opening, PlanOrientation, Project, Protrusion, WalkPose } from './types'
+import type { Article, CornerWardrobe, Decor, DecorKind, Product, Frame, Item, Opening, PlanOrientation, Project, Protrusion, Stand, WalkPose } from './types'
 
+const TvStandPanel=lazy(()=>import('./TvStandPanel'))
 const WardrobePanel=lazy(()=>import('./WardrobePanel'))
 const RoomSetup=lazy(()=>import('./RoomSetup'))
 const MaterialsList=lazy(()=>import('./MaterialsList'))
@@ -105,6 +107,7 @@ function Planner({ snapshot, restoreLocal, leave, persist }: {
   const [selected,setSelected] = useState<string | null>(null)
   const [group,setGroup] = useState<Group>('frames')
   const [shop,setShop]=useState<Collection>()
+  const [standPicker,setStandPicker]=useState<'new'|'swap'>()
   const [choosingWardrobe,setChoosingWardrobe]=useState(false)
   const [lighting,setLighting]=useState(false)
   const [lampSupport,setLampSupport]=useState<string>()
@@ -131,7 +134,8 @@ function Planner({ snapshot, restoreLocal, leave, persist }: {
   const decor=project.decor??noDecor
   const decoration=decor.find(o=>o.id===selected)
   const mountedWall=decoration?.wallId??objects.find(o=>o.id===decoration?.supportId)?.wallId
-  const chosen = view === 'wall' && item
+  const stand = item?.kind==='stand' ? item : undefined
+  const chosen = view === 'wall' && item?.kind!=='stand' && item
   const saved = useRef(existing)
   const purchases = held && saved.current ? saved.current : project
   const lines = useMemo(() => bill(purchases.objects,purchases.decor,purchases.wardrobes), [purchases.objects,purchases.decor,purchases.wardrobes])
@@ -225,9 +229,17 @@ function Planner({ snapshot, restoreLocal, leave, persist }: {
     setView('plan')
     setPanel(!narrow())
   }
-  function setWardrobe(value: CornerWardrobe) {
-    const list = project.wardrobes ?? []
-    update({wardrobes: wardrobe ? list.map(o => o.id === value.id ? value : o) : [...list,value]})
+  function setStand(next:Stand) {
+    if (standPicker==='new') update({objects:[...objects,next]})
+    else change(next)
+    setStandPicker(undefined)
+    setActive(next.wallId)
+    setGroup('tv')
+    select(next.id)
+  }
+  function setWardrobe(value: CornerWardrobe, row?:ReturnType<typeof wardrobeRow>) {
+    const list = (project.wardrobes ?? []).filter(o=>o!==row?.previous)
+    update({objects:row?.objects ?? objects,wardrobes: wardrobe ? list.map(o => o.id === value.id ? value : o) : [...list,value]})
     if (!onWall(value)) setActive(value.wallId)
     setChoosingWardrobe(false)
     select(value.id)
@@ -373,7 +385,7 @@ function Planner({ snapshot, restoreLocal, leave, persist }: {
     select('couch')
     update({ couch: { ...project.couch, rotationDeg: (project.couch.rotationDeg + 90) % 360 } })
   }
-  const heading = lighting && !decoration ? 'Világítás' : view === 'walk' ? 'Bejárás' : view === '3d' ? 'Megjelenés' : wardrobe ? wardrobeFor(wardrobe.model)!.nameHu : decoration ? decorName(decoration) : protrusion ? 'Falkiugrás' :
+  const heading = lighting && !decoration ? 'Világítás' : view === 'walk' ? 'Bejárás' : view === '3d' ? 'Megjelenés' : stand ? titleOf(stand) : wardrobe ? wardrobeFor(wardrobe.model)!.nameHu : decoration ? decorName(decoration) : protrusion ? 'Falkiugrás' :
     editor.editing || editor.drawing ? 'Terület' : view === 'plan' ? 'Szoba' :
     opening ? openingTitle(opening) : chosen ? titleOf(chosen) : preview ? wall.id + ' fal' : 'Katalógus'
   const occupied = new Set([...project.objects,...openings,...protrusions].map(o => o.wallId))
@@ -398,6 +410,10 @@ function Planner({ snapshot, restoreLocal, leave, persist }: {
         </div>
       </>}
     </header>
+    {standPicker && <Suspense fallback={<div className="shop-loading" role="status">Katalógus betöltése…</div>}>
+      <TvStandPanel project={project} walls={walls} active={wall.id} current={standPicker==='swap'?item:undefined}
+        change={setStand} close={()=>setStandPicker(undefined)}/>
+    </Suspense>}
     {choosingWardrobe && <Suspense fallback={<div className="shop-loading" role="status">Katalógus betöltése…</div>}>
       <WardrobePanel project={project} walls={walls} active={view==='wall'?wall.id:undefined}
         change={setWardrobe} close={()=>setChoosingWardrobe(false)}/>
@@ -478,7 +494,7 @@ function Planner({ snapshot, restoreLocal, leave, persist }: {
       {panel && <aside>
         <div className="panel-title">
           {lighting && !decoration && <button className="icon" aria-label="Vissza" onClick={closeLights}><ChevronLeft/></button>}
-          {(decoration || wardrobe || chosen || protrusion || editor.editing || (opening && view === 'wall')) &&
+          {(decoration || stand || wardrobe || chosen || protrusion || editor.editing || (opening && view === 'wall')) &&
             <button className="icon" aria-label={lighting ? 'Vissza a világításhoz' : view === 'plan' ? 'Szoba' : preview ? 'A falon' : 'Katalógus'}
               onClick={() => setSelected(null)}><ChevronLeft/></button>}
           <h2>{heading}</h2>
@@ -491,6 +507,11 @@ function Planner({ snapshot, restoreLocal, leave, persist }: {
           </Suspense> : view === 'walk' ? walk.panel : view === '3d' ? <DisplayPanel project={project} walls={walls} active={active} preview={preview}
             onWall={id => { if (id === active) controls.current?.reset(); else setActive(id) }}
             update={display => setProject({ ...project, display })}/> :
+          stand ? <fieldset disabled={preview}><Suspense fallback={<div className="loading">Betöltés…</div>}>
+            <TvStandPanel key={stand.id} walls={walls} item={stand} change={change} remove={remove}
+              duplicate={duplicate} swap={()=>setStandPicker('swap')}/>
+            {!preview&&<OnSurface item={stand} add={addDecor} plants={()=>setShop('plant')}/>}
+          </Suspense></fieldset> :
           wardrobe ? <fieldset disabled={preview}><Suspense fallback={<div className="loading">Betöltés…</div>}>
             <WardrobePanel project={project} walls={walls} item={wardrobe} red={hits.has(wardrobe.id)}
               change={setWardrobe} remove={remove}/>
@@ -501,7 +522,7 @@ function Planner({ snapshot, restoreLocal, leave, persist }: {
           protrusion ? <fieldset disabled={preview}><ProtrusionInspector value={protrusion} height={project.room.ceilingHeightMm}
             change={changeProtrusion} remove={remove} duplicate={duplicate}/></fieldset> :
           view === 'plan' ? <>
-            {!editor.editing&&!editor.drawing&&selected!=='couch'&&<Furnish openWardrobes={()=>setChoosingWardrobe(true)} project={project} item={item} preview={preview}
+            {!editor.editing&&!editor.drawing&&selected!=='couch'&&<Furnish openStands={()=>setStandPicker('new')} openWardrobes={()=>setChoosingWardrobe(true)} project={project} item={item} preview={preview}
               hits={hits} select={id=>openings.some(o=>o.id===id)?inspectOpening(id):select(id)} add={addDecor} shop={setShop}/>}
             {editor.panel}
             {!editor.editing && !editor.drawing && <PlanPanel project={project} walls={walls} item={item} preview={preview} select={select}
@@ -516,10 +537,12 @@ function Planner({ snapshot, restoreLocal, leave, persist }: {
           </> : opening || chosen ? <fieldset disabled={preview}>
             {opening ? <OpeningInspector opening={opening} wallLength={wall.lengthMm} onChange={changeOpening} remove={remove} duplicate={duplicate}/> :
               chosen && <><Inspector item={chosen} onChange={change} remove={remove} duplicate={duplicate}/>
+              {!preview && chosen.kind==='unit' && frameOf(chosen).tvBench && !objects.some(o=>supports(o,objects).includes(chosen)) &&
+                <button className="secondary mount-tv" onClick={()=>setStandPicker('swap')}>TV-állvány cseréje</button>}
               {!preview&&<OnSurface item={chosen} add={addDecor} plants={()=>setShop('plant')}/>}</>}
           </fieldset> :
             <>{!preview&&<button className="secondary mount-tv" onClick={()=>addDecor('tv')}><Tv/>TV a falra</button>}
-            <CatalogPanel wardrobes={project.wardrobes?.filter(onWall) ?? []} openWardrobes={()=>setChoosingWardrobe(true)}
+            <CatalogPanel openStands={()=>setStandPicker('new')} wardrobes={project.wardrobes?.filter(onWall) ?? []} openWardrobes={()=>setChoosingWardrobe(true)}
               add={add} items={wallItems} select={select} openings={wallOpenings} preview={preview}
               protrusions={protrusions.filter(o => o.wallId === wall.id)} addProtrusion={() => addProtrusion()}
               addOpening={addOpening} selectedGroup={group} onGroup={setGroup}/></>}

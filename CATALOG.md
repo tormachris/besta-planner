@@ -1,6 +1,6 @@
 # Szobarista termékkatalógus
 
-A [BESTÅ alkatrészek](src/catalog.json), a [sarokszekrények](src/wardrobes.ts), a [lámpák](src/stock/lamps.json), a [műnövények](src/stock/plants.json) és a [lakástextilek](src/stock) adatai a build részei. Az alkalmazás tervezéskor nem kér le adatokat az áruházaktól.
+A [BESTÅ alkatrészek](src/catalog.json), a [sarokszekrények](src/wardrobes.ts), a [kész TV-állványok](src/tvStands.ts), a [lámpák](src/stock/lamps.json), a [műnövények](src/stock/plants.json) és a [lakástextilek](src/stock) adatai a build részei. Az alkalmazás tervezéskor nem kér le adatokat az áruházaktól.
 
 ## Árak és készlet frissítése
 
@@ -13,7 +13,9 @@ A projekt gyökeréből futtasd az érintett áruház parancsát. Az első futta
 | [XXXLutz és mömax szőnyegek](scripts/lutz.md) | `node scripts/lutz.mjs` | Magyar termékoldal egyező cikkszámmal, mérettel, színnel és forintárral. |
 | [Műnövények](scripts/plants.md) | `node scripts/plants.mjs --store ikea` (vagy `moemax`, `lutz`) | Magyar termékoldal egyező cikkszámmal és forintárral. |
 
-Az L alakú sarokszekrényeknél a [termékadatok](src/wardrobes.ts) `source` hivatkozásán ellenőrizd a cikkszámot, a színt és az árat. Az ár egy teljes összeállításra vonatkozik. A `leftMm` és a `rightMm` a szemből nézett bal és jobb falon szükséges hely, a mélység az ajtóval együtt értendő. A PAX / GRIMO esetében a [méretrajz](https://www.ikea.com/hu/hu/images/products/pax-grimo-sarok-gardrob-feher-feher__0646436_pe704193_s5.jpg?f=m) nagyobb méretét használjuk. Az ALABAMA szárhosszai a [gyártó rajzán](https://www.rauchmoebel.co.uk/fileadmin/user_upload/UK-Website/Typenlisten_uk/UK_rauchORANGE_2026/Alabama_AL.pdf#page=8) szerepelnek. Ismeretlen készletnél az `available: false` mellé állítsd be a `stockUnknown: true` jelzést. Frissítés után ellenőrizd az adatokat az `npm test` paranccsal.
+Az L alakú sarokszekrényeknél a [termékadatok](src/wardrobes.ts) `source` hivatkozásán ellenőrizd a cikkszámot, a színt és az árat. Az ár egy áruházi cikkre vonatkozik. Az összetett szekrénysorok árát és méretét a `run` függvény számítja a sarokelemből és a két szárhoz adott cikkekből. Az ismétlődő cikkek mindegyikét vedd fel az adott szár listájába. A mentett tervek miatt az összeállítások azonosítóját őrizd meg. A `leftMm` és a `rightMm` a szemből nézett bal és jobb falon szükséges hely, a mélység az ajtóval együtt értendő. A PAX / GRIMO esetében a [méretrajz](https://www.ikea.com/hu/hu/images/products/pax-grimo-sarok-gardrob-feher-feher__0646436_pe704193_s5.jpg?f=m) nagyobb méretét használjuk. Az ALABAMA szárhosszai a [gyártó rajzán](https://www.rauchmoebel.co.uk/fileadmin/user_upload/UK-Website/Typenlisten_uk/UK_rauchORANGE_2026/Alabama_AL.pdf#page=8) szerepelnek.
+
+A [kész TV-állványoknál](src/tvStands.ts) a magyar termékoldalon ellenőrizd a szélességet, a magasságot és a mélységet milliméterben, valamint az árat. A [Stylife](https://www.xxxlutz.hu/p/stylife-tv-elem-210-56-44-cm-002737047210) 109 900 Ft-os akciós ára 2027. január 20-ig érvényes. A frontok aránya és a lábak formája a termékfotókat követi. A Leonardo fénycsíkja látványelem. A kész TV-állványoknál és a sarokszekrényeknél az ismeretlen készletet az `available` értékének elhagyása jelzi. Frissítés után ellenőrizd az adatokat az `npm test` paranccsal.
 
 A 2026. december 21-i ellenőrzéskor 199 BESTÅ cikkből 188 volt készleten. A kínálatban 135 [IKEA-szőnyeg](https://www.ikea.com/hu/hu/cat/szonyegek-10653/) és 48 HuppanjBele-változat szerepelt.
 
