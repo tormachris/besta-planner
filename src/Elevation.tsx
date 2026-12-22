@@ -1,4 +1,4 @@
-import { useRef, useState, type PointerEvent } from 'react'
+import { memo, useRef, useState, type PointerEvent } from 'react'
 import { Maximize, Minus, Plus } from 'lucide-react'
 import { article, catalog, cm, finish, frameOf, frontOf, profile } from './catalog'
 import { dimensions, shelfHeights } from './model'
@@ -39,7 +39,7 @@ function Face({ section, unit, column }: { section: Section; unit: Unit; column:
   </g>
 }
 
-export function Cabinet({ unit }: { unit: Unit }) {
+export const Cabinet = memo(function Cabinet({ unit }: { unit: Unit }) {
   const { w, h, finish: frameFinish } = frameOf(unit)
   const colour = finish(frameFinish).rgb
   const leg = catalog.legs.find(a => a.articleNumber === unit.legs)
@@ -64,7 +64,7 @@ export function Cabinet({ unit }: { unit: Unit }) {
       </g>
     })}
   </>
-}
+})
 
 function Materials() {
   return <defs>
@@ -91,9 +91,14 @@ const midpoint = (a: Point, b: Point) => ({ x: (a.x+b.x)/2, y: (a.y+b.y)/2 })
 const limit = (k: number) => Math.min(7, Math.max(.45, k))
 const origin = { zoom: 1, x: 0, y: 0 }
 
+// Keep short adjustments free of the starting edge. Longer drags retain the
+// usual 12 px reach, independently on each axis.
+const snapRange = (delta: number, mmPerPixel: number) =>
+  Math.min(12 * mmPerPixel, Math.max(3 * mmPerPixel, Math.abs(delta) / 2))
+
 type Props = {
   kitchens:Kitchens; placed:PlacedDecor[]; project: Project; wall: Wall; walls:Wall[]; onDecor:(d:Decor)=>void; colliding: Set<string>; selected: string | null
-  onSelect: (id: string | null) => void; onChange: (item: Item) => void
+  onSelect: (id: string | null, gesture?: 'drag') => void; onChange: (item: Item) => void
   onOpeningChange: (opening: Opening) => void; onProtrusionChange: (p: Protrusion) => void; preview: boolean
 }
 
@@ -108,9 +113,9 @@ export function Elevation({ kitchens, placed, project, wall, walls, onDecor, col
     Number(a.kind === 'topPanel') - Number(b.kind === 'topPanel'))
   const mounted = placed.filter(({item})=>item.wallId===wall.id ||
     (item.supportId && items.some(o=>o.id===item.supportId)))
-  const drag = useRef<{ decor?:Decor; item?: typeof items[number]; start: Point; camera: Camera; distance?: number } | null>(null)
-  const point = (e: PointerEvent<SVGSVGElement>) =>
-    new DOMPoint(e.clientX, e.clientY).matrixTransform(e.currentTarget.getScreenCTM()!.inverse())
+  const drag = useRef<{ decor?:Decor; item?: typeof items[number]; start: Point; camera: Camera; distance?: number; moved?: boolean } | null>(null)
+  const point = (e: PointerEvent<SVGSVGElement>, matrix = e.currentTarget.getScreenCTM()!) =>
+    new DOMPoint(e.clientX, e.clientY).matrixTransform(matrix.inverse())
   function down(e: PointerEvent<SVGSVGElement>) {
     if (e.button !== 0) return
     e.currentTarget.setPointerCapture(e.pointerId)
@@ -127,7 +132,8 @@ export function Elevation({ kitchens, placed, project, wall, walls, onDecor, col
   function move(e: PointerEvent<SVGSVGElement>) {
     const d = drag.current
     if (!d || !pointers.has(e.pointerId)) return
-    const p = point(e)
+    const matrix = e.currentTarget.getScreenCTM()!
+    const p = point(e, matrix)
     pointers.set(e.pointerId, p)
     const [a,b] = pointers.values()
     if (b && d.distance) {
@@ -137,8 +143,14 @@ export function Elevation({ kitchens, placed, project, wall, walls, onDecor, col
         y: centre.y - (d.start.y-d.camera.y)*zoom/d.camera.zoom })
       return
     }
-    const mm = 1 / (e.currentTarget.getScreenCTM()!.a * camera.zoom)
-    if (distance(p, d.start) < 3 * mm * camera.zoom) return
+    const mm = 1 / (matrix.a * camera.zoom)
+    if (!d.moved) {
+      if (distance(p, d.start) * matrix.a < 3) return
+      d.moved = true
+      // Bring the moving item to the front without resizing the wall.
+      const target = d.decor ?? d.item
+      if (!preview && target) onSelect(target.id, 'drag')
+    }
     const dx = (p.x-d.start.x) / camera.zoom, dy = (p.y-d.start.y) / camera.zoom
     if (d.decor && !preview) {
       const delta = rotatePoint(dx,0,direction(wall))
@@ -159,12 +171,14 @@ export function Elevation({ kitchens, placed, project, wall, walls, onDecor, col
     else if (item.kind === 'protrusion') {
       const { id, wallId, offsetMm, widthMm, depthMm } = item
       onProtrusionChange({ id, wallId, offsetMm, widthMm, depthMm })
-    } else onChange(snapItem(item, project.objects, mm * 12))
+    } else onChange(snapItem(item, project.objects, snapRange(dx, mm), snapRange(dy, mm)))
   }
   function up(e: PointerEvent<SVGSVGElement>) {
     const d = drag.current
-    if (d && !d.distance && e.type === 'pointerup' &&
-      (d.decor || d.item || distance(point(e), d.start) * e.currentTarget.getScreenCTM()!.a < 6)) onSelect(d.decor?.id ?? d.item?.id ?? null)
+    if (d && !d.distance && !d.moved && e.type === 'pointerup') {
+      const matrix = e.currentTarget.getScreenCTM()!
+      if (distance(point(e, matrix), d.start) * matrix.a < 6) onSelect(d.decor?.id ?? d.item?.id ?? null)
+    }
     pointers.delete(e.pointerId)
     drag.current = null
   }

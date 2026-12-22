@@ -181,13 +181,13 @@ function Planner({ snapshot, restoreLocal, leave, persist }: {
     saved.current = project
   }, [held,project,preview,walls,persist,saveWalk])
 
-  const select = (id: string | null) => {
+  const select = (id: string | null, gesture?: 'drag') => {
     setAligning(false)
     if (view==='plan' && decor.some(o=>o.id===id && isCeiling(o))) setLighting(true)
     setSelected(id)
     if (openings.some(o => o.id === id)) setGroup('openings')
     if (protrusions.some(o => o.id === id)) setGroup('protrusions')
-    if (id && id !== 'couch') setPanel(true)
+    if (id && id !== 'couch' && gesture !== 'drag') setPanel(true)
     if (!id && narrow()) setPanel(false)
   }
   const editor = useAreaEditor({

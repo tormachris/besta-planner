@@ -160,13 +160,24 @@ describe('3D collision in plan coordinates', () => {
 })
 
 describe('edge snapping', () => {
-  it('aligns either side with a neighbour and the bottom only for two suspended units', () => {
+  it('aligns either side with a neighbour and only snaps nearby suspended bottoms', () => {
     const wall = unit('w', 1200, { mount: 'wall', bottomMm: 1520 })
     const moving = unit('m', 1810, { mount: 'wall', bottomMm: 780 })
-    expect(snapItem(moving, [wall], 10)).toMatchObject({ offsetMm: 1800, bottomMm: 1520 })
+    expect(snapItem(moving, [wall], 10)).toMatchObject({ offsetMm: 1800, bottomMm: 780 })
+    expect(snapItem({ ...moving, bottomMm:1510 }, [wall], 10)).toMatchObject({ offsetMm:1800, bottomMm:1520 })
     expect(snapItem({ ...moving, offsetMm: 596 }, [wall], 10)).toMatchObject({ offsetMm: 600 })
     expect(snapItem(moving, [unit('f', 1200)], 10)).toMatchObject({ offsetMm: 1800, bottomMm: 780 })
     expect(snapItem(panel(1804), [wall], 10)).toEqual(panel(1800))
+  })
+
+  it('lets a cabinet move between rows without jumping to the next height', () => {
+    const lower = unit('lower', 0, { mount:'wall', bottomMm:250 })
+    const upper = unit('upper', 0, { mount:'wall', bottomMm:1050 })
+    const moving = unit('moving', 600, { mount:'wall', bottomMm:685 })
+    for (const neighbours of [[lower, upper], [upper, lower]]) {
+      expect(snapItem(moving, neighbours, 50)).toEqual(moving)
+      expect(snapItem({ ...moving, bottomMm:1020 }, neighbours, 50)).toMatchObject({ bottomMm:1050 })
+    }
   })
 
   it('respects the threshold, both toggles, wall identity and free movement near a wall end', () => {

@@ -130,7 +130,7 @@ export function couchFootprints(couch: Couch): Point[][] {
   ]
 }
 
-export function snapItem(item: Item, objects: Item[], thresholdMm: number): Item {
+export function snapItem(item: Item, objects: Item[], thresholdMm: number, heightThresholdMm = thresholdMm): Item {
   if (!item.snap) return item
   const { w } = dimensions(item, objects)
   let best = item
@@ -146,7 +146,9 @@ export function snapItem(item: Item, objects: Item[], thresholdMm: number): Item
         other.kind === 'unit' && other.mount === 'wall'
       const dy = align ? Math.abs(item.bottomMm - other.bottomMm) : Infinity
       if (best !== item && dx === distance && dy >= vertical) continue
-      best = align ? { ...item, offsetMm, bottomMm: other.bottomMm } : { ...item, offsetMm }
+      best = align && dy <= heightThresholdMm
+        ? { ...item, offsetMm, bottomMm: other.bottomMm }
+        : { ...item, offsetMm }
       distance = dx
       vertical = dy
     }
