@@ -2,6 +2,8 @@ import * as THREE from 'three'
 import { lampFor } from './lamps'
 import { makePlant } from './plants3d'
 import { makeLamp } from './lamps3d'
+import { radiator } from './radiator3d'
+import { baseHeight, plateHeight, speakerStand, standPost } from './speakerStands'
 import { tvSize, type PlacedDecor } from './decor'
 import { Piece } from './furniture3d'
 import { collisionRed, Materials } from './materials3d'
@@ -33,17 +35,40 @@ function television(piece: Piece, palette: Materials, { item, w, h }: PlacedDeco
   piece.box(stand, [-standW * .46, thickness, face - 6], [standW * .92, standH * .3, 10], 2, -.3)
 }
 
-function speaker(piece: Piece, palette: Materials, { item, w, h, d }: PlacedDecor, red: boolean) {
+function speaker(piece: Piece, palette: Materials, p: PlacedDecor, red: boolean) {
+  const { item } = p
+  const stand = speakerStand(item)
+  const { w, h, d } = stand?.body ?? p
+  const lift = stand?.height ?? 0
   const tall = item.kind === 's809', sub = item.kind === 's810'
   const walnut = palette.solid(red ? collisionRed : '#926240', 'wood')
   const grille = palette.solid(red ? '#cc1925' : '#59585b', 'fabric')
   const rubber = palette.solid(red ? dark : '#292728')
+  if (stand) {
+    const { base, posts, plate } = stand
+    const metal = palette.solid(red ? dark : '#23242a', 'metal')
+    for (const x of [-1, 1]) for (const z of [-1, 1]) {
+      const a = x * (base.w / 2 - 22), b = z * (base.d / 2 - 22)
+      piece.rod(rubber, [a, 0, b], [a, 6, b], 12)
+    }
+    piece.box(metal, [-base.w / 2, 6, -base.d / 2], [base.w, baseHeight - 6, base.d], 3)
+    for (const x of posts) {
+      const top = lift - plateHeight
+      piece.box(metal, [x - standPost.w / 2, baseHeight, -standPost.d / 2],
+        [standPost.w, top - baseHeight, standPost.d], 4)
+      // Recessed cable channel on the back of each post.
+      piece.box(rubber, [x - 11, baseHeight + 20, -standPost.d / 2 - 1],
+        [22, top - baseHeight - 40, 2], 1)
+    }
+    piece.box(metal, [-plate.w / 2, lift - plateHeight, -plate.d / 2], [plate.w, plateHeight, plate.d], 2)
+  }
   const foot = tall ? 26 : sub ? 12 : 4
   const gap = tall ? 42 : sub ? 28 : 0
   const left = -w / 2, front = d / 2
-  piece.box(walnut, [left, foot, -front], [w, h - foot, d - 11], 4)
-  piece.box(rubber, [left + 3, foot + gap + 3, front - 11], [w - 6, h - foot - gap - 6, 3], 1)
-  piece.pad(grille, [left + 1, foot + gap, front - 8], [w - 2, h - foot - gap, 8], [6, 6, 4])
+  const bottom = lift + foot
+  piece.box(walnut, [left, bottom, -front], [w, h - foot, d - 11], 4)
+  piece.box(rubber, [left + 3, bottom + gap + 3, front - 11], [w - 6, h - foot - gap - 6, 3], 1)
+  piece.pad(grille, [left + 1, bottom + gap, front - 8], [w - 2, h - foot - gap, 8], [6, 6, 4])
   if (gap) {
     piece.box(walnut, [left, foot, front - 12], [w, gap, 12], 2)
     if (tall) piece.box(rubber, [-w * .31, foot + 17, front - 1], [w * .62, 12, 2], 1)
@@ -52,11 +77,11 @@ function speaker(piece: Piece, palette: Materials, { item, w, h, d }: PlacedDeco
     const z = sign * (d / 2 - 30)
     if (tall) piece.box(rubber, [left, 10, z - 10], [w, 16, 20], 3)
     for (const x of [left + 15, -left - 15]) {
-      piece.rod(rubber, [x, 0, z], [x, tall ? 10 : foot, z], 10)
+      piece.rod(rubber, [x, lift, z], [x, tall ? 10 : bottom, z], 10)
     }
   }
   const inset = Math.min(70, h * .22)
-  piece.box(rubber, [-33, foot + 28, -front], [66, inset, 1])
+  piece.box(rubber, [-33, bottom + 28, -front], [66, inset, 1])
 }
 
 // Round-shouldered tabletops and seating use a loft of horizontal rings.
@@ -243,6 +268,7 @@ export function makeDecor(p: PlacedDecor, palette: Materials, red: boolean) {
       if (!p.product?.plant) throw new Error('Missing plant model')
       return makePlant(p.product,palette,red)
     case 'lamp': return makeLamp(lampFor(p.item.lampId)!,palette,red,p.item.on!==false)
+    case 'radiator': radiator(piece, palette, p, red); break
     case 'tv': television(piece, palette, p, red); break
     case 'table': table(piece, palette, p, red); break
     case 'chair': chair(piece, palette, red); break

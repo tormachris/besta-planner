@@ -1,3 +1,4 @@
+import { CurtainFace } from './CurtainDrawing'
 import { memo, useMemo, useRef, useState, type PointerEvent } from 'react'
 import { Maximize, Minus, Plus } from 'lucide-react'
 import { article, catalog, cm, finish, frameOf, frontOf, profile } from './catalog'
@@ -10,6 +11,7 @@ import type { Kitchens } from './kitchenLayouts'
 import { placedWardrobes, wardrobeSpans } from './wardrobes'
 import { WardrobeFace } from './WardrobeDrawing'
 import { standFor } from './tvStands'
+import { radiatorBottom } from './radiators'
 import { TvStandFace } from './TvStandFace'
 import { decorName, direction, dragDecor, type PlacedDecor, rotatePoint } from './decor'
 import { DecorFace } from './DecorDrawing'
@@ -163,7 +165,8 @@ export function Elevation({ kitchens, placed, project, wall, walls, onDecor, col
     if (d.decor && !preview) {
       const delta = rotatePoint(dx,0,direction(wall))
       const next = dragDecor(d.decor,project,walls,delta.x,delta.y,mm*12)
-      next.y = d.decor.wallId ? Math.max(0,Math.round(d.decor.y-dy)) : d.decor.y
+      if (d.decor.kind==='radiator') next.y = radiatorBottom(d.decor.y-dy,d.decor.heightMm!,project.room.ceilingHeightMm)
+      else if (d.decor.wallId) next.y = Math.max(0,Math.round(d.decor.y-dy))
       onDecor(next)
       return
     }
@@ -240,6 +243,9 @@ export function Elevation({ kitchens, placed, project, wall, walls, onDecor, col
               : item.kind === 'stand' ? <TvStandFace model={standFor(item.model)!}/>
               : panel ? <rect width={box.w} height={box.h} fill={finish(article(item.article).finish).rgb} stroke="#413122" strokeWidth="3"/>
               : <Cabinet unit={item}/>}
+            {item.kind==='window' && item.curtains && <g transform={`translate(${-item.offsetMm} ${box.h+box.bottom-h})`}>
+              <CurtainFace opening={item} room={project.room} red={red}/>
+            </g>}
             <rect width={box.w} height={box.h+box.legs} fill={red ? '#fa2032af' : 'transparent'}
               stroke={red ? '#de1721' : selected === item.id ? '#315ce8' : 'transparent'} strokeWidth={red || selected === item.id ? 3 : 0} vectorEffect="non-scaling-stroke"/>
             {panel && <line x2={box.w} y1={box.h/2} y2={box.h/2} stroke="transparent"

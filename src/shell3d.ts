@@ -1,3 +1,5 @@
+import { makeCurtains } from './curtains3d'
+import { curtainLayout } from './curtains'
 import { placedWardrobes } from './wardrobes'
 import * as THREE from 'three'
 import { areaLabelText } from './areaTransforms'
@@ -115,7 +117,12 @@ export function makeWall(project: Project, wall: Wall, previous: Wall, palette: 
   const inside = new THREE.MeshStandardMaterial({ color, map: shading })
   const edge = new THREE.MeshStandardMaterial({ color: new THREE.Color(color).multiplyScalar(.82) })
   const panel = new THREE.Mesh(geometry, [inside, edge])
-  for (const op of openings) panel.add(makeOpening(op, palette, colliding.has(op.id), thickness))
+  for (const op of openings) {
+    const red = colliding.has(op.id)
+    panel.add(makeOpening(op,palette,red,thickness))
+    const layout = curtainLayout(op,project.room)
+    if (layout) panel.add(makeCurtains(layout,palette,red))
+  }
   panel.receiveShadow = true
   const projections = new THREE.Group()
   for (const p of protrusions) {

@@ -1,8 +1,11 @@
+import { validCurtains } from './curtains'
 import { standFor } from './tvStands'
+import { radiatorLengths, radiatorHeights, RADIATOR_FLOOR } from './radiators'
 import { wardrobeFor } from './wardrobes'
 import { catalog, frameOf, frontsFor, legs, runnersFor, shelfRange, shelvesFor, stacks } from './catalog'
 import { solveRoom } from './geometry'
-import { names, onTop } from './decor'
+import { names } from './decor'
+import { isSmallSpeaker, standHeights } from './speakerStands'
 import { collection, productFor } from './products'
 import { usablePolygon } from './floorGeometry'
 import { lampFor } from './lamps'
@@ -40,6 +43,7 @@ function validItem(item: Item): boolean {
 }
 
 function validOpening(o: Opening): boolean {
+  if (o && 'curtains' in o && o.curtains!==undefined && (o.kind!=='window' || !validCurtains(o.curtains))) return false
   if (typeof o.id !== 'string' || !o.id || o.id === 'couch' || !mm(o.offsetMm) || typeof o.snap !== 'boolean' ||
       typeof o.finish !== 'string' || !Object.hasOwn(openingFinishes,o.finish) ||
       ![o.widthMm,o.heightMm].every(d => mm(d) && d > 0) || !mm(o.bottomMm) || o.bottomMm < 0) return false
@@ -96,11 +100,16 @@ export function parseProject(text: string): Project | null {
           ![o.x,o.y,o.rotationDeg].every(x=>Number.isFinite(x)&&Math.abs(x)<Number.MAX_SAFE_INTEGER) ||
           [o.extended,o.linked,o.snap].some(v=>v!==undefined&&typeof v!=='boolean')) return false
       if (o.kind==='tv' && (!Number.isFinite(o.inches)||o.inches!<1||o.inches!>1000)) return false
-      if (o.wallId!==undefined && (o.kind!=='tv'||o.supportId!==undefined||o.rotationDeg!==0||o.y<0||!walls.some(w=>w.id===o.wallId))) return false
-      if (onTop(o.kind) && !o.supportId) return false
+      if (o.kind==='radiator' && (!o.wallId || o.y<RADIATOR_FLOOR ||
+          !radiatorLengths.includes(o.lengthMm!) || !radiatorHeights.includes(o.heightMm!))) return false
+      if (o.wallId!==undefined && ((o.kind!=='tv' && o.kind!=='radiator') ||
+          o.supportId!==undefined||o.rotationDeg!==0||o.y<0||!walls.some(w=>w.id===o.wallId))) return false
+      if (o.standHeightMm!==undefined) {
+        if (!isSmallSpeaker(o.kind) || o.supportId!==undefined || !standHeights.includes(o.standHeightMm)) return false
+      } else if (isSmallSpeaker(o.kind) && !o.supportId) return false
       const lamp = lampFor(o.lampId)
       if (o.kind==='lamp' ? !lamp || (o.on!==undefined && typeof o.on!=='boolean') : o.lampId!==undefined || o.on!==undefined) return false
-      if (o.supportId!==undefined && (!(onTop(o.kind)||o.kind==='tv'||o.kind==='plant'||lamp?.mount==='table') || !p.objects.some(i=>i.id===o.supportId))) return false
+      if (o.supportId!==undefined && (!(isSmallSpeaker(o.kind)||o.kind==='tv'||o.kind==='plant'||lamp?.mount==='table') || !p.objects.some(i=>i.id===o.supportId))) return false
       if (o.tableId!==undefined && (o.kind!=='chair'||!decor.some(t=>t.id===o.tableId&&t.kind==='table'))) return false
       if (o.kind==='rug'||o.kind==='beanbag'||o.kind==='plant') {
         const product=productFor(o.sku)

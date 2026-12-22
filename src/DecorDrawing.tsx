@@ -1,8 +1,10 @@
 import { memo, useId, type PointerEvent } from 'react'
 import { decorName, tvSize, type PlacedDecor } from './decor'
+import { speakerStand } from './speakerStands'
 import { centrisSpots, lampFor, type Lamp } from './lamps'
 import { PlantFace, PlantTop } from './PlantDrawing'
 import { lightHeight, spotReach } from './lighting'
+import { RADIATOR_DEPTH, RADIATOR_GAP } from './radiators'
 import type { Product } from './types'
 
 export function Textile({ product:p,w,d }: {product:Product;w:number;d:number}) {
@@ -71,6 +73,30 @@ function LampSymbol({lamp,px,ink,on,red,selected}:{
   </g>
 }
 
+const RadiatorTop=memo(function RadiatorTop({w}:{w:number}) {
+  const brackets=w>=1800?[133,w/2,w-133]:[133,w-133]
+  return <>
+    <path d={brackets.map(x=>`M${x} 0v${RADIATOR_GAP}`).join('')} stroke="#747e87" strokeWidth="30"/>
+    <g transform={`translate(0 ${RADIATOR_GAP})`}>
+      <rect width={w} height={RADIATOR_DEPTH} rx="8" fill="#f8f8f6"/>
+      <path d={`M20 ${RADIATOR_DEPTH/2}H${w-20}`} stroke="#64707b" strokeWidth="57" strokeDasharray="9 8"/>
+    </g>
+  </>
+})
+
+const RadiatorFace=memo(function RadiatorFace({w,h}:{w:number;h:number}) {
+  const count=Math.round(w*30/1000)
+  const channels=Array.from({length:count},(_,i)=>`M${(i+.5)*w/count} 40V${h-40}`).join('')
+  return <g strokeLinecap="round">
+    <path d={`M7 25H${w-7}M7 ${h-25}H${w-7}`} stroke="#848e95" strokeWidth="14"/>
+    <rect x="8" width={w-16} height={h} rx="9" stroke="#828c95" strokeWidth="5" fill="#f6f7f5"/>
+    <path d={`M15 10H${w-15}M15 ${h-11}H${w-15}`} stroke="#c1c8cc" strokeWidth="5"/>
+    <path d={channels} stroke="#fff" strokeWidth="17"/>
+    <path d={channels} transform="translate(-2 -2)" stroke="#b3bcc2" strokeWidth="13"/>
+    <path d={channels} stroke="#dce0e1" strokeWidth="10"/>
+  </g>
+})
+
 const Footprint=memo(function Footprint(p:Pick<PlacedDecor,'item'|'w'|'d'|'product'>&{
   px:number;red:boolean;selected:boolean
 }) {
@@ -85,9 +111,10 @@ const Footprint=memo(function Footprint(p:Pick<PlacedDecor,'item'|'w'|'d'|'produ
     {(red||selected)&&<ellipse rx={w/2} ry={d/2} fill={red?'#fb485388':'none'} stroke={ink} strokeWidth={px*2}/>}
   </>
   const tv=item.kind==='tv'&&tvSize(item.inches!,!!item.wallId)
+  const speaker=speakerStand(item)?.body
   const round=product&&product.shape!=='rect'
   return <g transform={`translate(${-w/2} ${-d/2})`} stroke={ink} strokeWidth={px}>
-      {tv?<g>
+      {item.kind==='radiator'?<RadiatorTop w={w}/>:tv?<g>
         {!item.wallId&&<rect x={(w-tv.standW)/2} width={tv.standW} height={d} rx="10" fill="#75808a"/>}
         <rect width={w} y={(d-tv.panelD)/2} height={tv.panelD} fill="#152233" rx="8"/>
         <path d={`M${w/2-55} ${d/2}h110l-55 38Z`} fill="#70c8d1"/>
@@ -106,8 +133,11 @@ const Footprint=memo(function Footprint(p:Pick<PlacedDecor,'item'|'w'|'d'|'produ
           <path d={`M${w*.15} ${d*.6}Q${w*.5} ${-d*.08} ${w*.85} ${d*.6}`} stroke="#fff7" strokeWidth={px*2} fill="none"/>
         </g>:<Textile product={product} w={w} d={d}/>}
       </g>:<>
-        <rect width={w} height={d} fill="#98623f"/>
-        <rect y={d*.74} width={w} height={d*.26} fill="#474649"/>
+        {speaker&&<rect width={w} height={d} rx="12" fill="#23242a"/>}
+        <g transform={speaker?`translate(${(w-speaker.w)/2} ${(d-speaker.d)/2})`:undefined}>
+          <rect width={speaker?.w??w} height={speaker?.d??d} fill="#98623f"/>
+          <rect y={(speaker?.d??d)*.74} width={speaker?.w??w} height={(speaker?.d??d)*.26} fill="#545459"/>
+        </g>
       </>}
       <rect rx={round?w/2:0} ry={round?d/2:0} width={w} height={d}
         fill={red?'#fb485388':'transparent'} strokeWidth={px*(selected?3:1)} stroke={red||selected||product?ink:'transparent'}/>
@@ -135,6 +165,7 @@ export function DecorPlan({p,px,red,selected,preview,start,select}:{
 
 export function DecorFace({p}:{p:PlacedDecor}) {
   const {item,w,h}=p
+  if(item.kind==='radiator') return <RadiatorFace w={w} h={h}/>
   if(p.product?.plant) return <PlantFace plant={p.product}/>
   if (item.kind==='lamp') {
     const {model,baseMm,rgb,emitterY}=lampFor(item.lampId)!

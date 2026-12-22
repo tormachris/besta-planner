@@ -2,9 +2,12 @@ import { article } from './catalog'
 import { dimensions, newId } from './model'
 import { productFor, selectable, sku } from './products'
 import { lampFor } from './lamps'
+import { baseHeight, isSmallSpeaker, plateHeight, speakerStand, speakerStands, standPost } from './speakerStands'
+import { radiatorCentre, radiatorSize, RADIATOR_FLOOR } from './radiators'
 import type { Decor, DecorKind, Item, Point, Product, Project, Wall } from './types'
 
 export const names:Record<DecorKind,string> = {
+  radiator:'Radiátor',
   tv:'OLED TV', s809:'Jamo S 809', s801:'Jamo S 801', s81:'Jamo S 81 CEN', s810:'Jamo S 810 SUB',
   table:'Novel étkezőasztal', chair:'Dieter Knoll karosszék', rug:'Szőnyeg', beanbag:'Babzsákfotel', lamp:'Lámpa', plant:'Műnövény',
 }
@@ -15,8 +18,9 @@ export function isAvailable(item:Decor) {
   const p=productFor(item.sku)
   return !!p && selectable(p)
 }
-export const onTop = (kind:DecorKind) => kind==='s801' || kind==='s81'
-export const decorName = (item:Decor) => lampFor(item.lampId)?.nameHu ?? productFor(item.sku)?.nameHu ?? (item.kind==='tv' ? item.inches+'″ OLED TV' : names[item.kind])
+export const decorName = (item:Decor) => item.kind==='radiator' ? `${names.radiator} · ${item.lengthMm!/10} × ${item.heightMm!/10} cm` :
+  item.standHeightMm ? `${names[item.kind]} · ${item.standHeightMm/10} cm-es állványon` :
+  lampFor(item.lampId)?.nameHu ?? productFor(item.sku)?.nameHu ?? (item.kind==='tv' ? item.inches+'″ OLED TV' : names[item.kind])
 const radians = Math.PI/180
 export const direction = (w:Wall) => Math.atan2(w.end.y-w.start.y,w.end.x-w.start.x)/radians
 export function rotatePoint(x:number,y:number,deg:number) {
@@ -42,11 +46,15 @@ export function tvSize(inches:number,mounted:boolean) {
 }
 export function decorSize(item:Decor) {
   switch(item.kind){
+    case 'radiator': return radiatorSize(item)
     case 'tv': return tvSize(item.inches!,!!item.wallId)
     case 's809': return {w:191,d:252,h:1042}
-    case 's801': return {w:156,d:163,h:285}
     case 's810': return {w:404,d:226,h:507}
-    case 's81': return {w:435,d:220,h:184}
+    case 's801':
+    case 's81': {
+      const {body,base}=speakerStands[item.kind]
+      return item.standHeightMm ? {...base,h:body.h+item.standHeightMm} : body
+    }
     case 'table': return {w:item.extended?1300:900,d:900,h:760}
     case 'chair': return {w:640,d:630,h:860}
     case 'lamp': {
@@ -96,7 +104,14 @@ export function solids(p:PlacedDecor) {
       part(thickness+gap,thickness+gap,top*i/5,top*(i+1)/5,a*v,b*v)
     }
   }
-  if(item.kind==='table'){
+  const stand=speakerStand(item)
+  if(stand) {
+    const {plate,height,body,posts}=stand
+    part(w,d,0,baseHeight)
+    for (const x of posts) part(standPost.w,standPost.d,baseHeight,height-plateHeight,x)
+    part(plate.w,plate.d,height-plateHeight,height)
+    part(body.w,body.d,height,h)
+  } else if(item.kind==='table'){
     part(w,d,724,h)
     part(660,610,635,724)
     part(80,80,530,635)
@@ -139,13 +154,15 @@ export function supportFits(item:Decor, objects:Item[]) {
   return 2*Math.abs(item.x+footprint.x)+footprint.w<=top.w+.001 && 2*Math.abs(item.y+footprint.y)+footprint.d<=top.d+.001
 }
 export function newDecor(kind:DecorKind,walls:Wall[],product?:Product):Decor {
+  if (kind==='radiator') return {id:newId(),kind,wallId:walls[0].id,x:walls[0].lengthMm/2,
+    y:RADIATOR_FLOOR,lengthMm:1000,heightMm:600,rotationDeg:0}
   const x=Math.round(walls.reduce((sum,w)=>sum+w.start.x,0)/walls.length)
   const y=Math.round(walls.reduce((sum,w)=>sum+w.start.y,0)/walls.length)
   return {id:newId(),kind,x,y,rotationDeg:0,...(kind==='tv'?{inches:55}:{}),...(product?{sku:sku(product)}:{})}
 }
 // A top panel becomes the actual support regardless of which part was added first.
 export function onSurface(item:Decor,base:Item,objects:Item[]):Decor {
-  const relative={...item,supportId:base.id,snap:item.snap??true}
+  const relative={...item,standHeightMm:undefined,supportId:base.id,snap:item.snap??true}
   if(base.kind!=='unit'||base.mount!=='floor')return relative
   const top=supportTop(base,objects)
   const x=top.x+item.x
@@ -156,8 +173,16 @@ export function onSurface(item:Decor,base:Item,objects:Item[]):Decor {
 }
 
 export function remount(p:PlacedDecor, wall?:Wall, support?:Item, objects:Item[]=[]):Decor {
-  const item={...p.item,wallId:undefined,supportId:undefined,snap:undefined}
+  const item={...p.item,standHeightMm:undefined,wallId:undefined,supportId:undefined,snap:undefined}
   if(!wall) {
+    if(isSmallSpeaker(item.kind)) {
+      const next={...item,standHeightMm:p.item.standHeightMm??speakerStands[item.kind].defaultHeight}
+      const cabinet=objects.find(o=>o.id===p.item.supportId)
+      // Move out past the front edge of the old support, even on an angled wall.
+      const shift=cabinet ? supportTop(cabinet,objects).d/2-item.y+touchSize(next).d/2+20 : 0
+      const point=localPoint({...p,rotationDeg:p.rotationDeg-item.rotationDeg},0,shift)
+      return {...next,...point,rotationDeg:p.rotationDeg}
+    }
     const shift=p.item.wallId?(tvSize(item.inches!,false).d-p.d)/2:0
     return {...item,...localPoint(p,0,shift),rotationDeg:p.rotationDeg}
   }
@@ -178,6 +203,9 @@ export function dragDecor(item:Decor,project:Project,walls:Wall[],dx:number,dy:n
   const wall=walls.find(w=>w.id===(o?.wallId??item.wallId))
   const delta=rotatePoint(dx,dy,wall?-direction(wall):0)
   const x=item.x+delta.x,y=item.wallId?item.y:item.y+delta.y
+  if (item.kind==='radiator' && wall) {
+    return {...item,x:radiatorCentre(Math.round(x),item.lengthMm!,wall,walls)}
+  }
   if (o && item.snap!==false) {
     const top=supportTop(o,project.objects), footprint=contactPatch(item)
     const snap=(n:number,r:number)=>[0,r,-r].reduce((a,b)=>Math.abs(n-b)<Math.min(threshold,Math.abs(n-a))?b:a,Infinity)

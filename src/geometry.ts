@@ -1,8 +1,10 @@
+import { curtainLayout, RAIL_DEPTH, RAIL_HEIGHT } from './curtains'
 import { placedWardrobes, type WallSpan } from './wardrobes'
 import { dimensions } from './model'
 import { kitchensFor } from './kitchenLayouts'
 import { outline, placedDecor, solids, supportFits } from './decor'
-import type { Couch, Item, Opening, Point, Project, Room, Wall } from './types'
+import { radiatorCentre, radiatorSize } from './radiators'
+import type { Couch, Decor, Item, Opening, Point, Project, Room, Wall } from './types'
 
 const DEG = Math.PI / 180
 const EPS_MM = 1e-6
@@ -243,8 +245,8 @@ function coversOpening(base: Point[], wall: Wall, opening: Opening): boolean {
   return high - low > EPS_MM
 }
 
-export function collisions(project: Project, walls: Wall[], placed = placedDecor(project,walls),
-  kitchens = kitchensFor(project.room,walls)): Set<string> {
+function sceneBoxes(project: Project, walls: Wall[], placed = placedDecor(project,walls),
+  kitchens = kitchensFor(project.room,walls)) {
   const hits = new Set<string>()
   const byId = new Map(walls.map(w => [w.id, w]))
   const boxes = couchBoxes(project.couch)
@@ -281,8 +283,6 @@ export function collisions(project: Project, walls: Wall[], placed = placedDecor
     if (wall) boxes.push({ id: p.id, base: footprint(wall,p.offsetMm,p.widthMm,p.depthMm),
       bottom: 0, top: project.room.ceilingHeightMm })
   }
-  const boundaries = walls.map(w => ({ start: w.start, inward: normal(along(w)) }))
-  const bumps=new Set(project.room.protrusions?.map(p=>p.id))
   const rugs=new Set<string>()
   for(const p of placed) {
     if (p.item.kind==='rug') {
@@ -293,6 +293,79 @@ export function collisions(project: Project, walls: Wall[], placed = placedDecor
       if (!supportFits(p.item,project.objects)) hits.add(p.item.id)
     }
   }
+  for (const o of project.room.openings??[]) {
+    if (o.kind!=='window' || !o.curtains) continue
+    const wall=byId.get(o.wallId)
+    if (!wall) continue
+    const {x,w,ceiling,gap,panels}=curtainLayout(o,project.room)!
+    const inward=normal(along(wall))
+    const base=(start:number,width:number,depth:number,z:number)=>
+      footprint(wall,start,width,depth).map(p=>advance(p,inward,z))
+    boxes.push({id:o.id,base:base(x,w,RAIL_DEPTH,gap),bottom:ceiling-RAIL_HEIGHT,top:ceiling})
+    for (const p of panels) {
+      boxes.push({id:o.id,base:base(p.x,p.w,30,p.z-15),bottom:p.bottom,top:p.top})
+    }
+  }
+  return {boxes,hits,byId,rugs}
+}
+
+// Only run the search on insertion or switching walls. Sliding a radiator
+// along its wall must not trigger another search or move its neighbours.
+export function placeRadiator(item:Decor, project:Project, wall:Wall, walls:Wall[]):Decor {
+  const {w,h,d}=radiatorSize(item)
+  const {boxes,rugs}=sceneBoxes(project,walls)
+  const u=along(wall), inward=normal(u)
+  const blocked:{left:number;right:number}[]=[]
+  const windows:number[]=[]
+  for (const o of project.room.openings??[]) {
+    if (o.wallId!==wall.id) continue
+    if (o.kind==='window' && o.bottomMm>=item.y+h) windows.push(o.offsetMm+o.widthMm/2)
+    if (o.bottomMm<item.y+h && o.bottomMm+o.heightMm>item.y)
+      blocked.push({left:o.offsetMm,right:o.offsetMm+o.widthMm})
+  }
+  for (const box of boxes) {
+    if (box.id===item.id || rugs.has(box.id) || box.bottom>=item.y+h || box.top<=item.y) continue
+    // Clip angled furniture to the strip occupied by the radiator before
+    // projecting it, so a single nearby corner doesn't block its full width.
+    const points=box.base.map(p=>delta(wall.start,p))
+    const x:number[]=[]
+    for (const [i,a] of points.entries()) {
+      const b=points[(i+1)%points.length]
+      const from=dot(a,inward), to=dot(b,inward)
+      if (Math.min(from,to)>=d-EPS_MM || Math.max(from,to)<=EPS_MM) continue
+      if (from>=0 && from<=d) x.push(dot(a,u))
+      for (const depth of [0,d]) {
+        if ((from<depth)!==(to<depth)) x.push(dot(a,u)+dot(delta(a,b),u)*(depth-from)/(to-from))
+      }
+    }
+    if (!x.length) continue
+    blocked.push({left:Math.floor(Math.min(...x)+EPS_MM),right:Math.ceil(Math.max(...x)-EPS_MM)})
+  }
+  const centre = (x:number) => radiatorCentre(x,w,wall,walls)
+  const middle = centre(wall.lengthMm/2)
+  const free = (x:number) => blocked.every(b=>x+w/2<=b.left || x-w/2>=b.right)
+  let x=windows.map(centre).find(free)
+  if (x===undefined) {
+    let start=centre(0), widest=-1
+    const end=centre(wall.lengthMm)
+    blocked.sort((a,b)=>a.left-b.left)
+    for (const span of [...blocked,{left:end+w/2,right:end+w/2}]) {
+      const gap=Math.min(end,span.left-w/2)-start
+      if (gap>widest && gap>=0) {
+        x=start+Math.floor(gap/2)
+        widest=gap
+      }
+      start=Math.max(start,span.right+w/2)
+    }
+  }
+  return {...item,wallId:wall.id,x:x??middle}
+}
+
+export function collisions(project: Project, walls: Wall[], placed = placedDecor(project,walls),
+  kitchens = kitchensFor(project.room,walls)): Set<string> {
+  const {boxes,hits,byId,rugs}=sceneBoxes(project,walls,placed,kitchens)
+  const boundaries = walls.map(w => ({ start: w.start, inward: normal(along(w)) }))
+  const bumps=new Set(project.room.protrusions?.map(p=>p.id))
   const bounds = boxes.map(box => {
     const {base} = box
     const x = base.map(p => p.x), y = base.map(p => p.y)
@@ -331,7 +404,7 @@ export function collisions(project: Project, walls: Wall[], placed = placedDecor
       hits.add(b.id)
     }
     for (const box of boxes) {
-      if (rugs.has(box.id)) continue
+      if (box.id===a.id || rugs.has(box.id)) continue
       if (box.bottom >= top || box.top <= a.bottomMm || !coversOpening(box.base, wall, a)) continue
       hits.add(a.id)
       hits.add(box.id)

@@ -1,3 +1,4 @@
+import { CurtainPlan } from './CurtainDrawing'
 import { standFor } from './tvStands'
 import { memo, useLayoutEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { cm, finish } from './catalog'
@@ -24,8 +25,8 @@ export function bounds(walls: Wall[]) {
   return { left, top, width: Math.max(...x) - left, height: Math.max(...y) - top }
 }
 
-function PlanOpening({ opening, wall, px, red, select, start }: {
-  opening: Opening; wall: Wall; px: number; red: boolean; select: () => void; start: (e: PointerEvent) => void
+function PlanOpening({ opening, room, wall, px, red, select, start }: {
+  opening: Opening; room: Project['room']; wall: Wall; px: number; red: boolean; select: () => void; start: (e: PointerEvent) => void
 }) {
   const { widthMm: w } = opening
   const { panes } = openingLayout(opening)
@@ -45,6 +46,9 @@ function PlanOpening({ opening, wall, px, red, select, start }: {
       onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select() } }}>
       <rect y={-13*px} width={w} height={29*px} fill="transparent"/>
       {opening.kind === 'window' ? <>
+        {opening.curtains && <g transform={`translate(${-opening.offsetMm} 0)`}>
+          <CurtainPlan opening={opening} room={room} red={red} px={px}/>
+        </g>}
         <rect width={w} height={8.5*px} y={-8.5*px} fill={glass} stroke={ink} strokeWidth={px*1.5}/>
         <path d={`M0 ${-4.25*px}H${w}`} stroke={ink} strokeWidth={px}/>
         {panes.slice(1).map((_,i) => <path key={i} d={`M${(i+1)*radius} 0v${-8.5*px}`} stroke={ink} strokeWidth={px*3}/>)}
@@ -269,7 +273,7 @@ export function Plan({ lighting, kitchens, placed, project, walls, colliding, se
         <polygon points={points} fill="url(#wall-hatch)" pointerEvents="none"/>
       </g>
     })}
-    {[...openings].sort((a,b) => a.bottomMm-b.bottomMm || a.heightMm-b.heightMm).map(o => <PlanOpening key={o.id} opening={o} wall={walls.find(w => w.id === o.wallId)!}
+    {[...openings].sort((a,b) => a.bottomMm-b.bottomMm || a.heightMm-b.heightMm).map(o => <PlanOpening key={o.id} opening={o} room={project.room} wall={walls.find(w => w.id === o.wallId)!}
       px={px} red={colliding.has(o.id)} start={e => start(e,{type:'opening', original:o})} select={() => onOpening(o.id)}/>)}
     <g onPointerDown={e => {
         const id = objectAt(e.target)

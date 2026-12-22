@@ -1,3 +1,4 @@
+import { curtainTransmission } from './curtains'
 import * as THREE from 'three'
 import { localPoint, placedDecor, rotatePoint } from './decor'
 import { bounds } from './floorGeometry'
@@ -53,7 +54,7 @@ export function lightSources(project:Project,walls:Wall[]):Source[] {
     const wall=walls.find(w=>w.id===o.wallId)!
     const dx=(wall.end.x-wall.start.x)/wall.lengthMm,dz=(wall.end.y-wall.start.y)/wall.lengthMm
     const count=Math.max(1,Math.min(12,Math.round(o.widthMm/1000)))
-    const power=(project.display.night?14:620)*o.widthMm*o.heightMm/1e6/count
+    const power=(project.display.night?14:620)*o.widthMm*o.heightMm/1e6/count*curtainTransmission(o,project.room)
     for(let i=0;i<count;i++) {
       const along=o.offsetMm+o.widthMm*(i+.5)/count
       sources.push({x:wall.start.x+dx*along,y:o.bottomMm+o.heightMm*.5,z:wall.start.y+dz*along,

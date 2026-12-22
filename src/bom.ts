@@ -1,11 +1,13 @@
+import { curtainParts } from './curtains'
 import { standFor } from './tvStands'
 import { article, catalog, drawerBox, finish, frameOf, frontOf, runnersFor, supportLeg } from './catalog'
 import { lampFor } from './lamps'
 import { productFor, stockLabel, stores } from './products'
 import { wardrobeFor } from './wardrobes'
-import type { Article, CornerWardrobe, Decor, Item } from './types'
+import type { Article, CornerWardrobe, Decor, Item, Room } from './types'
 
 export const categories: Record<string, string> = {
+  curtainRails:'Mennyezeti karnisok', sheers:'Fényáteresztő függönyök', drapes:'Sötétítő és dekorfüggönyök',
   frames: 'Vázak és TV-állványok', fronts: 'Ajtók és fiókelőlapok', shelves: 'Polclapok',
   topPanels: 'Felső panelek', drawerBoxes: 'Fiókvázak', runners: 'Fióksínek',
   hinges: 'Ajtópántok', handles: 'Fogantyúk', legs: 'Lábak', rails: 'Falisínek',
@@ -53,7 +55,7 @@ function partsOf(item: Item, add: (part: Article, amount?: number) => void) {
 export const hasPrice = (part: Article) => part.available === true ||
   (part.verified && (part.listed === true || article(part.articleNumber)?.category === part.category))
 
-export function bill(objects: Item[], decor:Decor[]=[], wardrobes:CornerWardrobe[]=[]): Line[] {
+export function bill(objects: Item[], decor:Decor[]=[], wardrobes:CornerWardrobe[]=[], room?:Room): Line[] {
   const amounts = new Map<Article, number>()
   // Combine loose parts from every unit before rounding to packs.
   const add = (part: Article, amount = 1) => {
@@ -62,6 +64,9 @@ export function bill(objects: Item[], decor:Decor[]=[], wardrobes:CornerWardrobe
   for (const item of objects) partsOf(item, add)
   for (const {model} of wardrobes) {
     for (const part of wardrobeFor(model)!.parts) add(part)
+  }
+  if (room) for (const o of room.openings??[]) {
+    if (o.kind==='window' && o.curtains) for (const {part,count} of curtainParts(o,room)) add(part,count)
   }
   const extra=new Map<string,Article>()
   for (const {kind, lampId, sku} of decor) {

@@ -1,13 +1,15 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Check } from 'lucide-react'
 import { cm } from './catalog'
 import { Choices, InspectorActions } from './Inspector'
 import { openingFinishes, openingPresets } from './openings'
-import type { Door, Opening, OpeningFinish, Pane, RoomWindow } from './types'
+import type { Door, Opening, OpeningFinish, Pane, Room, RoomWindow } from './types'
 import './OpeningInspector.css'
 
-export function Measure({ label, mm, min = 1, change }: {
-  label: string; mm: number; min?: number; change: (value: number) => void
+const CurtainPanel=lazy(()=>import('./CurtainPanel'))
+
+export function Measure({ label, mm, min = 1, max = Infinity, change }: {
+  label: string; mm: number; min?: number; max?: number; change: (value: number) => void
 }) {
   const [draft,setDraft] = useState<string | null>(null)
   function edit(text: string) {
@@ -15,7 +17,7 @@ export function Measure({ label, mm, min = 1, change }: {
     const decimal = text.trim().replace(',', '.')
     if (!/^-?(?:\d+\.?\d*|\.\d+)$/.test(decimal)) return
     const next = Math.round(Number(decimal) * 10)
-    if (Number.isSafeInteger(next) && next >= min && next !== mm) change(next)
+    if (Number.isSafeInteger(next) && next >= min && next <= max && next !== mm) change(next)
   }
   return <label className="field">{label}
     <span className="rs-measure">
@@ -75,43 +77,50 @@ function WindowOptions({ opening, change }: { opening: RoomWindow; change: (next
   </section>
 }
 
-export function OpeningInspector({ opening, wallLength, onChange, duplicate, remove }: {
-  wallLength: number
+export function OpeningInspector({ opening, room, wallLength, onChange, duplicate, remove }: {
+  room: Room; wallLength: number
   opening: Opening; onChange: (opening: Opening) => void; duplicate: () => void; remove: () => void
 }) {
+  const [tab,setTab] = useState<'window'|'curtains'>('window')
   const [edge,setEdge] = useState<'left' | 'right'>('left')
   const fromEdge = (mm: number) => edge === 'left' ? mm : wallLength-opening.widthMm-mm
   return <>
     <InspectorActions snap={opening.snap} toggleSnap={() => onChange({ ...opening, snap: !opening.snap })} duplicate={duplicate} remove={remove}/>
-    <section className="opening-controls">
-      <h3>Méretek és helyzet</h3>
-      {opening.kind === 'door' && <DoorSize door={opening} change={onChange}/>}
-      <div className="opening-measures">
-        <Measure label="Szélesség" mm={opening.widthMm} change={widthMm => onChange({ ...opening, widthMm })}/>
-        <Measure label="Magasság" mm={opening.heightMm} change={heightMm => onChange({ ...opening, heightMm })}/>
-        {opening.kind === 'window' && <Measure label="Párkánymagasság" mm={opening.bottomMm} min={0}
-          change={bottomMm => onChange({ ...opening, bottomMm })}/>}
-      </div>
-      <Choices<'left' | 'right'> label="Mérés kezdőpontja" options={[['left','Bal szél'],['right','Jobb szél']]}
-        value={edge} onChange={setEdge}/>
-      <Measure key={edge} label={edge === 'left' ? 'Bal széltől' : 'Jobb széltől'} min={-Infinity}
-        mm={fromEdge(opening.offsetMm)} change={mm => {
-          const offsetMm = fromEdge(mm)
-          if (Number.isSafeInteger(offsetMm)) onChange({ ...opening, offsetMm })
-        }}/>
-    </section>
-    {opening.kind === 'door' ? <DoorOptions door={opening} change={onChange}/> : <WindowOptions opening={opening} change={onChange}/>}
-    <section>
-      <div className="row"><h3>Szín</h3><span>{openingFinishes[opening.finish].nameHu}</span></div>
-      <div className="paints opening-finishes" role="group" aria-label="Szín">
-        {(Object.keys(openingFinishes) as OpeningFinish[]).map(id => {
-          const { nameHu, rgb } = openingFinishes[id]
-          return <button key={id} title={nameHu} aria-label={nameHu} aria-pressed={id === opening.finish}
-            style={{ backgroundColor:rgb }} onClick={() => onChange({ ...opening, finish: id })}>
-            {id === opening.finish && <Check/>}
-          </button>
-        })}
-      </div>
-    </section>
+    {opening.kind==='window' && <Choices<'window'|'curtains'> label="Ablak beállításai"
+      options={[['window','Ablak'],['curtains','Függönyök']]} value={tab} onChange={setTab}/>}
+    {opening.kind==='window' && tab==='curtains' ? <Suspense fallback={<section>Betöltés...</section>}>
+      <CurtainPanel room={room} opening={opening} change={onChange}/>
+    </Suspense> : <>
+      <section className="opening-controls">
+        <h3>Méretek és helyzet</h3>
+        {opening.kind === 'door' && <DoorSize door={opening} change={onChange}/>}
+        <div className="opening-measures">
+          <Measure label="Szélesség" mm={opening.widthMm} change={widthMm => onChange({ ...opening, widthMm })}/>
+          <Measure label="Magasság" mm={opening.heightMm} change={heightMm => onChange({ ...opening, heightMm })}/>
+          {opening.kind === 'window' && <Measure label="Párkánymagasság" mm={opening.bottomMm} min={0}
+            change={bottomMm => onChange({ ...opening, bottomMm })}/>}
+        </div>
+        <Choices<'left' | 'right'> label="Mérés kezdőpontja" options={[['left','Bal szél'],['right','Jobb szél']]}
+          value={edge} onChange={setEdge}/>
+        <Measure key={edge} label={edge === 'left' ? 'Bal széltől' : 'Jobb széltől'} min={-Infinity}
+          mm={fromEdge(opening.offsetMm)} change={mm => {
+            const offsetMm = fromEdge(mm)
+            if (Number.isSafeInteger(offsetMm)) onChange({ ...opening, offsetMm })
+          }}/>
+      </section>
+      {opening.kind === 'door' ? <DoorOptions door={opening} change={onChange}/> : <WindowOptions opening={opening} change={onChange}/>}
+      <section>
+        <div className="row"><h3>Szín</h3><span>{openingFinishes[opening.finish].nameHu}</span></div>
+        <div className="paints opening-finishes" role="group" aria-label="Szín">
+          {(Object.keys(openingFinishes) as OpeningFinish[]).map(id => {
+            const { nameHu, rgb } = openingFinishes[id]
+            return <button key={id} title={nameHu} aria-label={nameHu} aria-pressed={id === opening.finish}
+              style={{ backgroundColor:rgb }} onClick={() => onChange({ ...opening, finish: id })}>
+              {id === opening.finish && <Check/>}
+            </button>
+          })}
+        </div>
+      </section>
+    </>}
   </>
 }

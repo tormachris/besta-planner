@@ -64,7 +64,11 @@ type OpeningFrame = Anchor & { widthMm: number; heightMm: number; finish: Openin
 export type Door = OpeningFrame & {
   kind: 'door'; bottomMm: 0; leaves: 1 | 2; glass: boolean; hinge: 'left' | 'right'; swing: 'in' | 'out'
 }
-export type RoomWindow = OpeningFrame & { kind: 'window'; bottomMm: number; panes: Pane[] }
+export type CurtainLayer = 'sheer'|'dark'
+export type Curtains = {
+  gapMm:number; overhangMm:number; drop:'sill'|'floor'
+} & Partial<Record<CurtainLayer,{sku:string; open:boolean}>>
+export type RoomWindow = OpeningFrame & { kind: 'window'; bottomMm: number; panes: Pane[]; curtains?:Curtains }
 export type Opening = Door | RoomWindow
 export type Unit = Anchor & {
   kind: 'unit'; mount: 'floor' | 'wall'; bottomMm: number; frame: string; legs: string | null
@@ -101,14 +105,16 @@ export type Plant = Merchandise & {
 }
 export type TextileProduct = Merchandise & {plant?:never}
 export type Product = TextileProduct | Plant
-export type DecorKind = 'tv'|'s809'|'s801'|'s81'|'s810'|'table'|'chair'|'rug'|'beanbag'|'plant'|'lamp'
+export type DecorKind = 'tv'|'s809'|'s801'|'s81'|'s810'|'table'|'chair'|'rug'|'beanbag'|'plant'|'lamp'|'radiator'
 // Floor coordinates are absolute. On furniture they are relative to the centre
-// of the top surface. A wall TV stores its centre along the wall and base height.
+// of the top surface. Wall items store their centre along the wall and base height.
 export type Decor = {
   id:string; kind:DecorKind; x:number; y:number; rotationDeg:number
   wallId?:string; supportId?:string; snap?:boolean; inches?:number
+  standHeightMm?: number
   extended?:boolean; tableId?:string; linked?:boolean; sku?:string
   lampId?: string; on?: boolean
+  lengthMm?: number; heightMm?: number
 }
 export type Project = {
   schemaVersion: 1; catalogVersion: string; room: Room

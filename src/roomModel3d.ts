@@ -78,11 +78,19 @@ function sameAreas(a:Project,b:Project) {
   }))
 }
 
+// The only opening geometry on the floor is the door swing.
+function sameDoors(a:Project,b:Project) {
+  if (a.room.openings===b.room.openings) return true
+  const before=a.room.openings?.filter(o=>o.kind==='door')??[]
+  const after=b.room.openings?.filter(o=>o.kind==='door')??[]
+  return before.length===after.length && before.every((o,i)=>o===after[i])
+}
+
 // Keep board, textile and label buffers during wall-mounted and supported
 // accessory edits. Only objects touching the floor change its contact shadows.
 function floorChanged(previous: Project, project: Project, old: Set<string>, hits: Set<string>) {
   const { room } = project
-  if (!sameAreas(previous,project) || previous.room.openings !== room.openings ||
+  if (!sameAreas(previous,project) || !sameDoors(previous,project) ||
       previous.room.protrusions !== room.protrusions || previous.objects !== project.objects || previous.wardrobes !== project.wardrobes ||
       previous.couch !== project.couch) return true
   const a = previous.decor?.filter(onFloor) ?? []

@@ -1,0 +1,18 @@
+.rail-profile { width: 31%; background: var(--soft); border-radius: 9px; padding: 5px }
+.curtain-controls small,.curtain-controls .row span { font-size: 12px; font-weight: 600; line-height: 1.45; color: var(--muted) }
+.rail-price { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; flex-wrap: wrap }
+.rail-price small { margin-right: auto }
+.curtain-controls .secondary { padding-inline: 8px; font-size: 13px }
+.curtain-controls .short-fabric { color: #b1222f; font-weight: 750 }
+.fabric-choice { display: grid; grid-template-columns: 48px 1fr 18px; text-align: left; font-size: 13px }
+.fabric-choice small { display: block; margin-top: 3px }
+.fabric-choice .fabric,.curtain-shop .products .fabric {
+  background-image: repeating-linear-gradient(90deg, #0001, #fff4 21%, #fff1 42%, #1821353b 80%, #0001);
+  background-size: 12px 100%; height: 58px; border-radius: 7px; box-shadow: inset 0 0 0 1px #0001;
+}
+.curtain-shop .choices { max-width: 430px }
+.curtain-shop .choices button { font-size: 12px; padding: 0 }
+.curtain-shop .products { align-content: start; flex: 1 }
+.curtain-shop .products .fabric { height: 88px; background-size: 30px 100%; border-block: 6px solid #18213512 }
+.curtain-shop .products article { grid-template-rows: auto auto 1fr auto auto auto }
+.curtain-shop .products .secondary { padding-inline: 8px; font-size: 12px }

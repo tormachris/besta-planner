@@ -1,20 +1,23 @@
 import { useState } from 'react'
-import { Armchair, DoorClosed, ChevronDown, Copy, Crosshair, LampDesk, Layers, Lightbulb, Link2, Magnet, Plus, RotateCw, Speaker, Sprout, Table2, Trash2, Tv, Unlink, Wallpaper } from 'lucide-react'
+import { Armchair, DoorClosed, ChevronDown, Copy, Crosshair, Heater, LampDesk, Layers, Lightbulb, Link2, Magnet, Plus, RotateCw, Speaker, Sprout, Table2, Trash2, Tv, Unlink, Wallpaper } from 'lucide-react'
+import { placeRadiator } from './geometry'
+import { radiatorCentre, radiatorLengths, radiatorHeights, RADIATOR_FLOOR, RADIATOR_DEPTH, RADIATOR_GAP } from './radiators'
 import { wardrobeFor } from './wardrobes'
 import { cm, ft } from './catalog'
 import { Choices, titleOf } from './Inspector'
 import { Measure } from './OpeningInspector'
 import { openingTitle } from './openings'
-import { decorName, isAvailable, names, onTop, remount, supportFits, contactPatch, tvSize, type PlacedDecor } from './decor'
+import { decorName, isAvailable, names, remount, supportFits, contactPatch, tvSize, type PlacedDecor } from './decor'
+import { isSmallSpeaker, standHeights } from './speakerStands'
 import { lampFor } from './lamps'
 import { normalise } from './planGeometry'
 import { collection, products, selectable, stockLabel, type Collection } from './products'
 import type { Decor, DecorKind, Item, Project, Wall } from './types'
 import './DecorPanel.css'
 
-type Add = (kind:DecorKind,support?:Item)=>void
+type Add = (kind:DecorKind,target?:Item|'stand')=>void
 const surfaceName=(o:Item)=>o.wallId+' fal · '+titleOf(o)+' · '+cm(o.offsetMm)+' cm'
-const equipment:DecorKind[]=['s809','s810','s801','s81']
+const smallSpeakers=['s801','s81'] as const
 
 function RoomContents({project,select,hits}:{project:Project;select:(id:string)=>void;hits:Set<string>}) {
   const {room,objects,decor=[],wardrobes=[]}=project
@@ -23,7 +26,7 @@ function RoomContents({project,select,hits}:{project:Project;select:(id:string)=
   const rows=expanded?[
     ...objects.map(o=>[o.id,o.kind==='stand'?'TV-állványok':'BESTÅ',surfaceName(o)]),
     ...wardrobes.map(o=>[o.id,'Sarokszekrények',wardrobeFor(o.model)!.nameHu+' · '+o.wallId+' fal eleje']),
-    ...decor.map(o=>[o.id,o.kind==='plant'?'Műnövények':o.kind==='lamp'?'Világítás':o.kind==='tv'||o.kind.startsWith('s')?'Házimozi':o.kind==='table'||o.kind==='chair'?'Étkező':'Textíliák',
+    ...decor.map(o=>[o.id,o.kind==='radiator'?'Fűtés':o.kind==='plant'?'Műnövények':o.kind==='lamp'?'Világítás':o.kind==='tv'||o.kind.startsWith('s')?'Házimozi':o.kind==='table'||o.kind==='chair'?'Étkező':'Textíliák',
       decorName(o)+(o.wallId?' · '+o.wallId+' fal':'')]),
     ...(!project.couch.removed?[['couch','Ülőbútorok','Apollo L sarokkanapé']]:[]),
     ...room.openings?.map(o=>[o.id,'Nyílászárók',o.wallId+' fal · '+openingTitle(o)])??[],
@@ -46,7 +49,7 @@ export function OnSurface({item,add,plants}:{item:Item;add:Add;plants:()=>void})
       <button onClick={()=>add('tv',item)}><Tv/>OLED TV</button>
       <button onClick={()=>add('lamp',item)}><LampDesk/>Asztali lámpa</button>
       <button className="plant-choice" onClick={plants}><Sprout/>Műnövény</button>
-      {(['s801','s81'] as const).map(k=><button key={k} onClick={()=>add(k,item)}><Speaker/>{names[k]}</button>)}
+      {smallSpeakers.map(k=><button key={k} onClick={()=>add(k,item)}><Speaker/>{names[k]}</button>)}
     </div>
   </section>
 }
@@ -56,6 +59,8 @@ export function Furnish({project,item,preview,select,add,shop,hits,openWardrobes
   project:Project;item?:Item;preview:boolean;select:(id:string)=>void;add:Add;shop:(kind:Collection)=>void;hits:Set<string>
 }) {
   const [group,toggle]=useState<'audio'|'dining'>()
+  const [speakerTarget,setSpeakerTarget]=useState<'top'|'stand'>('top')
+  const onStand=!project.objects.length||speakerTarget==='stand'
   return <section className="furnish">
     {!preview&&<>
       <h3>Berendezés</h3>
@@ -68,12 +73,17 @@ export function Furnish({project,item,preview,select,add,shop,hits,openWardrobes
         <button onClick={()=>add('lamp',item)}><Lightbulb/>Lámpák</button>
         <button onClick={()=>shop('plant')}><Sprout/>Műnövények</button>
         <button onClick={openStands}><Tv/>TV-állvány</button>
-        <button className="plant-choice" onClick={openWardrobes}><DoorClosed/>Sarokszekrény</button>
+        <button onClick={openWardrobes}><DoorClosed/>Sarokszekrény</button>
+        <button onClick={()=>add('radiator')}><Heater/>Radiátor</button>
       </div>
       {group==='audio'&&<>
-        {equipment.map(kind=><button className="add-object" key={kind} disabled={onTop(kind)&&!project.objects.length}
-          onClick={()=>add(kind,onTop(kind)?item:undefined)}>{names[kind]}<small>{onTop(kind)?'Bútorra':'Padlóra'}</small><Plus/></button>)}
-        {!project.objects.length&&<span>A kis hangfalakhoz előbb adj hozzá egy bútort.</span>}
+        {(['s809','s810'] as const).map(kind=><button className="add-object" key={kind}
+          onClick={()=>add(kind)}>{names[kind]}<small>Padlóra</small><Plus/></button>)}
+        <h3>Kis hangfalak</h3>
+        {!!project.objects.length&&<Choices label="Kis hangfalak elhelyezése"
+          options={[[ 'top','Bútorra'],['stand','Állványra']]} value={speakerTarget} onChange={setSpeakerTarget}/>}
+        {smallSpeakers.map(kind=><button className="add-object" key={kind}
+          onClick={()=>add(kind,onStand?'stand':item)}>{names[kind]}<small>{onStand?'Állványra':'Bútorra'}</small><Plus/></button>)}
       </>}
       {group==='dining'&&(['table','chair'] as const).map(kind=><button className="add-object" key={kind}
         onClick={()=>add(kind)}>{names[kind]}<Plus/></button>)}
@@ -101,6 +111,42 @@ function NumberInput({label,unit,value,change,min=-Infinity,max=Infinity}:{
   </label>
 }
 
+function RadiatorControls({item,project,walls,wall,change}:{
+  item:Decor;project:Project;walls:Wall[];wall:Wall;change:(o:Decor)=>void
+}) {
+  const sizes=(label:string,options:number[],value:number,update:(mm:number)=>void)=>
+    <label className="field">{label}
+      <span><select aria-label={label} value={value} onChange={e=>update(Number(e.target.value))}>
+        {options.map(mm=><option key={mm} value={mm}>{cm(mm)} cm</option>)}
+      </select><ChevronDown/></span>
+    </label>
+  const windows=(project.room.openings??[]).filter(o=>o.kind==='window' && o.wallId===wall.id &&
+    o.bottomMm>=RADIATOR_FLOOR+item.heightMm!)
+  const nearest=windows.map(o=>({x:o.offsetMm+o.widthMm/2,y:o.bottomMm-item.heightMm!}))
+    .sort((a,b)=>Math.abs(a.x-item.x)-Math.abs(b.x-item.x))[0]
+  return <>
+    <div className="radiator-details"><Heater/><div><b>Melegvizes lapradiátor · C22</b>
+      <small>Purmo Compact · Fehér (RAL 9016)</small>
+      <small>Faltól a külső síkig {cm(RADIATOR_DEPTH+RADIATOR_GAP)} cm</small>
+    </div></div>
+    <div className="opening-measures">
+      {sizes('Hossz',radiatorLengths,item.lengthMm!,lengthMm=>
+        change({...item,lengthMm,x:radiatorCentre(item.x,lengthMm,wall,walls)}))}
+      {sizes('Magasság',radiatorHeights,item.heightMm!,heightMm=>change({...item,heightMm}))}
+    </div>
+    <label className="field">Fal
+      <span><select aria-label="Fal" value={wall.id} onChange={e=>
+        change(placeRadiator(item,project,walls.find(w=>w.id===e.target.value)!,walls))}>
+        {walls.map(w=><option key={w.id} value={w.id}>{w.id} fal · {cm(w.lengthMm)} cm</option>)}
+      </select><ChevronDown/></span>
+    </label>
+    {nearest!==undefined && <button className="secondary" onClick={()=>
+      change({...item,x:radiatorCentre(nearest.x,item.lengthMm!,wall,walls),y:Math.min(item.y,nearest.y)})}>
+      <Crosshair/>{windows.length===1?'Ablak alá igazítás':'A legközelebbi ablak alá'}
+    </button>}
+  </>
+}
+
 export function DecorInspector({p,project,walls,change,duplicate,remove,chairs,shop,red}:{
   p:PlacedDecor;project:Project;walls:Wall[];change:(next:Decor)=>void;duplicate:()=>void;remove:()=>void
   chairs:()=>void;shop:(kind:Collection)=>void;red:boolean
@@ -122,7 +168,8 @@ export function DecorInspector({p,project,walls,change,duplicate,remove,chairs,s
     </section>
     <section className="opening-controls">
       {red&&<strong className="conflict" role="status">{!supportFits(o,project.objects)?'Nem fér el a bútor tetején.':'Ütközik vagy túlnyúlik a szobán.'}</strong>}
-      <span>{cm(w)} × {cm(d)} × {cm(h)} cm</span>
+      {o.kind==='radiator' && wall ? <RadiatorControls item={o} project={project} wall={wall} walls={walls} change={change}/>
+        : <span>{cm(w)} × {cm(d)} × {cm(h)} cm</span>}
       {lamp&&<>
         <button className="switch" role="switch" aria-checked={o.on!==false} onClick={()=>patch({on:o.on===false})}>
           <Lightbulb/>Bekapcsolva<i/>
@@ -153,24 +200,35 @@ export function DecorInspector({p,project,walls,change,duplicate,remove,chairs,s
             onClick={()=>resizeTV(i)}>{i}″</button>)}
         </div>
       </>}
-      {(o.kind==='tv'||onTop(o.kind)||o.kind==='plant'||lamp?.mount==='table')&&<label className="field">Elhelyezés
-        <span><select aria-label="Elhelyezés" value={o.wallId?'wall/'+o.wallId:o.supportId?'top/'+o.supportId:'floor'}
+      {(o.kind==='tv'||isSmallSpeaker(o.kind)||o.kind==='plant'||lamp?.mount==='table')&&<label className="field">Elhelyezés
+        <span><select aria-label="Elhelyezés" value={o.wallId?'wall/'+o.wallId:o.supportId?'top/'+o.supportId:o.standHeightMm?'stand':'floor'}
           onChange={e=>{
             const key=e.target.value
             const support=project.objects.find(obj=>'top/'+obj.id===key)
             change(remount(p,walls.find(w=>support?w.id===support.wallId:'wall/'+w.id===key),support,project.objects))
           }}>
-          {!onTop(o.kind)&&<option value="floor">Padló</option>}
+          {isSmallSpeaker(o.kind)?<option value="stand">Fekete fémállvány</option>:<option value="floor">Padló</option>}
           {o.kind==='tv'&&walls.map(w=><option key={w.id} value={'wall/'+w.id}>{w.id} fal</option>)}
           {project.objects.map(obj=><option key={obj.id} value={'top/'+obj.id}>{surfaceName(obj)}</option>)}
+        </select><ChevronDown/></span>
+      </label>}
+      {o.standHeightMm!==undefined&&<label className="field">Állvány magassága
+        <span><select aria-label="Állvány magassága" value={o.standHeightMm}
+          onChange={e=>patch({standHeightMm:Number(e.target.value)})}>
+          {standHeights.map(mm=><option key={mm} value={mm}>{cm(mm)} cm</option>)}
         </select><ChevronDown/></span>
       </label>}
       {wall?<>
         <Choices label="Távolság mérése" options={[[ 'left','Balról'],['right','Jobbról']]} value={right?'right':'left'} onChange={v=>setRight(v==='right')}/>
         <Measure label={right?'Jobb széltől':'Bal széltől'} min={-Infinity} mm={(right?wall.lengthMm-o.x:o.x)-w/2}
           change={n=>patch({x:right?wall.lengthMm-n-w/2:n+w/2})}/>
-        <Choices label="Magasság mérése" options={[[ 'base','Alsó él'],['mid','Képernyő közepe']]} value={centre?'mid':'base'} onChange={v=>setCentre(v==='mid')}/>
-        <Measure label="Padlótól" mm={o.y+(centre?h/2:0)} min={centre?h/2:0} change={n=>patch({y:n-(centre?h/2:0)})}/>
+        {o.kind==='radiator'?<>
+          <Measure label="Padlótól" mm={o.y} min={RADIATOR_FLOOR} change={y=>patch({y})}/>
+          <small>A padlótól legalább {cm(RADIATOR_FLOOR)} cm maradjon.</small>
+        </>:<>
+          <Choices label="Magasság mérése" options={[[ 'base','Alsó él'],['mid','Képernyő közepe']]} value={centre?'mid':'base'} onChange={v=>setCentre(v==='mid')}/>
+          <Measure label="Padlótól" mm={o.y+(centre?h/2:0)} min={centre?h/2:0} change={n=>patch({y:n-(centre?h/2:0)})}/>
+        </>}
       </>:<>
         <span>{o.supportId?'Eltolás a bútor közepétől':'Középpont az A fal kezdetétől'}</span>
         <div className="opening-measures">
