@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Box, ChevronDown, ChevronLeft, ClipboardList, Download, FilePlus2, FolderOpen, Footprints, Hand,
   LayoutPanelTop, Lightbulb, Maximize, Minus, Moon, Sun, Move, Orbit, PanelRightClose, PanelRightOpen, Pencil,
-  Heater, Plus, Scan, Tv, Upload } from 'lucide-react'
+  AirVent, Heater, Plus, Scan, Tv, Upload } from 'lucide-react'
 import { DecorInspector, Furnish, OnSurface } from './DecorPanel'
 import { changeDecor, copyItem, decorName, deleteItem, fourChairs, isAvailable, isCeiling, localPoint, newDecor, onSurface, placedDecor, removeDecor, supports, tvSize } from './decor'
 import { isSmallSpeaker, speakerStand, speakerStands } from './speakerStands'
@@ -15,8 +15,8 @@ import { placedWardrobes, wardrobeFor, wardrobeSpans } from './wardrobes'
 import { cm, frameOf } from './catalog'
 import type { wardrobeRow } from './storagePlacement'
 import { exportFile, parseProject, restore, save } from './files'
-import { collisions, placeRadiator, solveRoom } from './geometry'
-import { resizeRadiators } from './radiators'
+import { collisions, placeWallFixture, solveRoom } from './geometry'
+import { isWallFixture, resizeWallFixtures } from './wallFixtures'
 import { defaultRoom, makeOpening, makePanel, makeUnit, newId, newProject, openingPlacement, placement, sampleProject } from './model'
 import { openingTitle, type OpeningPreset } from './openings'
 import { resizeFeatures, usableFloorArea } from './floorGeometry'
@@ -290,9 +290,9 @@ function Planner({ snapshot, restoreLocal, leave, persist }: {
   function addDecor(kind:DecorKind,target?:Item|'stand',product?:Product) {
     if(preview || (product && !selectable(product)))return
     if(kind==='lamp')return openLights(target==='stand'?undefined:target)
-    let next=newDecor(kind,walls,product)
+    let next=newDecor(kind,walls,product,room.ceilingHeightMm)
     const support=target??(isSmallSpeaker(kind)?objects.find(o=>o.kind==='topPanel')??objects[0]:undefined)
-    if(kind==='radiator') next=placeRadiator(next,project,wall,walls)
+    if(isWallFixture(kind)) next=placeWallFixture(next,project,wall,walls)
     else if(support==='stand') {
       if(!isSmallSpeaker(kind))return
       next.standHeightMm=speakerStands[kind].defaultHeight
@@ -309,7 +309,7 @@ function Planner({ snapshot, restoreLocal, leave, persist }: {
   }
   function changeDecoration(next:Decor) {
     update({decor:changeDecor(decor,next)})
-    if (view==='plan' && next.kind==='radiator' && next.wallId && next.wallId!==active) setActive(next.wallId)
+    if (view==='plan' && isWallFixture(next.kind) && next.wallId && next.wallId!==active) setActive(next.wallId)
     if(view==='wall') {
       const wallId=next.wallId??objects.find(o=>o.id===next.supportId)?.wallId
       if(wallId)setActive(wallId)
@@ -373,8 +373,8 @@ function Planner({ snapshot, restoreLocal, leave, persist }: {
       if(!isAvailable(decoration))return
       const id=newId(), dy=decoration.wallId||decoration.supportId?0:200
       const stand=speakerStand(decoration)
-      const copy=decoration.kind==='radiator'
-        ? placeRadiator({...decoration,id},project,walls.find(w=>w.id===decoration.wallId)!,walls)
+      const copy=isWallFixture(decoration.kind)
+        ? placeWallFixture({...decoration,id},project,walls.find(w=>w.id===decoration.wallId)!,walls)
         : stand ? {...decoration,id,...localPoint(decoration,stand.base.w+50,0)}
         : {...decoration,id,tableId:undefined,x:decoration.x+200,y:decoration.y+dy}
       const extra=decor.filter(o=>o.tableId===decoration.id).map(o=>({...o,id:newId(),tableId:id,x:o.x+200,y:o.y+dy}))
@@ -445,7 +445,7 @@ function Planner({ snapshot, restoreLocal, leave, persist }: {
           const resized=resizeFeatures(room,next,geometry)
           const lights=resizeCeiling(project.decor,walls,geometry)
           load({...project,room:resized,plan:resolveOrientation(project.plan,geometry),
-            decor:resizeRadiators(lights,room,resized,geometry)})
+            decor:resizeWallFixtures(lights,room,resized,geometry)})
         }}/> :
     <main className="workspace">
       <div className={'stage ' + (sceneVisible ? project.display.night ? 'scene night' : 'scene' : 'dots') + (view === 'walk' ? ' walk' : '')}
@@ -563,6 +563,7 @@ function Planner({ snapshot, restoreLocal, leave, persist }: {
             <>{!preview&&<div className="wall-fixtures">
               <button className="secondary" onClick={()=>addDecor('tv')}><Tv/>TV a falra</button>
               <button className="secondary" onClick={()=>addDecor('radiator')}><Heater/>Radiátor</button>
+              <button className="secondary" onClick={()=>addDecor('ac')}><AirVent/>Klíma</button>
             </div>}
             <CatalogPanel openStands={()=>setStoragePicker({kind:'stand'})} openStraight={()=>setStoragePicker({kind:'straight'})} wardrobes={project.wardrobes?.filter(onWall) ?? []} openWardrobes={()=>setChoosingWardrobe(true)}
               add={add} items={wallItems} select={select} openings={wallOpenings} preview={preview}

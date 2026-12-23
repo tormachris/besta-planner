@@ -73,6 +73,33 @@ function LampSymbol({lamp,px,ink,on,red,selected}:{
   </g>
 }
 
+const AirConditionerTop=memo(function AirConditionerTop() {
+  return <>
+    <rect width="798" height="245" fill="#fafafa" rx="14"/>
+    <g strokeWidth="5" stroke="#a2abb2">
+      <rect x="44" y="20" width="710" height="158" rx="8" fill="#d2d7da"/>
+      <path d="M56 99H745" strokeWidth="146" stroke="#737e87" strokeDasharray="9 13"/>
+      <path d="M46 72H751M46 125H751M4 203H794" stroke="#f8fafa" strokeWidth="9"/>
+      <path d="M4 203H794"/>
+    </g>
+  </>
+})
+
+const AirConditionerFace=memo(function AirConditionerFace() {
+  return <g strokeLinejoin="round">
+    <rect width="798" height="299" fill="#e1e4e6" stroke="#89949e" strokeWidth="5" rx="10"/>
+    <rect x="3" y="6" width="792" height="230" rx="6" fill="#fafafa"/>
+    <path d="M50 237H677L675 295H52Z" fill="#f3f4f4" stroke="#8e999f" strokeWidth="4"/>
+    <path d="M4 237H794" stroke="#818990" strokeWidth="5"/>
+    <rect x="711" y="279" width="38" height="18" rx="2" fill="#c6cbce"/>
+    <g fill="#747e85">
+      <path d="M721 250l5 8-5 8-5-8zM716 258l5 8h-10zM726 258l-5 8h10z"/>
+      <path d="M734 255h33m-33 7h22" stroke="#92999c" strokeWidth="4"/>
+      <circle cx="762" cy="279" r="3"/><circle cx="762" cy="289" r="3"/>
+    </g>
+  </g>
+})
+
 const RadiatorTop=memo(function RadiatorTop({w}:{w:number}) {
   const brackets=w>=1800?[133,w/2,w-133]:[133,w-133]
   return <>
@@ -114,7 +141,7 @@ const Footprint=memo(function Footprint(p:Pick<PlacedDecor,'item'|'w'|'d'|'produ
   const speaker=speakerStand(item)?.body
   const round=product&&product.shape!=='rect'
   return <g transform={`translate(${-w/2} ${-d/2})`} stroke={ink} strokeWidth={px}>
-      {item.kind==='radiator'?<RadiatorTop w={w}/>:tv?<g>
+      {item.kind==='ac'?<AirConditionerTop/>:item.kind==='radiator'?<RadiatorTop w={w}/>:tv?<g>
         {!item.wallId&&<rect x={(w-tv.standW)/2} width={tv.standW} height={d} rx="10" fill="#75808a"/>}
         <rect width={w} y={(d-tv.panelD)/2} height={tv.panelD} fill="#152233" rx="8"/>
         <path d={`M${w/2-55} ${d/2}h110l-55 38Z`} fill="#70c8d1"/>
@@ -165,6 +192,7 @@ export function DecorPlan({p,px,red,selected,preview,start,select}:{
 
 export function DecorFace({p}:{p:PlacedDecor}) {
   const {item,w,h}=p
+  if(item.kind==='ac') return <AirConditionerFace/>
   if(item.kind==='radiator') return <RadiatorFace w={w} h={h}/>
   if(p.product?.plant) return <PlantFace plant={p.product}/>
   if (item.kind==='lamp') {

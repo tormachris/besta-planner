@@ -2,9 +2,8 @@ import { curtainLayout, RAIL_DEPTH, RAIL_HEIGHT } from './curtains'
 import { placedWardrobes, type WallSpan } from './wardrobes'
 import { dimensions } from './model'
 import { kitchensFor } from './kitchenLayouts'
-import { outline, placedDecor, solids, supportFits } from './decor'
+import { decorSize, outline, placedDecor, solids, supportFits } from './decor'
 import { centreOnWall } from './wallBounds'
-import { radiatorSize } from './radiators'
 import type { Couch, Decor, Item, Opening, Point, Project, Room, Wall } from './types'
 
 const DEG = Math.PI / 180
@@ -362,8 +361,8 @@ export function wallPlacement(project:Project, wall:Wall, walls:Wall[]) {
   }
 }
 
-export function placeRadiator(item:Decor, project:Project, wall:Wall, walls:Wall[]):Decor {
-  const x=wallPlacement(project,wall,walls)(radiatorSize(item),item.y,item.id,true)
+export function placeWallFixture(item:Decor, project:Project, wall:Wall, walls:Wall[]):Decor {
+  const x=wallPlacement(project,wall,walls)(decorSize(item),item.y,item.id,item.kind==='radiator')
   return {...item,wallId:wall.id,x}
 }
 

@@ -1,6 +1,7 @@
 import { straightFor } from './straightWardrobes'
 import { validCurtains } from './curtains'
 import { standFor } from './tvStands'
+import { isWallFixture } from './wallFixtures'
 import { radiatorLengths, radiatorHeights, RADIATOR_FLOOR } from './radiators'
 import { wardrobeFor } from './wardrobes'
 import { catalog, frameOf, frontsFor, legs, runnersFor, shelfRange, shelvesFor, stacks } from './catalog'
@@ -104,7 +105,8 @@ export function parseProject(text: string): Project | null {
       if (o.kind==='tv' && (!Number.isFinite(o.inches)||o.inches!<1||o.inches!>1000)) return false
       if (o.kind==='radiator' && (!o.wallId || o.y<RADIATOR_FLOOR ||
           !radiatorLengths.includes(o.lengthMm!) || !radiatorHeights.includes(o.heightMm!))) return false
-      if (o.wallId!==undefined && ((o.kind!=='tv' && o.kind!=='radiator') ||
+      if (o.kind==='ac' && (!o.wallId || o.lengthMm!==undefined || o.heightMm!==undefined)) return false
+      if (o.wallId!==undefined && ((o.kind!=='tv' && !isWallFixture(o.kind)) ||
           o.supportId!==undefined||o.rotationDeg!==0||o.y<0||!walls.some(w=>w.id===o.wallId))) return false
       if (o.standHeightMm!==undefined) {
         if (!isSmallSpeaker(o.kind) || o.supportId!==undefined || !standHeights.includes(o.standHeightMm)) return false

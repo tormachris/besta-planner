@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { Armchair, Columns3, DoorClosed, ChevronDown, Copy, Crosshair, Heater, LampDesk, Layers, Lightbulb, Link2, Magnet, Plus, RotateCw, Speaker, Sprout, Table2, Trash2, Tv, Unlink, Wallpaper } from 'lucide-react'
-import { placeRadiator } from './geometry'
+import { AirVent, Armchair, Columns3, DoorClosed, ChevronDown, Copy, Crosshair, Heater, LampDesk, Layers, Lightbulb, Link2, Magnet, Plus, RotateCw, Speaker, Sprout, Table2, Trash2, Tv, Unlink, Wallpaper } from 'lucide-react'
+import { placeWallFixture } from './geometry'
+import { isWallFixture } from './wallFixtures'
 import { radiatorCentre, radiatorLengths, radiatorHeights, RADIATOR_FLOOR, RADIATOR_DEPTH, RADIATOR_GAP } from './radiators'
 import { wardrobeFor } from './wardrobes'
 import { cm, ft } from './catalog'
@@ -26,7 +27,7 @@ function RoomContents({project,select,hits}:{project:Project;select:(id:string)=
   const rows=expanded?[
     ...objects.map(o=>[o.id,o.kind==='stand'?'TV-állványok':o.kind==='straight'?'Egyenes gardróbok':'BESTÅ',surfaceName(o)]),
     ...wardrobes.map(o=>[o.id,'Sarokszekrények',wardrobeFor(o.model)!.nameHu+' · '+o.wallId+' fal eleje']),
-    ...decor.map(o=>[o.id,o.kind==='radiator'?'Fűtés':o.kind==='plant'?'Műnövények':o.kind==='lamp'?'Világítás':o.kind==='tv'||o.kind.startsWith('s')?'Házimozi':o.kind==='table'||o.kind==='chair'?'Étkező':'Textíliák',
+    ...decor.map(o=>[o.id,o.kind==='radiator'?'Fűtés':o.kind==='ac'?'Klíma':o.kind==='plant'?'Műnövények':o.kind==='lamp'?'Világítás':o.kind==='tv'||o.kind.startsWith('s')?'Házimozi':o.kind==='table'||o.kind==='chair'?'Étkező':'Textíliák',
       decorName(o)+(o.wallId?' · '+o.wallId+' fal':'')]),
     ...(!project.couch.removed?[['couch','Ülőbútorok','Apollo L sarokkanapé']]:[]),
     ...room.openings?.map(o=>[o.id,'Nyílászárók',o.wallId+' fal · '+openingTitle(o)])??[],
@@ -75,7 +76,8 @@ export function Furnish({project,item,preview,select,add,shop,hits,openWardrobes
         <button onClick={openStands}><Tv/>TV-állvány</button>
         <button onClick={openStraight}><Columns3/>Gardrób</button>
         <button onClick={openWardrobes}><DoorClosed/>Sarokszekrény</button>
-        <button className="radiator-choice" onClick={()=>add('radiator')}><Heater/>Radiátor</button>
+        <button onClick={()=>add('radiator')}><Heater/>Radiátor</button>
+        <button onClick={()=>add('ac')}><AirVent/>Klíma</button>
       </div>
       {group==='audio'&&<>
         {(['s809','s810'] as const).map(kind=><button className="add-object" key={kind}
@@ -126,7 +128,7 @@ function RadiatorControls({item,project,walls,wall,change}:{
   const nearest=windows.map(o=>({x:o.offsetMm+o.widthMm/2,y:o.bottomMm-item.heightMm!}))
     .sort((a,b)=>Math.abs(a.x-item.x)-Math.abs(b.x-item.x))[0]
   return <>
-    <div className="radiator-details"><Heater/><div><b>Melegvizes lapradiátor · C22</b>
+    <div className="fixture-details"><Heater/><div><b>Melegvizes lapradiátor · C22</b>
       <small>Purmo Compact · Fehér (RAL 9016)</small>
       <small>Faltól a külső síkig {cm(RADIATOR_DEPTH+RADIATOR_GAP)} cm</small>
     </div></div>
@@ -135,12 +137,6 @@ function RadiatorControls({item,project,walls,wall,change}:{
         change({...item,lengthMm,x:radiatorCentre(item.x,lengthMm,wall,walls)}))}
       {sizes('Magasság',radiatorHeights,item.heightMm!,heightMm=>change({...item,heightMm}))}
     </div>
-    <label className="field">Fal
-      <span><select aria-label="Fal" value={wall.id} onChange={e=>
-        change(placeRadiator(item,project,walls.find(w=>w.id===e.target.value)!,walls))}>
-        {walls.map(w=><option key={w.id} value={w.id}>{w.id} fal · {cm(w.lengthMm)} cm</option>)}
-      </select><ChevronDown/></span>
-    </label>
     {nearest!==undefined && <button className="secondary" onClick={()=>
       change({...item,x:radiatorCentre(nearest.x,item.lengthMm!,wall,walls),y:Math.min(item.y,nearest.y)})}>
       <Crosshair/>{windows.length===1?'Ablak alá igazítás':'A legközelebbi ablak alá'}
@@ -170,7 +166,17 @@ export function DecorInspector({p,project,walls,change,duplicate,remove,chairs,s
     <section className="opening-controls">
       {red&&<strong className="conflict" role="status">{!supportFits(o,project.objects)?'Nem fér el a bútor tetején.':'Ütközik vagy túlnyúlik a szobán.'}</strong>}
       {o.kind==='radiator' && wall ? <RadiatorControls item={o} project={project} wall={wall} walls={walls} change={change}/>
-        : <span>{cm(w)} × {cm(d)} × {cm(h)} cm</span>}
+        : o.kind==='ac' ? <div className="fixture-details"><AirVent/><div>
+          <b>Oldalfali klíma</b>
+          <small>Beltéri egység · Matt fehér</small>
+          <small>{cm(w)} × {cm(h)} × {cm(d)} cm · Sz × Ma × Mé</small>
+        </div></div> : <span>{cm(w)} × {cm(d)} × {cm(h)} cm</span>}
+      {wall && isWallFixture(o.kind) && <label className="field">Fal
+        <span><select aria-label="Fal" value={wall.id} onChange={e=>
+          change(placeWallFixture(o,project,walls.find(w=>w.id===e.target.value)!,walls))}>
+          {walls.map(w=><option key={w.id} value={w.id}>{w.id} fal · {cm(w.lengthMm)} cm</option>)}
+        </select><ChevronDown/></span>
+      </label>}
       {lamp&&<>
         <button className="switch" role="switch" aria-checked={o.on!==false} onClick={()=>patch({on:o.on===false})}>
           <Lightbulb/>Bekapcsolva<i/>
@@ -226,7 +232,11 @@ export function DecorInspector({p,project,walls,change,duplicate,remove,chairs,s
         {o.kind==='radiator'?<>
           <Measure label="Padlótól" mm={o.y} min={RADIATOR_FLOOR} change={y=>patch({y})}/>
           <small>A padlótól legalább {cm(RADIATOR_FLOOR)} cm maradjon.</small>
-        </>:<>
+        </>:o.kind==='ac'?<div className="opening-measures">
+          <Measure label="Padlótól" mm={o.y} min={0} change={y=>patch({y})}/>
+          <Measure label="Mennyezettől" mm={project.room.ceilingHeightMm-h-o.y} min={0} max={project.room.ceilingHeightMm-h}
+            change={gap=>patch({y:project.room.ceilingHeightMm-h-gap})}/>
+        </div>:<>
           <Choices label="Magasság mérése" options={[[ 'base','Alsó él'],['mid','Képernyő közepe']]} value={centre?'mid':'base'} onChange={v=>setCentre(v==='mid')}/>
           <Measure label="Padlótól" mm={o.y+(centre?h/2:0)} min={centre?h/2:0} change={n=>patch({y:n-(centre?h/2:0)})}/>
         </>}

@@ -13,6 +13,7 @@ import type { Kitchens } from './kitchenLayouts'
 import { placedWardrobes, wardrobeSpans } from './wardrobes'
 import { WardrobeFace } from './WardrobeDrawing'
 import { standFor } from './tvStands'
+import { airConditionerSize } from './wallFixtures'
 import { radiatorBottom } from './radiators'
 import { TvStandFace } from './TvStandFace'
 import { decorName, direction, dragDecor, type PlacedDecor, rotatePoint } from './decor'
@@ -168,6 +169,7 @@ export function Elevation({ kitchens, placed, project, wall, walls, onDecor, col
       const delta = rotatePoint(dx,0,direction(wall))
       const next = dragDecor(d.decor,project,walls,delta.x,delta.y,mm*12)
       if (d.decor.kind==='radiator') next.y = radiatorBottom(d.decor.y-dy,d.decor.heightMm!,project.room.ceilingHeightMm)
+      else if (d.decor.kind==='ac') next.y = Math.max(0,Math.min(Math.round(d.decor.y-dy),project.room.ceilingHeightMm-airConditionerSize.h))
       else if (d.decor.wallId) next.y = Math.max(0,Math.round(d.decor.y-dy))
       onDecor(next)
       return

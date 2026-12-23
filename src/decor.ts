@@ -1,13 +1,15 @@
 import { article } from './catalog'
-import { dimensions, newId } from './model'
+import { defaultRoom, dimensions, newId } from './model'
 import { productFor, selectable, sku } from './products'
 import { lampFor } from './lamps'
 import { baseHeight, isSmallSpeaker, plateHeight, speakerStand, speakerStands, standPost } from './speakerStands'
-import { radiatorCentre, radiatorSize, RADIATOR_FLOOR } from './radiators'
+import { radiatorSize, RADIATOR_FLOOR } from './radiators'
+import { centreOnWall } from './wallBounds'
+import { airConditionerBottom, airConditionerSize, isWallFixture } from './wallFixtures'
 import type { Decor, DecorKind, Item, Point, Product, Project, Wall } from './types'
 
 export const names:Record<DecorKind,string> = {
-  radiator:'Radiátor',
+  radiator:'Radiátor', ac:'Mitsubishi Electric MSZ-AY35VGKP',
   tv:'OLED TV', s809:'Jamo S 809', s801:'Jamo S 801', s81:'Jamo S 81 CEN', s810:'Jamo S 810 SUB',
   table:'Novel étkezőasztal', chair:'Dieter Knoll karosszék', rug:'Szőnyeg', beanbag:'Babzsákfotel', lamp:'Lámpa', plant:'Műnövény',
 }
@@ -46,6 +48,7 @@ export function tvSize(inches:number,mounted:boolean) {
 }
 export function decorSize(item:Decor) {
   switch(item.kind){
+    case 'ac': return airConditionerSize
     case 'radiator': return radiatorSize(item)
     case 'tv': return tvSize(item.inches!,!!item.wallId)
     case 's809': return {w:191,d:252,h:1042}
@@ -153,7 +156,9 @@ export function supportFits(item:Decor, objects:Item[]) {
   const top=supportTop(o,objects), footprint=contactPatch(item)
   return 2*Math.abs(item.x+footprint.x)+footprint.w<=top.w+.001 && 2*Math.abs(item.y+footprint.y)+footprint.d<=top.d+.001
 }
-export function newDecor(kind:DecorKind,walls:Wall[],product?:Product):Decor {
+export function newDecor(kind:DecorKind,walls:Wall[],product?:Product,ceiling=defaultRoom.ceilingHeightMm):Decor {
+  if (kind==='ac') return {id:newId(),kind,wallId:walls[0].id,x:walls[0].lengthMm/2,
+    y:airConditionerBottom(ceiling),rotationDeg:0}
   if (kind==='radiator') return {id:newId(),kind,wallId:walls[0].id,x:walls[0].lengthMm/2,
     y:RADIATOR_FLOOR,lengthMm:1000,heightMm:600,rotationDeg:0}
   const x=Math.round(walls.reduce((sum,w)=>sum+w.start.x,0)/walls.length)
@@ -203,8 +208,9 @@ export function dragDecor(item:Decor,project:Project,walls:Wall[],dx:number,dy:n
   const wall=walls.find(w=>w.id===(o?.wallId??item.wallId))
   const delta=rotatePoint(dx,dy,wall?-direction(wall):0)
   const x=item.x+delta.x,y=item.wallId?item.y:item.y+delta.y
-  if (item.kind==='radiator' && wall) {
-    return {...item,x:radiatorCentre(Math.round(x),item.lengthMm!,wall,walls)}
+  if (isWallFixture(item.kind) && wall) {
+    const {w,d}=decorSize(item)
+    return {...item,x:centreOnWall(Math.round(x),w,d,wall,walls)}
   }
   if (o && item.snap!==false) {
     const top=supportTop(o,project.objects), footprint=contactPatch(item)

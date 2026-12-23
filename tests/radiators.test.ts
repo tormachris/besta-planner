@@ -3,10 +3,11 @@ import { bill } from '../src/bom'
 import { catalog } from '../src/catalog'
 import { decorSize, dragDecor, newDecor, placedDecor } from '../src/decor'
 import { parseProject } from '../src/files'
-import { collisions, placeRadiator, solveRoom } from '../src/geometry'
+import { collisions, placeWallFixture, solveRoom } from '../src/geometry'
 import { makeOpening, makeUnit, newProject } from '../src/model'
 import { resizeRoom } from '../src/openings'
-import { radiatorBottom, radiatorCentre, radiatorHeights, radiatorLengths, resizeRadiators } from '../src/radiators'
+import { radiatorBottom, radiatorCentre, radiatorHeights, radiatorLengths } from '../src/radiators'
+import { resizeWallFixtures } from '../src/wallFixtures'
 import { readSharedProject, shareLink } from '../src/sharedProject'
 import { makeWalkSpace } from '../src/walkGeometry'
 
@@ -55,10 +56,10 @@ describe('wall-mounted hot water radiators',()=>{
     const door=makeOpening('single-door','A',0)
     const window=makeOpening('double-window','A',1400)
     project.room.openings=[door,window]
-    const first=placeRadiator(radiator,project,walls[0],walls)
+    const first=placeWallFixture(radiator,project,walls[0],walls)
     expect(first.x).toBe(2150)
     project.decor=[first]
-    const second=placeRadiator({...first,id:'second'},project,walls[0],walls)
+    const second=placeWallFixture({...first,id:'second'},project,walls[0],walls)
     project.decor.push(second)
     expect(second.x).toBeGreaterThanOrEqual(first.x+1000)
     expect(collisions(project,walls).size).toBe(0)
@@ -78,7 +79,7 @@ describe('wall-mounted hot water radiators',()=>{
     project.room.openings=[window]
     const chair={...newDecor('chair',walls),x:2650,y:500,rotationDeg:45}
     project.decor=[chair]
-    const first=placeRadiator(radiator,project,walls[0],walls)
+    const first=placeWallFixture(radiator,project,walls[0],walls)
     expect(first.x).toBe(2000)
     project.decor.push(first)
     expect(collisions(project,walls).size).toBe(0)
@@ -90,7 +91,7 @@ describe('wall-mounted hot water radiators',()=>{
     project.decor=[first]
     project.objects=[cabinet]
     expect(collisions(project,walls)).toEqual(new Set([first.id,cabinet.id]))
-    expect(placeRadiator(first,project,walls[0],walls).x).not.toBe(2000)
+    expect(placeWallFixture(first,project,walls[0],walls).x).not.toBe(2000)
   })
 
   it('constrains dragging at an acute corner, along a rotated wall and above the floor',()=>{
@@ -113,14 +114,14 @@ describe('wall-mounted hot water radiators',()=>{
   it('retains the size and window alignment through a resize and flags a wall that is too short',()=>{
     const {project,walls,radiator}=room()
     project.room.openings=[makeOpening('double-window','A',1400)]
-    project.decor=[placeRadiator(radiator,project,walls[0],walls)]
+    project.decor=[placeWallFixture(radiator,project,walls[0],walls)]
     const wider=room(8100)
     const resized=resizeRoom(project.room,wider.project.room)
-    const [moved]=resizeRadiators(project.decor,project.room,resized,wider.walls)!
+    const [moved]=resizeWallFixtures(project.decor,project.room,resized,wider.walls)!
     expect(moved.x).toBe(resized.openings![0].offsetMm+750)
     expect(moved.lengthMm).toBe(1000)
     const tiny=room(800)
-    tiny.project.decor=resizeRadiators(project.decor,project.room,tiny.project.room,tiny.walls)
+    tiny.project.decor=resizeWallFixtures(project.decor,project.room,tiny.project.room,tiny.walls)
     expect(tiny.project.decor![0]).toMatchObject({x:400,lengthMm:1000})
     expect(collisions(tiny.project,tiny.walls)).toContain(radiator.id)
   })

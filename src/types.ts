@@ -107,7 +107,7 @@ export type Plant = Merchandise & {
 }
 export type TextileProduct = Merchandise & {plant?:never}
 export type Product = TextileProduct | Plant
-export type DecorKind = 'tv'|'s809'|'s801'|'s81'|'s810'|'table'|'chair'|'rug'|'beanbag'|'plant'|'lamp'|'radiator'
+export type DecorKind = 'tv'|'s809'|'s801'|'s81'|'s810'|'table'|'chair'|'rug'|'beanbag'|'plant'|'lamp'|'radiator'|'ac'
 // Floor coordinates are absolute. On furniture they are relative to the centre
 // of the top surface. Wall items store their centre along the wall and base height.
 export type Decor = {

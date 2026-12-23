@@ -1,6 +1,6 @@
 .furnish-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px }
 .furnish-grid button,.add-object { border: 1px solid var(--border); min-height: 46px; gap: 7px; padding: 0 8px; font-size: 13px; justify-content: flex-start }
-.furnish-grid .plant-choice,.furnish-grid .radiator-choice { grid-column: 1 / -1 }
+.furnish-grid .plant-choice { grid-column: 1 / -1 }
 .furnish-grid svg,.contents summary svg { color: var(--blue); width: 18px }
 .furnish-grid [aria-expanded=true],.shop-search [aria-expanded=true] { border-color: var(--blue); color: var(--blue); background: #eff3ff }
 .add-object small { color: var(--muted); margin-left: auto }
@@ -14,11 +14,11 @@
 .contents button:hover { background: var(--soft) }
 .conflict,.store-list td small { color: #b31b32 }
 .mount-tv { width: 100%; margin-top: 16px }
-.wall-fixtures { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:16px }
-.wall-fixtures button { min-height:44px; padding-inline:6px; font-size:13px }
-.radiator-details { display:flex; gap:9px; align-items:center; font-size:13px; line-height:1.55 }
-.radiator-details svg { color:var(--blue); flex:none }
-.radiator-details small { display:block; font-size:12px; color:var(--muted) }
+.wall-fixtures { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:16px }
+.wall-fixtures button { flex-direction:column; gap:4px; min-height:60px; padding:6px 2px; font-size:13px }
+.fixture-details { display:flex; gap:9px; align-items:center; font-size:13px; line-height:1.55 }
+.fixture-details svg { color:var(--blue); flex:none }
+.fixture-details small { display:block; font-size:12px; color:var(--muted) }
 .door-sizes.tv-sizes { display: grid; grid-template-columns: repeat(4,1fr) }
 .store-list { margin-top: 24px }
 .store-list a,.opening-controls a { color: #274c9b; text-underline-offset: 3px; overflow-wrap: anywhere }

@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { lampFor } from './lamps'
 import { makePlant } from './plants3d'
 import { makeLamp } from './lamps3d'
+import { airConditioner } from './airConditioner3d'
 import { radiator } from './radiator3d'
 import { baseHeight, plateHeight, speakerStand, standPost } from './speakerStands'
 import { tvSize, type PlacedDecor } from './decor'
@@ -268,6 +269,7 @@ export function makeDecor(p: PlacedDecor, palette: Materials, red: boolean) {
       if (!p.product?.plant) throw new Error('Missing plant model')
       return makePlant(p.product,palette,red)
     case 'lamp': return makeLamp(lampFor(p.item.lampId)!,palette,red,p.item.on!==false)
+    case 'ac': airConditioner(piece, palette, p, red); break
     case 'radiator': radiator(piece, palette, p, red); break
     case 'tv': television(piece, palette, p, red); break
     case 'table': table(piece, palette, p, red); break
