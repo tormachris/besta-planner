@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { dragFixture } from './dragFixture'
 import type { Project } from '../src/types'
 
 test('mount, move and save an indoor AC without adding it to the shopping list',async({page})=>{
@@ -48,22 +49,14 @@ test('mount, move and save an indoor AC without adding it to the shopping list',
   await button('Törlés').tap()
   await expect(page.locator('.elevation [data-decor] [fill="#fa2032af"]')).toHaveCount(0)
 
-  const drag=async()=>{
-    const box=(await body.boundingBox())!
-    const x=box.x+box.width/2,y=box.y+box.height/2
-    await page.mouse.move(x,y)
-    await page.mouse.down()
-    await page.mouse.move(x-50,y+40,{steps:5})
-    await page.mouse.up()
-  }
-  await drag()
+  await dragFixture(page,body,-50,40)
+  await expect.poll(async()=>(await last()).x).toBeLessThan(4001)
   const moved=await last()
-  expect(moved.x).toBeLessThan(4001)
   expect(moved.y).toBeLessThan(2000)
   await button('Alaprajz').tap()
   await expect(body.locator('rect[width="798"][height="245"]').first()).toBeVisible()
-  await drag()
-  expect((await last()).x).toBeLessThan(moved.x)
+  await dragFixture(page,body,-50,40)
+  await expect.poll(async()=>(await last()).x).toBeLessThan(moved.x)
   expect((await last()).y).toBe(moved.y)
   await field('Fal').selectOption('B')
   const expected=await last()

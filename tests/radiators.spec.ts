@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { dragFixture } from './dragFixture'
 import type { Project } from '../src/types'
 
 test('add a hot-water radiator under a window, resize and move it on the wall and plan',async({page})=>{
@@ -43,23 +44,15 @@ test('add a hot-water radiator under a window, resize and move it on the wall an
   await button('Jobbról').tap()
   await field('Jobb széltől').fill('100')
   expect(await last()).toMatchObject({x:3500,y:400,lengthMm:1800,heightMm:500})
-  const slide=async(dx:number,dy:number)=>{
-    const box=(await body.boundingBox())!
-    const x=box.x+box.width/2,y=box.y+box.height/2
-    await page.mouse.move(x,y)
-    await page.mouse.down()
-    await page.mouse.move(x+dx,y+dy,{steps:5})
-    await page.mouse.up()
-  }
-  await slide(-45,55)
+  await dragFixture(page,body,-45,55)
+  await expect.poll(async()=>(await last()).x).toBeLessThan(3500)
   const moved=await last()
-  expect(moved.x).toBeLessThan(3500)
   expect(moved.y).toBeLessThan(400)
   expect(moved.y).toBeGreaterThanOrEqual(100)
   await button('Alaprajz').tap()
   await expect(page.locator('svg.plan [data-kind=radiator]')).toBeVisible()
-  await slide(-52,50)
-  expect((await last()).x).toBeLessThan(moved.x)
+  await dragFixture(page,body,-52,50)
+  await expect.poll(async()=>(await last()).x).toBeLessThan(moved.x)
   expect((await last()).y).toBe(moved.y)
   await field('Fal').selectOption('B')
   await button('Másolat').tap()
