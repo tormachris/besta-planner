@@ -12,7 +12,7 @@ import { KitchenElevation } from './KitchenPlan'
 import type { Kitchens } from './kitchenLayouts'
 import { placedWardrobes, wardrobeSpans } from './wardrobes'
 import { WardrobeFace } from './WardrobeDrawing'
-import { standFor } from './tvStands'
+import { cabinetFor } from './tvStands'
 import { airConditionerSize } from './wallFixtures'
 import { radiatorBottom } from './radiators'
 import { TvStandFace } from './TvStandFace'
@@ -107,12 +107,13 @@ const snapRange = (delta: number, mmPerPixel: number) =>
   Math.min(12 * mmPerPixel, Math.max(3 * mmPerPixel, Math.abs(delta) / 2))
 
 type Props = {
+  measuring: boolean
   kitchens:Kitchens; placed:PlacedDecor[]; project: Project; wall: Wall; walls:Wall[]; onDecor:(d:Decor)=>void; colliding: Set<string>; selected: string | null
   onSelect: (id: string | null, gesture?: 'drag') => void; onChange: (item: Item) => void
   onOpeningChange: (opening: Opening) => void; onProtrusionChange: (p: Protrusion) => void; preview: boolean
 }
 
-export function Elevation({ kitchens, placed, project, wall, walls, onDecor, colliding, selected, onSelect, onChange, onOpeningChange, onProtrusionChange, preview }: Props) {
+export function Elevation({ measuring, kitchens, placed, project, wall, walls, onDecor, colliding, selected, onSelect, onChange, onOpeningChange, onProtrusionChange, preview }: Props) {
   const [camera, setCamera] = useState<Camera>(origin)
   const pointers = useRef(new Map<number, Point>()).current
   const w = wall.lengthMm, h = project.room.ceilingHeightMm
@@ -137,7 +138,7 @@ export function Elevation({ kitchens, placed, project, wall, walls, onDecor, col
       drag.current = { camera, start: midpoint(a,b), distance: distance(a,b) }
       return
     }
-    const target = (e.target as Element).closest<SVGGElement>('[data-item], [data-opening], [data-protrusion], [data-decor], [data-wardrobe]')
+    const target = measuring ? null : (e.target as Element).closest<SVGGElement>('[data-item], [data-opening], [data-protrusion], [data-decor], [data-wardrobe]')
     const id = target?.dataset.item ?? target?.dataset.opening ?? target?.dataset.protrusion
     drag.current = { decor:mounted.find(p=>p.item.id===target?.dataset.decor)?.item, item: items.find(o => o.id === id),
       wardrobe:target?.dataset.wardrobe, start: a, camera }
@@ -190,7 +191,7 @@ export function Elevation({ kitchens, placed, project, wall, walls, onDecor, col
   }
   function up(e: PointerEvent<SVGSVGElement>) {
     const d = drag.current
-    if (d && !d.distance && !d.moved && e.type === 'pointerup') {
+    if (!measuring && d && !d.distance && !d.moved && e.type === 'pointerup') {
       const matrix = e.currentTarget.getScreenCTM()!
       if (distance(point(e, matrix), d.start) * matrix.a < 6) onSelect(d.decor?.id ?? d.item?.id ?? d.wardrobe ?? null)
     }
@@ -207,7 +208,7 @@ export function Elevation({ kitchens, placed, project, wall, walls, onDecor, col
       onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
       onWheel={e => zoomBy(Math.exp(-e.deltaY*.0015))}>
       <Materials/>
-      <g transform={`translate(${camera.x} ${camera.y}) scale(${camera.zoom})`}>
+      <g data-elevation-world="" transform={`translate(${camera.x} ${camera.y}) scale(${camera.zoom})`}>
         <rect width={w} height={h} fill={project.display.wallColor} stroke="#8e938f" strokeWidth="6"/>
         <rect width={w} y={h} height="65" fill={project.display.floorColor} stroke="#9e8d75" strokeWidth="5"/>
         <g transform={`translate(0 ${h})`} pointerEvents="none">
@@ -245,7 +246,7 @@ export function Elevation({ kitchens, placed, project, wall, walls, onDecor, col
                 textAnchor="middle" fill="#435268">{cm(item.depthMm)} cm</text>}
             </> : opening ? <OpeningFace opening={item}/>
               : item.kind === 'straight' ? <StraightWardrobeFace model={straightFor(item.model)!}/>
-              : item.kind === 'stand' ? <TvStandFace model={standFor(item.model)!}/>
+              : item.kind === 'stand' || item.kind === 'cabinet' ? <TvStandFace model={cabinetFor(item)!}/>
               : panel ? <rect width={box.w} height={box.h} fill={finish(article(item.article).finish).rgb} stroke="#413122" strokeWidth="3"/>
               : <Cabinet unit={item}/>}
             {item.kind==='window' && item.curtains && <g transform={`translate(${-item.offsetMm} ${box.h+box.bottom-h})`}>

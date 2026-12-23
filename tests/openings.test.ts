@@ -117,6 +117,16 @@ describe('proportional resizing and wall collisions', () => {
       expect(hits([bad])).toEqual(new Set([w.id]))
   })
 
+  it.each(walls)('detects a millimetre of overlap at either door jamb on wall $id', ({id}) => {
+    const opening = makeOpening('single-door',id,1500)
+    const left = makeUnit(frame,id,opening.offsetMm - frame.w)
+    const right = makeUnit(frame,id,opening.offsetMm + opening.widthMm)
+    expect(hits([opening],[right,left])).toEqual(new Set())
+    left.offsetMm++
+    right.offsetMm--
+    expect(hits([opening],[right,left])).toEqual(new Set([opening.id,left.id,right.id]))
+  })
+
   it('accounts for top panels, flush edges, and elevated cabinets on an angled wall', () => {
     const w = { ...windowAt(500), wallId:'D', bottomMm:640 }
     const cabinet = makeUnit(frame,'D',500)

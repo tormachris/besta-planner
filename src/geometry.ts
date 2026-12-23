@@ -210,9 +210,13 @@ function separated(a: Point[], b: Point[]): boolean {
     const length = Math.hypot(v.x, v.y)
     const axis = { x: v.x / length, y: v.y / length }
     const start = dot(a[0], axis)
-    const projection = b.map(p => dot(p, axis))
-    if (Math.max(...projection) <= start + EPS_MM ||
-        Math.min(...projection) >= start + length - EPS_MM) return true
+    let low = Infinity, high = -Infinity
+    for (const p of b) {
+      const projection = dot(p,axis)
+      low = Math.min(low,projection)
+      high = Math.max(high,projection)
+    }
+    if (high <= start + EPS_MM || low >= start + length - EPS_MM) return true
   }
   return false
 }
@@ -372,9 +376,14 @@ export function collisions(project: Project, walls: Wall[], placed = placedDecor
   const boundaries = walls.map(w => ({ start: w.start, inward: normal(along(w)) }))
   const bumps=new Set(project.room.protrusions?.map(p=>p.id))
   const bounds = boxes.map(box => {
-    const {base} = box
-    const x = base.map(p => p.x), y = base.map(p => p.y)
-    return { box, left: Math.min(...x), right: Math.max(...x), top: Math.min(...y), bottom: Math.max(...y) }
+    let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity
+    for (const p of box.base) {
+      left = Math.min(left,p.x)
+      right = Math.max(right,p.x)
+      top = Math.min(top,p.y)
+      bottom = Math.max(bottom,p.y)
+    }
+    return { box, left, right, top, bottom }
   }).sort((a,b)=>a.left-b.left)
   // Stop as soon as the remaining parts are to the right, especially for groups of chairs.
   for (const [i,u] of bounds.entries()) {
@@ -408,7 +417,17 @@ export function collisions(project: Project, walls: Wall[], placed = placedDecor
       hits.add(a.id)
       hits.add(b.id)
     }
-    for (const box of boxes) {
+    // Reuse the sorted bounds before clipping. Leave clearance for the thin
+    // strip used by rounded footprints and for flush edges on sloping walls.
+    const axis = along(wall)
+    const start = advance(wall.start,axis,a.offsetMm), end = advance(wall.start,axis,right)
+    const padding = 4 * EPS_MM
+    const xMin = Math.min(start.x,end.x) - padding, xMax = Math.max(start.x,end.x) + padding
+    const yMin = Math.min(start.y,end.y) - padding, yMax = Math.max(start.y,end.y) + padding
+    for (const bound of bounds) {
+      if (bound.left > xMax) break
+      if (bound.right < xMin || bound.bottom < yMin || bound.top > yMax) continue
+      const {box} = bound
       if (box.id===a.id || rugs.has(box.id)) continue
       if (box.bottom >= top || box.top <= a.bottomMm || !coversOpening(box.base, wall, a)) continue
       hits.add(a.id)

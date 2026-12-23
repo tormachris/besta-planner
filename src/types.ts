@@ -78,7 +78,8 @@ export type Panel = Anchor & { kind: 'topPanel'; article: string }
 export type Stand = Anchor & { kind:'stand'; model:string }
 export type BestaItem = Unit | Panel
 export type StraightWardrobe = Anchor & { kind:'straight'; model:string }
-export type StorageItem = Stand | StraightWardrobe
+export type Cabinet = Anchor & { kind:'cabinet'; model:string }
+export type StorageItem = Stand | StraightWardrobe | Cabinet
 export type Item = BestaItem | StorageItem
 // The wall that starts at the corner anchors both arms of the wardrobe.
 export type CornerWardrobe = { id: string; wallId: string; model: string }

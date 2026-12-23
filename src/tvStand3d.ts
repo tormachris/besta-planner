@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { Piece } from './furniture3d'
 import { collisionRed, type Materials } from './materials3d'
 import { tvStandLayout, zigzag, type StandPart } from './tvStandLayout'
-import type { TvStand } from './tvStands'
+import type { CabinetModel } from './tvStands'
 
 // Front and side screens use the same open steel grid. All wires share
 // one opaque draw call with the frame, including in the shadow pass.
@@ -42,7 +42,7 @@ function milledDoor(piece:Piece, part:StandPart, bottom:number, wood:THREE.Mater
   for (let i=0; i<divisions; i++) section(i/divisions+2/w, (i+1)/divisions-2/w, false)
 }
 
-export function makeTvStand(model:TvStand, palette:Materials, red:boolean) {
+export function makeTvStand(model:CabinetModel, palette:Materials, red:boolean) {
   const piece = new Piece()
   for (const part of tvStandLayout(model)) {
     const { x, z, w, h, d, detail, finish } = part

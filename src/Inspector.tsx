@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ChevronDown, Columns3, Copy, DoorClosed, Magnet, Minus, Plus, Trash2 } from 'lucide-react'
+import { BookOpen, ChevronDown, Columns3, Copy, DoorClosed, Magnet, Minus, Plus, Trash2 } from 'lucide-react'
 import {
   catalog, cm, defaultHardware, finish, frameOf, frontOf, frontsFor, ft,
   hardwareModes, legs, runnersFor, shelfRange, shelvesFor, size, stacks, unique,
@@ -8,7 +8,7 @@ import { changeFrame, fitColumn, itemArticle, makeOpening, open } from './model'
 import { OpeningFace } from './OpeningDrawing'
 import { openingPresets, openingTitle, type OpeningPreset } from './openings'
 import { wardrobeFor } from './wardrobes'
-import type { Article, BestaItem, CornerWardrobe, Column, Frame, FrontType, Hardware, Item, Opening, Protrusion, Section, Unit } from './types'
+import type { Article, BestaItem, CornerWardrobe, Column, Frame, FrontType, Hardware, Item, Opening, Protrusion, Section, StorageItem, Unit } from './types'
 
 export const titleOf = (item: Item) => 'model' in item ? itemArticle(item).nameHu : item.kind === 'topPanel' ? 'Felső panel' : frameOf(item).tvBench ? 'TV-állvány' : 'BESTÅ váz'
 const colourName = (a: Article) => finish(a.finish).nameHu
@@ -91,10 +91,10 @@ function OpeningCards({ add }: { add: (preset: OpeningPreset) => void }) {
 }
 
 export type Group = 'frames' | 'tv' | 'panels' | 'openings' | 'protrusions'
-export function CatalogPanel({ add, items, select, wardrobes, openWardrobes, openStraight, openStands, openings, addOpening, protrusions, addProtrusion,
+export function CatalogPanel({ add, items, select, wardrobes, openWardrobes, openStorage, openings, addOpening, protrusions, addProtrusion,
   preview, selectedGroup: group, onGroup }: {
   add: (part: Article) => void; items: Item[]; select: (id: string) => void
-  wardrobes: CornerWardrobe[]; openWardrobes: () => void; openStraight: () => void; openStands: () => void
+  wardrobes: CornerWardrobe[]; openWardrobes: () => void; openStorage: (kind:StorageItem['kind']) => void
   preview: boolean; protrusions: Protrusion[]; addProtrusion: () => void
   openings: Opening[]; addOpening: (preset: OpeningPreset) => void; selectedGroup: Group; onGroup: (group: Group) => void
 }) {
@@ -108,11 +108,12 @@ export function CatalogPanel({ add, items, select, wardrobes, openWardrobes, ope
       <Choices<Group> label="Termékcsoport" options={[['frames','Vázak'],['tv','TV-állvány'],['panels','Panelek'],
         ['openings','Nyílászárók'],['protrusions','Falkiugrások']]} value={group} onChange={onGroup}/>
       {group === 'frames' && <>
-        <button className="secondary" onClick={openStraight}><Columns3/>Egyenes gardrób</button>
+        <button className="secondary" onClick={()=>openStorage('straight')}><Columns3/>Egyenes gardrób</button>
         <button className="secondary" onClick={openWardrobes}><DoorClosed/>Sarokszekrény</button>
+        <button className="secondary" onClick={()=>openStorage('cabinet')}><BookOpen/>Tárolók</button>
       </>}
       {group === 'tv' && <>
-        <button className="secondary" onClick={openStands}><Plus/>Kész TV-állványok</button>
+        <button className="secondary" onClick={()=>openStorage('stand')}><Plus/>Kész TV-állványok</button>
         <h3>BESTÅ TV-állványok</h3>
       </>}
       {(group === 'frames' || group === 'tv') && <div className="frame-colours">

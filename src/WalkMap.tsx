@@ -1,5 +1,5 @@
 import { Map, Maximize2, Minimize2, Minus, UserRound } from 'lucide-react'
-import { memo, useLayoutEffect, useRef, useState, useSyncExternalStore, type PointerEvent } from 'react'
+import { memo, useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 import { degrees, heading, rotatedBounds } from './planGeometry'
 import { kitchenFor } from './kitchen'
 import { outline } from './decor'
@@ -35,24 +35,39 @@ const Floor = memo(function Floor({ walls, room, space, showAreas, scale }: Pick
   </>
 })
 
-type Marker = { size: number; rotationDeg: number; aspect: number }
-function Person({ pose, size, rotationDeg, aspect, valid = true }: Marker & { pose: WalkPose; valid?: boolean }) {
+type Marker = { size: number; rotationDeg: number; aspect: number; source: WalkPose | WalkBridge; valid?: boolean }
+function Person({ source, size, rotationDeg, aspect, valid = true }: Marker) {
   const colour = valid ? '#315ce8' : '#d0273b'
-  const half = Math.atan(aspect*Math.tan(pose.fovDeg*Math.PI/360))
-  const x = 4*Math.cos(half), y = 4*Math.sin(half)
-  return <g data-walk-person="" transform={`translate(${pose.x} ${pose.y}) scale(${size})`} pointerEvents="none">
-    <g transform={`rotate(${pose.yawDeg})`}>
-      <path d={`M0 0 L${x} -${y} A4 4 0 0 1 ${x} ${y} Z`} fill={colour} fillOpacity=".22"/>
+  const marker = useRef<SVGGElement>(null)
+  const direction = useRef<SVGGElement>(null)
+  const cone = useRef<SVGPathElement>(null)
+  // Keep the marker in sync with the camera without a React render per movement sample.
+  useLayoutEffect(() => {
+    let prev: WalkPose | undefined
+    function sync() {
+      const pose = 'getPose' in source ? source.getPose() : source
+      if (pose.x !== prev?.x || pose.y !== prev?.y) {
+        marker.current!.setAttribute('transform',`translate(${pose.x} ${pose.y}) scale(${size})`)
+      }
+      if (pose.yawDeg !== prev?.yawDeg) direction.current!.setAttribute('transform',`rotate(${pose.yawDeg})`)
+      if (pose.fovDeg !== prev?.fovDeg) {
+        const half = Math.atan(aspect*Math.tan(pose.fovDeg*Math.PI/360))
+        const x = 4*Math.cos(half), y = 4*Math.sin(half)
+        cone.current!.setAttribute('d',`M0 0 L${x} -${y} A4 4 0 0 1 ${x} ${y} Z`)
+      }
+      prev = pose
+    }
+    sync()
+    if ('subscribe' in source) return source.subscribe(sync)
+  },[source,size,aspect])
+  return <g data-walk-person="" ref={marker} pointerEvents="none">
+    <g ref={direction}>
+      <path ref={cone} fill={colour} fillOpacity=".22"/>
       <path d="M1 -.45 L1.8 0 L1 .45 Z" fill={colour}/>
     </g>
     <circle r="1" fill={colour} stroke="white" strokeWidth=".15"/>
     <g transform={`rotate(${-rotationDeg})`}><UserRound x="-.62" y="-.62" width="1.24" height="1.24" color="white"/></g>
   </g>
-}
-
-function LivePerson({ bridge, ...marker }: Marker & { bridge: WalkBridge }) {
-  const pose = useSyncExternalStore(bridge.subscribe,bridge.getPose)
-  return <Person pose={pose} {...marker}/>
 }
 
 function FloorMap({ room, walls, space, rotationDeg, centre, eyeMm, bridge, showAreas, place, notice }: MapProps) {
@@ -118,8 +133,8 @@ function FloorMap({ room, walls, space, rotationDeg, centre, eyeMm, bridge, show
     onLostPointerCapture={end} onPointerLeave={() => { if (!drag.current) setPreview(undefined) }}>
     <g ref={world} data-walk-world="" transform={`rotate(${rotationDeg})`}>
       <Floor walls={walls} room={room} space={space} showAreas={showAreas} scale={scale}/>
-      {bridge ? <LivePerson bridge={bridge} size={extent*.045} rotationDeg={rotationDeg} aspect={aspect}/> :
-        preview && <Person pose={preview} size={radius} rotationDeg={rotationDeg} aspect={aspect} valid={space.canStand(preview)}/>}
+      {bridge ? <Person source={bridge} size={extent*.045} rotationDeg={rotationDeg} aspect={aspect}/> :
+        preview && <Person source={preview} size={radius} rotationDeg={rotationDeg} aspect={aspect} valid={space.canStand(preview)}/>}
     </g>
   </svg>
 }

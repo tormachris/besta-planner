@@ -14,7 +14,7 @@ import { straightPlacement } from '../src/storagePlacement'
 import { makeStraightWardrobe } from '../src/straightWardrobe3d'
 import { StraightWardrobeFace } from '../src/StraightWardrobeFace'
 import { straightFor, straightWardrobes } from '../src/straightWardrobes'
-import { standFor, tvStands } from '../src/tvStands'
+import { cabinets, standFor, tvStands } from '../src/tvStands'
 import { makeWalkSpace } from '../src/walkGeometry'
 
 class Palette extends Materials {
@@ -79,6 +79,35 @@ describe.each(straightWardrobes)('$nameHu ($articleNumber)',model=>{
     for (const invalid of [{model:'missing'},{kind:'stand'},{model:tvStands[0].articleNumber}])
       expect(parseProject(JSON.stringify({...p,objects:[{...item,...invalid}]}))).toBeNull()
   })
+})
+
+it('keeps Maravio storage separate from TV stands through moving, saving, sharing and shopping',async()=>{
+  const objects=cabinets.map((m,i)=>straightPlacement(p,walls,walls[i],m.articleNumber)(m))
+  const [sideboard,bookcase]=objects
+  expect(objects.map(o=>o.kind)).toEqual(['cabinet','cabinet'])
+  expect(dimensions(sideboard,objects)).toMatchObject({w:1568,h:834,d:365,bottom:0})
+  expect(dimensions(bookcase,objects)).toMatchObject({w:534,h:1800,d:365,bottom:0})
+  const speaker=onSurface({...newDecor('s81',walls),x:0,y:0},sideboard,objects)
+  const project={...p,objects,decor:[speaker]}
+  expect(collisions(project,walls).size).toBe(0)
+  expect(placedDecor(project,walls)[0].bottom).toBe(834)
+  const moved=slideAssembly(movableItem(sideboard,objects)!,objects,230,2)
+  expect(placedDecor({...project,objects:moved},walls)[0].x).toBe(3480)
+  const copy=copyItem(project,sideboard)
+  expect(copy.decor![1].supportId).toBe(copy.id)
+  expect(deleteItem(project,sideboard.id).decor).toEqual([])
+  expect(parseProject(JSON.stringify(project))).toEqual(project)
+  const link=await shareLink(project,'https://example.org/')
+  expect(await readSharedProject(new URL(link).hash)).toEqual(project)
+  for (const invalid of [{kind:'stand'},{kind:'straight'},{model:'672897'}])
+    expect(parseProject(JSON.stringify({...p,objects:[{...sideboard,...invalid}]}))).toBeNull()
+  const lines=bill(copy.objects)
+  expect(groups(lines)).toMatchObject([{store:'Butor1',rows:[
+    {part:{category:'cabinets',articleNumber:'672959'},count:2},
+    {part:{category:'cabinets',articleNumber:'673071'},count:1},
+  ]}])
+  expect(total(lines)).toBe(2*109400+68200)
+  for (const m of cabinets) expect(csv(lines)).toContain(m.source)
 })
 
 it('finds a clear wall section, but still highlights manual conflicts and an insufficient ceiling',()=>{

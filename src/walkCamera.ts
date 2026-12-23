@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { radius } from './walkGeometry'
 import type { Point, WalkBridge, WalkPose } from './types'
 
 const { clamp, degToRad, radToDeg, euclideanModulo } = THREE.MathUtils
@@ -20,6 +21,7 @@ export function zoomFov(fov: number, factor: number) {
 
 export function destinationMark() {
   const mark = new THREE.Group()
+  mark.userData.ignoreMeasurement = true
   for (const [inner, outer, opacity] of [[0, 112, .23], [112, 132, .9]]) {
     const material = new THREE.MeshBasicMaterial({
       color: '#ffffff', opacity, transparent: true, depthWrite: false, toneMapped: false,
@@ -27,6 +29,30 @@ export function destinationMark() {
     mark.add(new THREE.Mesh(new THREE.RingGeometry(inner, outer, 48), material))
   }
   mark.rotation.x = -Math.PI / 2
+  mark.visible = false
+  return mark
+}
+
+export function standingMark() {
+  // Use one draw call for a blue ring with pale edges on both dark and light floors.
+  const shape = new THREE.RingGeometry(radius-28,radius,64,5)
+  const positions = shape.attributes.position
+  const colors = new THREE.BufferAttribute(new Float32Array(positions.count*3),3)
+  const blue = new THREE.Color('#315ce8')
+  for (let i=0; i<positions.count; i++) {
+    const r = Math.hypot(positions.getX(i),positions.getY(i))
+    if (r > radius-1 || r < radius-27) colors.setXYZ(i,1,1,1)
+    else colors.setXYZ(i,blue.r,blue.g,blue.b)
+  }
+  shape.setAttribute('color',colors)
+  const mark = new THREE.Mesh(shape,new THREE.MeshBasicMaterial({
+    vertexColors:true, opacity:.94, transparent:true, depthTest:false, depthWrite:false, toneMapped:false,
+  }))
+  // The standing space is clear of furniture. Draw over both floor and rug
+  // when the circle straddles the edge of a rug.
+  mark.renderOrder = 1
+  mark.rotation.x = -Math.PI / 2
+  mark.userData.ignoreMeasurement = true
   mark.visible = false
   return mark
 }
@@ -95,7 +121,7 @@ export function walkInput({ canvas, session, pick, hover }: WalkInput) {
     const previous = pointers.get(event.pointerId)
     const point = position(event)
     if (!previous) {
-      if (pointers.size || event.pointerType !== 'mouse') return
+      if (pointers.size || event.pointerType !== 'mouse' || canvas.closest('.measuring')) return
       hoverPosition = point
       if (!hoverFrame) hoverFrame = requestAnimationFrame(() => {
         hoverFrame = 0
@@ -130,7 +156,7 @@ export function walkInput({ canvas, session, pick, hover }: WalkInput) {
     pointers.delete(event.pointerId)
     if (pointers.size) return
     if (dragged) session().change({}, true)
-    else if (event.type === 'pointerup') {
+    else if (event.type === 'pointerup' && !canvas.closest('.measuring')) {
       const point = target(position(event))
       if (point) session().destination(point)
     }

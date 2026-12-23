@@ -142,6 +142,22 @@ describe('collision-free routes', () => {
 describe('walking session', () => {
   afterEach(() => vi.unstubAllGlobals())
 
+  it('only reports changed viewpoints and still commits a final repeated position', () => {
+    const { project,walls } = fixture()
+    const initial = startPose(left,1850,{ x:centre.x,y:left.y })
+    const save = vi.fn(), notify = vi.fn()
+    const motion = walkMotion(initial,makeWalkSpace(project,walls,1850),save,vi.fn())
+    motion.subscribe(notify)
+    motion.change({x:left.x,y:left.y},true)
+    motion.change({yawDeg:initial.yawDeg+360},false)
+    expect(notify).not.toHaveBeenCalled()
+    expect(save).not.toHaveBeenCalled()
+    motion.change({pitchDeg:-90},false)
+    motion.change({pitchDeg:-100},true)
+    expect(notify).toHaveBeenCalledTimes(1)
+    expect(save).toHaveBeenCalledExactlyOnceWith({...initial,pitchDeg:-89})
+  })
+
   it('measures clockwise headings in floor coordinates, independently of screen rotation', () => {
     expect(facing(centre,centre)).toBe(0)
     expect(facing(centre,{ x:3000, y:4250 })).toBe(90)

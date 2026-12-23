@@ -21,6 +21,8 @@ body { overflow: hidden }
 #root { --header-height: 76px; height: 100vh; height: 100dvh; display: grid; grid-template-rows: var(--header-height) minmax(0,1fr); padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left) }
 #root:has(.preview-banner) { grid-template-rows: var(--header-height) auto minmax(0,1fr) }
 .header-actions { display: flex; gap: 10px; align-items: center }
+.ruler-loading { position: absolute; inset: 0; z-index: 1; background: #ffffffa6; touch-action: none }
+.header-actions .ruler-toggle[aria-pressed=true] { color: var(--blue); background: #eaf0ff; border-color: #9eb4f3 }
 .shared-status { grid-row: 1 / -1; display: grid; place-content: center; gap: 18px; padding: 20px; text-align: center }
 .scroll fieldset { display: contents }
 .scroll fieldset + section,.scroll section + fieldset section:first-child { border-top: 1px solid var(--border) }
@@ -193,6 +195,14 @@ tfoot > tr > * { font-size: 18px; font-weight: 800; padding-block: 18px; border:
   .floors button div { height: clamp(66px,8.3vh,100px) }
   .floors button { font-size: 13px }
 }
+@media (max-width: 1370px) {
+  .ruler-toggle span { display: none }
+  .ruler-toggle { width: 44px; padding: 0 }
+}
+@media (max-width: 1260px) {
+  .list-button span { display: none }
+  .list-button { padding: 0 11px }
+}
 @media (max-width: 1220px) {
   .brand span { display:none }
   .file-menu { padding-left: 9px; margin-left: 15px }
@@ -201,8 +211,7 @@ tfoot > tr > * { font-size: 18px; font-weight: 800; padding-block: 18px; border:
 }
 @media (max-width: 990px) {
   .plan-tools + .hint { display: none }
-  .menu-toggle span,.list-button span { display:none }
-  .list-button { padding: 0 11px }
+  .menu-toggle span { display:none }
   .brand strong { font-size: 17px }
   .file-menu { padding-left: 4px; margin-left: 12px }
   .menu-toggle { gap: 4px; padding: 0 4px }
@@ -220,9 +229,17 @@ tfoot > tr > * { font-size: 18px; font-weight: 800; padding-block: 18px; border:
   .wall-toolbar { top: 10px }
   .drawing { margin-top: 66px; height: calc(100% - 128px) }
 }
+@media (min-width: 581px) and (max-width: 855px) {
+  .brand strong { display: none }
+}
+@media (max-width: 810px) {
+  nav .lucide,.list-button b { display: none }
+}
+@media (min-width: 581px) and (max-width: 640px) {
+  .header-actions { gap: 4px }
+  .header-actions > button { width: 38px; padding: 0 }
+}
 @media (max-width: 760px) {
-  nav .lucide { display: none }
-  .brand strong,.list-button b { display:none }
   .file-menu { padding-left: 0; border: 0; margin-left: 3px }
   .menu-options { left: -42px }
   aside { position: absolute; inset: 0 0 0 auto; max-width: 94%; box-shadow: -8px 0 26px #13213b0e; z-index: 2 }
@@ -243,7 +260,7 @@ tfoot > tr > * { font-size: 18px; font-weight: 800; padding-block: 18px; border:
   .plan-angle input { font-size: 16px }
   .align-wall { padding: 0 7px }
   .header-actions { gap: 4px }
-  .header-actions > button { padding: 0; width: 36px }
+  .header-actions > button { padding: 0; width: 36px; min-height: 38px }
   :root { --pad: 12px }
   .brand img { width: 26px }
   .menu-toggle svg:last-child,nav .lucide { display: none }

@@ -1,4 +1,4 @@
-import type { Bay, TvStand } from './tvStands'
+import type { Bay, CabinetModel } from './tvStands'
 
 type Finish = 'plain' | 'wood' | 'metal' | 'gloss'
 type Detail = 'board' | 'back' | 'front' | 'glass' | 'mesh' | 'sideMesh' | 'grille' |
@@ -19,7 +19,7 @@ export function zigzag(part: StandPart) {
 
 // Millimetres from the upper left corner of the back. Parts are in painter's
 // order so the picker, elevation and 3D view share the same construction.
-export function tvStandLayout(model: TvStand) {
+export function tvStandLayout(model: CabinetModel) {
   const { w, h, d, rgb, footColor, topColor, legsMm: legs, base, bays, handle, band } = model
   const mesh = bays.some(b => b.type === 'mesh')
   const overhang = handle === 'knob' && base !== 'rail' ? 14 : 0
@@ -176,6 +176,31 @@ export function tvStandLayout(model: TvStand) {
   let x = left
   for (const bay of bays) {
     const { type, color } = bay
+    if (type === 'drawerDoor' || type === 'bookcase') {
+      // Maravio fronts sit inside the carcass. The upper half-door covers
+      // the right side of all three shelves without closing the left side.
+      const opening = (span - (bays.length - 1) * trim) / bays.length
+      if (x > left) add('board', rgb, shell, x - trim, top, 0, trim, inner, face)
+      add('back', '#252922', 'plain', x, top, 0, opening, inner, 6)
+      const front = (at:number, y:number, width:number, height:number) =>
+        add('front', model.frontColor, grain, at+3, y+2, face-trim, width-6, height-4, trim)
+      if (type === 'drawerDoor') {
+        const drawer = Math.round(inner / 4)
+        front(x, top, opening, drawer)
+        front(x, top + drawer, opening, inner - drawer)
+      } else {
+        let y = top
+        for (const gap of [315,307,308]) {
+          y += gap
+          add('board', rgb, shell, x, y, 6, opening, trim, 315)
+          y += trim
+        }
+        front(x + opening/2, top, opening/2, y - top)
+        front(x, y, opening, top + inner - y)
+      }
+      x += opening + trim
+      continue
+    }
     const width = span * bay.width / weights
     const start = x + (x === left || mesh ? 0 : 9)
     const space = width - (start - x) - (bay === bays.at(-1) || mesh ? 0 : 9)

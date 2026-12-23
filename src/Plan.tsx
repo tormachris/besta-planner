@@ -1,6 +1,6 @@
 import { straightFor } from './straightWardrobes'
 import { CurtainPlan } from './CurtainDrawing'
-import { standFor } from './tvStands'
+import { cabinetFor } from './tvStands'
 import { memo, useLayoutEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { cm, finish } from './catalog'
 import { itemArticle } from './model'
@@ -69,7 +69,7 @@ const PlanItem = memo(function PlanItem({ item, points, red, selected, preview }
   return <g tabIndex={0} role="button" aria-label={part.nameHu} data-object={item.id}
     style={{ cursor: !preview && item.kind !== 'topPanel' && !suspended ? 'grab' : 'pointer' }}>
     <polygon points={points}
-      fill={red ? '#fb4853' : item.kind==='stand' ? standFor(item.model)!.topColor :
+      fill={red ? '#fb4853' : item.kind==='stand' || item.kind==='cabinet' ? cabinetFor(item)!.topColor :
         item.kind==='straight' ? straightFor(item.model)!.rgb : finish(part.finish).rgb} fillOpacity={item.kind === 'topPanel' ? .8 : 1}
       stroke={red ? '#c61426' : selected ? '#315ce8' : '#697483'}
       strokeDasharray={suspended ? '6 3' : undefined}

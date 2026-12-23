@@ -10,23 +10,23 @@ import { standPlacement, straightPlacement } from './storagePlacement'
 import { StraightWardrobeFace } from './StraightWardrobeFace'
 import { straightFor, straightWardrobes, type StraightWardrobeModel } from './straightWardrobes'
 import { TvStandFace } from './TvStandFace'
-import { standFor, tvStands, type TvStand } from './tvStands'
+import { cabinetFor, cabinets, tvStands, type CabinetModel } from './tvStands'
 import type { Item, Project, StorageItem, Wall } from './types'
 import './Shop.css'
 import './StoragePanel.css'
 
-type Model = TvStand | StraightWardrobeModel
+type Model = CabinetModel | StraightWardrobeModel
 const labels = {
   stand:{title:'Kész TV-állványok',swap:'TV-állvány cseréje',wall:'TV-állvány fala'},
+  cabinet:{title:'Komódok és könyvespolcok',swap:'Tároló cseréje',wall:'Tároló fala'},
   straight:{title:'Egyenes gardróbok',swap:'Gardrób cseréje',wall:'Gardrób fala'},
 }
 
 const Details=memo(function Details({model:m}:{model:Model}) {
-  const tv='base' in m
   return <>
-    <div className={'swatch'+(tv?'':' tall-storage')}>
+    <div className={'swatch'+(m.category==='tvStands'?'':' tall-storage')}>
       <svg viewBox={`-16 -16 ${m.w+32} ${m.h+32}`} aria-hidden="true">
-        {tv ? <TvStandFace model={m}/> : <StraightWardrobeFace model={m}/>}
+        {'base' in m ? <TvStandFace model={m}/> : <StraightWardrobeFace model={m}/>}
       </svg>
       <small>{m.store}</small>
     </div>
@@ -69,7 +69,8 @@ function StoragePicker({project,walls,current,kind,active,change,close}:Picker) 
     }
     if (kind==='stand') return tvStands.map(m=>preview(m,standPlacement(project,walls,wall,m,id,current)))
     const place=straightPlacement(project,walls,wall,id,current)
-    return straightWardrobes.map(m=>preview(m,place(m)))
+    const models=kind==='cabinet' ? cabinets : straightWardrobes
+    return models.map(m=>preview(m,place(m)))
   },[project,walls,current,kind,wall,id])
   const shops=stores.filter(s=>cards.some(c=>c.model.store===s))
   return <dialog ref={dialog} className="shop stand-shop" aria-labelledby="storage-title" onCancel={close}>
@@ -108,7 +109,7 @@ export default function StoragePanel(props:Picker|Selection) {
   return <>
     <InspectorActions snap={item.snap} toggleSnap={()=>change({...item,snap:!item.snap})} duplicate={duplicate} remove={remove}/>
     <section className="stand">
-      <Details model={item.kind==='stand'?standFor(item.model)!:straightFor(item.model)!}/>
+      <Details model={item.kind==='straight'?straightFor(item.model)!:cabinetFor(item)!}/>
       {props.red && <small className="conflict" role="status">A bútor ütközik vagy kilóg a szobából.</small>}
       <Measure label="Bal széltől" min={-Infinity} mm={item.offsetMm} change={offsetMm=>change({...item,offsetMm})}/>
       <button className="secondary" onClick={swap}>{labels[item.kind].swap}</button>

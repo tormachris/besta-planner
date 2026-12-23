@@ -1,6 +1,6 @@
 import { makeStraightWardrobe } from './straightWardrobe3d'
 import { straightFor } from './straightWardrobes'
-import { standFor } from './tvStands'
+import { cabinetFor } from './tvStands'
 import { makeTvStand } from './tvStand3d'
 import { placedWardrobes } from './wardrobes'
 import { makeWardrobe } from './wardrobe3d'
@@ -191,7 +191,7 @@ export class RoomModel {
           JSON.stringify([item.frame, item.legs, item.mount, item.columns, item.handle, red])
         const cabinet = instance(key, () => {
           if (item.kind==='straight') return makeStraightWardrobe(straightFor(item.model)!,this.palette,red)
-          if (item.kind==='stand') return makeTvStand(standFor(item.model)!,this.palette,red)
+          if (item.kind==='stand' || item.kind==='cabinet') return makeTvStand(cabinetFor(item)!,this.palette,red)
           return makeItem(item,this.palette,red)
         })
         cabinet.rotation.set(0, -wallAngle(wall), 0)

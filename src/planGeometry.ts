@@ -59,7 +59,7 @@ export function movableItem(item: Item, objects: Item[]): Assembly | undefined {
     const unit = support(item,objects)
     return unit && { unit, panel:item }
   }
-  if (item.kind === 'stand' || item.kind === 'straight') return {unit:item}
+  if ('model' in item) return {unit:item}
   if (item.mount !== 'floor') return
   const panel = objects.find((p): p is Panel => p.kind === 'topPanel' &&
     p.wallId === item.wallId && p.offsetMm === item.offsetMm && support(p,objects) === item)

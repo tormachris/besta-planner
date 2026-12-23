@@ -1,6 +1,6 @@
 import { straightFor } from './straightWardrobes'
 import { validCurtains } from './curtains'
-import { standFor } from './tvStands'
+import { cabinetFor } from './tvStands'
 import { isWallFixture } from './wallFixtures'
 import { radiatorLengths, radiatorHeights, RADIATOR_FLOOR } from './radiators'
 import { wardrobeFor } from './wardrobes'
@@ -21,7 +21,8 @@ const has = (parts: Article[], id: string) => parts.some(part => part.articleNum
 function validItem(item: Item): boolean {
   if (typeof item.id !== 'string' || !item.id || item.id === 'couch' || !mm(item.offsetMm) || typeof item.snap !== 'boolean') return false
   if (item.kind === 'straight') return !!straightFor(item.model)
-  if (item.kind === 'stand') return !!standFor(item.model)
+  if (item.kind === 'stand' || item.kind === 'cabinet') return !!cabinetFor(item)
+  if ('model' in item) return false
   if (item.kind === 'topPanel') return has(catalog.topPanels, item.article)
   if (item.kind !== 'unit') return false
   const frame = frameOf(item)

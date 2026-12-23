@@ -1,6 +1,6 @@
 import { memo, useId } from 'react'
 import { tvStandLayout, zigzag, type StandPart } from './tvStandLayout'
-import type { TvStand } from './tvStands'
+import type { CabinetModel } from './tvStands'
 
 function stripes(length:number, span:number, horizontal = false, pitch = 18) {
   const count = Math.round(length / pitch)
@@ -10,7 +10,7 @@ function stripes(length:number, span:number, horizontal = false, pitch = 18) {
   }).join('')
 }
 
-function Part({ part, id, model }: {part:StandPart; id:string; model:TvStand}) {
+function Part({ part, id, model }: {part:StandPart; id:string; model:CabinetModel}) {
   const { x, y, w, h, color, detail, finish } = part
   if (y >= model.h - model.legsMm && part.z + part.d < model.d / 2) return null
   const transform = `translate(${x} ${y})`
@@ -61,7 +61,7 @@ function Part({ part, id, model }: {part:StandPart; id:string; model:TvStand}) {
 }
 
 // These definitions also travel with standalone product thumbnails.
-export const TvStandFace = memo(function TvStandFace({model}: {model:TvStand}) {
+export const TvStandFace = memo(function TvStandFace({model}: {model:CabinetModel}) {
   const id = useId()
   return <g stroke="#29271f66" strokeWidth="4">
     <defs>

@@ -1,10 +1,10 @@
-import type {Article, Store} from './types'
+import type {Article, Cabinet, Stand, Store} from './types'
 
 export type Bay = {
-  width:number; type:'door'|'open'|'shelf'|'drawers'|'drawer'|'media'|'glass'|'panel'|'grille'|'mesh'|'sliding'|'triple'
+  width:number; type:'door'|'open'|'shelf'|'drawers'|'drawer'|'media'|'glass'|'panel'|'grille'|'mesh'|'sliding'|'triple'|'drawerDoor'|'bookcase'
   color?:string; fluting?:'vertical'|'horizontal'; divided?:boolean
 }
-export type TvStand = Article & {
+export type CabinetModel = Article & {
   store:Store; source:string; colorName:string; rgb:string; frontColor:string; topColor:string
   footColor:string; legsMm:number; base:'feet'|'plinth'|'frame'|'sides'|'casters'|'splayed'|'rail'|'pins'|'edge'|'sled'
   bays:Bay[]; handle:'none'|'knob'|'bar'|'tab'|'recess'; handleColor?:string
@@ -12,8 +12,14 @@ export type TvStand = Article & {
   front?:'cross'|'zigzag'|'moulded'; marble?:boolean; cableGapMm?:number; note?:string
 }
 
+export type TvStand = CabinetModel & {category:'tvStands'}
 type Model = Omit<TvStand,'verified'|'finish'|'priceDate'|'category'|'listed'|'stockUnknown'>
 const oak='#c99c68', bone='#e0d9ca', metal='#afb3b6', white='#f6f5f2', graphite='#363638'
+const maravio = {
+  store:'Butor1', colorName:'Zöld, fekete', available:true, d:365,
+  rgb:'#737f65',frontColor:'#838f73',topColor:'#859176',
+  footColor:'#232326',legsMm:135,base:'sled',handle:'none',trimMm:15,
+} as const
 const models: Model[] = [
   {
     store:'IKEA', articleNumber:'304.988.90', nameHu:'LACK', colorName:'Fehér', available:true,
@@ -124,9 +130,7 @@ const models: Model[] = [
     source:'https://www.butor1.hu/butorok-gyujtemenyei/butor-kollekcio-salmeru-f/tv-allvany-salmeru-104.html',
   },
   {
-    store:'Butor1', articleNumber:'672897', nameHu:'Maravio 101', colorName:'Zöld, fekete',available:true,
-    w:2085,h:502,d:365, priceHuf:84400, rgb:'#737f65',frontColor:'#838f73',topColor:'#859176',
-    footColor:'#232326',legsMm:135,base:'sled',handle:'none',trimMm:15,
+    ...maravio, articleNumber:'672897', nameHu:'Maravio 101', w:2085,h:502,priceHuf:84400,
     bays:[{type:'door',width:1},{type:'door',width:1},{type:'door',width:1},{type:'door',width:1}],
     source:'https://www.butor1.hu/butorok-gyujtemenyei/butor-kollekcio-maravio/tv-allvany-maravio-101.html',
   },
@@ -135,3 +139,24 @@ const models: Model[] = [
 export const tvStands:TvStand[] = models.map(m=>({...m,category:'tvStands', finish:'', listed:true, verified:true,
   priceDate:'2026-12-22', stockUnknown:m.available===undefined}))
 export const standFor = (sku:string) => tvStands.find(m=>m.articleNumber===sku)
+
+const storage = {
+  ...maravio, category:'cabinets', finish:'', listed:true, verified:true, priceDate:'2026-12-23',
+} as const
+export type StorageCabinet = CabinetModel & {category:'cabinets'}
+export const cabinets:StorageCabinet[] = [
+  {
+    ...storage, articleNumber:'672959', nameHu:'Maravio 103 komód', w:1568,h:834,priceHuf:109400,
+    bays:[{type:'drawerDoor',width:1},{type:'drawerDoor',width:1},{type:'drawerDoor',width:1}],
+    source:'https://www.butor1.hu/butorok-gyujtemenyei/butor-kollekcio-maravio/komod-maravio-103.html',
+    note:'Három fiók és három ajtó, nyomásra nyíló előlapokkal.',
+  },
+  {
+    ...storage, articleNumber:'673071', nameHu:'Maravio 105 könyvespolc', w:534,h:1800,priceHuf:68200,
+    bays:[{type:'bookcase',width:1}],
+    source:'https://www.butor1.hu/butorok-gyujtemenyei/butor-kollekcio-maravio/koenyvespolc-maravio-105.html',
+    note:'Három nyitott polcrekesz és két nyomásra nyíló ajtó.',
+  },
+]
+export const cabinetFor = (item:Stand|Cabinet) => item.kind==='stand' ? standFor(item.model) :
+  cabinets.find(m=>m.articleNumber===item.model)

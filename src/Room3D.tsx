@@ -1,13 +1,15 @@
 import { useEffect, useImperativeHandle, useRef, type Ref } from 'react'
 import * as THREE from 'three'
+import { surfaceRuler } from './ruler3d'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { RoomModel } from './roomModel3d'
 import { wallAngle } from './shell3d'
-import { applyWalkPose, destinationMark, floorPicker, walkInput, zoomFov } from './walkCamera'
+import { applyWalkPose, destinationMark, floorPicker, standingMark, walkInput, zoomFov } from './walkCamera'
 import type { Project, WalkBridge, Wall } from './types'
 
-export type CameraControls = { zoomBy: (factor: number) => void; reset: () => void }
+type RulerCamera = ReturnType<typeof surfaceRuler> & { redraw?: () => void }
+export type CameraControls = { ruler: () => RulerCamera | undefined; zoomBy: (factor: number) => void; reset: () => void }
 type View = {
   project: Project
   walls: Wall[]
@@ -97,7 +99,7 @@ function mount(host: HTMLDivElement) {
   host.appendChild(canvas)
   const renderer = new THREE.WebGLRenderer({ canvas, context, antialias: true, alpha: true })
   const pixelRatio=Math.min(window.devicePixelRatio,2)
-  renderer.setPixelRatio(pixelRatio)
+  canvas.style.width = canvas.style.height = '100%'
   renderer.toneMapping = THREE.NeutralToneMapping
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = THREE.PCFShadowMap
@@ -115,7 +117,8 @@ function mount(host: HTMLDivElement) {
   controls.maxPolarAngle = Math.PI * .49
   controls.zoomToCursor = true
   const mark = destinationMark()
-  scene.add(mark)
+  const standing = standingMark()
+  scene.add(mark,standing)
   const pick = floorPicker(visitor, model.blockers)
   let visible = false
   let walk: WalkBridge | undefined
@@ -126,35 +129,40 @@ function mount(host: HTMLDivElement) {
   let moved = false
   let frame = 0
   let width = 0, height = 0
+  let resizePending = false
+  let pendingRestore=0, lastMotion=-Infinity
   let display: Project['display'] | undefined
   let orbitDrawn = false
+  let measurement: RulerCamera | undefined
 
   const render = () => {
     frame = 0
-    if (!visible) return
+    if (!visible || !width || !height) return
+    // Resizing clears WebGL's drawing buffer. Always redraw in the same
+    // callback so a camera gesture cannot present a transparent frame.
+    const ratio = pendingRestore ? Math.min(pixelRatio,.9) : pixelRatio
+    if (resizePending || renderer.getPixelRatio() !== ratio) {
+      renderer.setDrawingBufferSize(width,height,ratio)
+      resizePending = false
+    }
     for (const { cutaway, inside } of model.panels) cutaway(!!walk || inside.distanceToPoint(camera.position) > 0)
     renderer.render(scene, walk ? visitor : camera)
+    measurement?.redraw?.()
     orbitDrawn = !walk
   }
   const schedule = () => {
     orbitDrawn = false
     if (visible && !frame) frame = requestAnimationFrame(render)
   }
-  let pendingRestore=0, lastMotion=-Infinity
   function restoreResolution() {
     clearTimeout(pendingRestore)
     pendingRestore=0
     lastMotion=-Infinity
-    if (renderer.getPixelRatio()!==pixelRatio) {
-      renderer.setPixelRatio(pixelRatio)
-      orbitDrawn=false
-      schedule()
-    }
+    if (renderer.getPixelRatio()!==pixelRatio) schedule()
   }
   function motion() {
     const now=performance.now()
     if (visible && (pendingRestore || now-lastMotion<100)) {
-      if (!pendingRestore) renderer.setPixelRatio(Math.min(pixelRatio,.9))
       clearTimeout(pendingRestore)
       pendingRestore=window.setTimeout(restoreResolution,180)
     }
@@ -166,7 +174,10 @@ function mount(host: HTMLDivElement) {
 
   const updatePose = () => {
     if (!walk) return
-    applyWalkPose(visitor, walk.getPose())
+    const pose = walk.getPose()
+    applyWalkPose(visitor, pose)
+    standing.position.set(pose.x, 0, pose.y)
+    standing.visible = true
     mark.visible = false
     motion()
   }
@@ -185,6 +196,7 @@ function mount(host: HTMLDivElement) {
       detach = unsubscribe = undefined
     }
     walk = next
+    standing.visible = false
     // Keep fine joints at grazing angles in the shadow colour of the room.
     scene.background = walk ? backing : null
     if (walk) {
@@ -207,7 +219,7 @@ function mount(host: HTMLDivElement) {
     if (width !== host.clientWidth || height !== host.clientHeight) {
       width = host.clientWidth
       height = host.clientHeight
-      renderer.setSize(width, height)
+      resizePending = true
       visitor.aspect = camera.aspect = width / height
       visitor.updateProjectionMatrix()
       camera.updateProjectionMatrix()
@@ -267,6 +279,9 @@ function mount(host: HTMLDivElement) {
       if (!wasVisible || changedMode || face || edited) resize(!reuse)
       else schedule()
     },
+    ruler() {
+      return measurement ??= surfaceRuler(scene, () => walk ? visitor : camera)
+    },
     zoomBy(factor: number) {
       if (walk) {
         walk.stop()
@@ -307,6 +322,7 @@ export default function Room3D(view: View) {
   const host = useRef<HTMLDivElement>(null)
   const viewport = useRef<ReturnType<typeof mount>>(null)
   useImperativeHandle(view.controlsRef, () => ({
+    ruler: () => viewport.current?.ruler(),
     zoomBy: factor => viewport.current?.zoomBy(factor),
     reset: () => viewport.current?.reset(),
   }), [])

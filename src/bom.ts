@@ -11,7 +11,8 @@ export const categories: Record<string, string> = {
   frames: 'Vázak és TV-állványok', fronts: 'Ajtók és fiókelőlapok', shelves: 'Polclapok',
   topPanels: 'Felső panelek', drawerBoxes: 'Fiókvázak', runners: 'Fióksínek',
   hinges: 'Ajtópántok', handles: 'Fogantyúk', legs: 'Lábak', rails: 'Falisínek',
-  straightWardrobes: 'Egyenes gardróbok', wardrobes: 'Sarokszekrények', tvStands:'TV-állványok', rugs: 'Szőnyegek', beanbags: 'Babzsákfotelek', lamps: 'Lámpák', plants: 'Műnövények',
+  cabinets: 'Komódok és könyvespolcok', straightWardrobes: 'Egyenes gardróbok', wardrobes: 'Sarokszekrények', tvStands:'TV-állványok',
+  rugs: 'Szőnyegek', beanbags: 'Babzsákfotelek', lamps: 'Lámpák', plants: 'Műnövények',
 }
 export type Line = { part: Article; count: number; total: number }
 
@@ -19,7 +20,7 @@ export const storeOf = (p:Article)=>p.store??'IKEA'
 export const colorOf = (p:Article)=>p.colorName??finish(p.finish).nameHu
 function partsOf(item: Item, add: (part: Article, amount?: number) => void) {
   const { rules } = catalog
-  if (item.kind === 'stand' || item.kind === 'straight') {
+  if ('model' in item) {
     add(itemArticle(item))
     return
   }

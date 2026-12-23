@@ -2,8 +2,8 @@ import { wallPlacement } from './geometry'
 import type { StraightWardrobeModel } from './straightWardrobes'
 import { frameOf } from './catalog'
 import { dimensions, placement } from './model'
-import type { Item, Project, Stand, StraightWardrobe, Unit, Wall } from './types'
-import type { TvStand } from './tvStands'
+import type { Cabinet, Item, Project, Stand, StraightWardrobe, Unit, Wall } from './types'
+import type { StorageCabinet, TvStand } from './tvStands'
 import { fitCorner, placedWardrobes, wardrobeFor, wardrobeSpans, type Corner } from './wardrobes'
 
 // Only offer to replace a continuous run of tall BESTÅ columns, including
@@ -40,9 +40,10 @@ export function wardrobeRow(project: Project, corner: Corner) {
 export function straightPlacement(project:Project,walls:Wall[],wall:Wall,id:string,current?:Item) {
   const middle=current && current.offsetMm+Math.floor(dimensions(current,project.objects).w/2)
   const place=current ? undefined : wallPlacement(project,wall,walls)
-  return (model:StraightWardrobeModel):StraightWardrobe => {
+  return (model:StraightWardrobeModel|StorageCabinet):StraightWardrobe|Cabinet => {
     const offsetMm=middle===undefined ? Math.round(place!(model)-model.w/2) : middle-Math.floor(model.w/2)
-    return {kind:'straight',id,wallId:wall.id,model:model.articleNumber,offsetMm,snap:current?.snap ?? true}
+    const kind = model.category==='cabinets' ? 'cabinet' : 'straight'
+    return {kind,id,wallId:wall.id,model:model.articleNumber,offsetMm,snap:current?.snap ?? true}
   }
 }
 

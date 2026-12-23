@@ -21,6 +21,7 @@ Az **Alaprajz → Berendezés** alatt válassz tárgyat. A padlón álló tárgy
 - A **Sarokszekrény** gomb az alaprajzon és a falnézetben is elérhető. Az **L alakú szekrénysor** lapon válaszd ki a sarkot. A kártyák mutatják a két szár hosszát, a magasságot, az ajtóig maradó helyet és az esetleges ütközést. A **Sarokelemek** lapon találod a rövidebb változatokat.
 - Ha a sarokból összefüggő, magas BESTÅ sor indul, a csere jelölőnégyzetével megnézheted, mi fér el a helyén. A **Szekrénysor cseréje** gomb csak a jelzett elemeket cseréli le. Felső panel vagy a sorra helyezett tárgy esetén előbb helyezd át vagy távolítsd el azokat. Az L alakú szekrényt egyben szerkesztheted bármelyik érintett falon. Az anyaglista a megvásárolható részeket cikkszámonként összesíti. Az IKEA fogantyúi külön kaphatók.
 - A **TV-állvány** gombbal az IKEA, az XXXLutz, a mömax és a Butor1 kész bútorai közül választhatsz. A falnézetben a **TV-állvány → Kész TV-állványok** gomb nyitja meg a választékot. Ha a kiválasztott falon van tévé, az állvány alá igazodik. A **TV-állvány cseréje** megtartja az állvány középvonalát és a rá helyezett tárgyakat. Felső panel nélküli BESTÅ TV-állványt is lecserélhetsz. A RÅDMANSÖ felső lapja mögött kábelrés van, a Belviro I hátlapján nincs gyári kábelnyílás.
+- A **Tárolók** gombbal helyezheted el a Butor1 Maravio 103 komódját és a Maravio 105 könyvespolcot. Az alaprajzon a **Berendezés**, falnézetben a **Vázak** alatt találod őket. Az anyaglistán a **Komódok és könyvespolcok** csoportban jelennek meg.
 - **Radiátor**. Az alaprajzon a **Berendezés** alatt, a falnézetben a **TV a falra** mellett adhatod hozzá az aktív falhoz. Ha van szabad hely egy ablak alatt, a tervező oda igazítja. A **Fal** mezővel átteheted másik falra. A radiátort mindkét nézetben húzhatod a fal mentén, falnézetben a padlótól mért magasságát is állíthatod. A pontos helyet balról vagy jobbról adhatod meg.
 - A melegvizes lapradiátor alapmérete 100 × 60 cm. A [Purmo Compact C22 magyar mérettáblázata](https://www.purmo.com/docs/PURMO_FHK_TDPL_2026_web.pdf#page=12) alapján 16 hossz (40–300 cm) és 6 magasság (30–90 cm) választható. A [méretrajz](https://www.purmo.com/docs/PURMO_FHK_TDPL_2026_web.pdf#page=9) alapján a 10,2 cm mély test a konzolokkal együtt 13,3 cm-re nyúlik ki a faltól. A padlótól legalább 10 cm marad. A terv a radiátort az ütközéseknél figyelembe veszi, az anyaglistából kihagyja. A csővezetékek és a külső szelepek helyigényét külön ellenőrizd.
 - A **Klíma** gombbal az alaprajzon a **Berendezés** alatt vagy a falnézetben helyezheted el a [Mitsubishi Electric MSZ-AY35VGKP](https://mitsubishi-klima.hu/product_images/4927/msz-ay-vgkp-kompakt-oldalfali-belteri-termek-ismerteto.pdf#page=4) beltéri egységet. A készülék 79,8 cm széles, 29,9 cm magas és 24,5 cm mély. A tervező kezdetben 15 cm helyet hagy fölötte. A falat és a helyzetet később is módosíthatod. A magasságot a padlótól az alsó élig vagy a mennyezettől a felső élig adhatod meg. A klíma része a mentett és megosztott tervnek, az anyaglistán nem szerepel.
@@ -107,12 +108,19 @@ Az **Alkalmaz** gomb akkor használható, ha a megadott adatokból zárt, önmag
 - **Fix élhossz** módban a sokszög csúcsait a megadott élhosszak megtartásával mozgathatod. A háromszög és a téglalap ilyenkor merev.
 - **Rögzített** módban csak számokkal alakíthatod át a területet. A méretekből létrehozott területek így indulnak. Az egész alakzatot mindhárom módban húzhatod és forgathatod.
 
+## Távolságmérés
+
+A fejlécben válaszd a vonalzó ikont, majd koppints a kezdőpontra és a végpontra. A kék vonal hosszát centiméterben látod. Egy újabb koppintással új mérést kezdhetsz. Az **Esc** billentyűvel vagy az **X** gombbal fejezheted be a mérést. A jelölések ideiglenesek, a mentett tervbe és a megosztott hivatkozásba sem kerülnek bele.
+
+- Az **Alaprajz** és a **Falnézet** síkjában a pontok a közeli sarkokhoz és élekhez igazodnak. A mágnes ikonnal kikapcsolhatod az illesztést.
+- **3D** és **Bejárás** nézetben a két megérintett felületi pont közötti egyenes távolságot látod, a magasságkülönbséggel együtt. A két koppintás között húzással nézőpontot válthatsz. A padlóra koppintás mérés közben nem indít sétát.
+
 ## Bejárás
 
 A **Bejárás** nézetben koppints egy szabad helyre az alaprajzon. A szoba közepe felé nézel, vagy húzással magad választhatod meg az irányt. A kezdő szemmagasság 185 cm. Az oldalsávon választhatsz másik magasságot, vagy beírhatsz egyedi értéket.
 
 - Húzással nézz körül, két ujjal vagy az egérgörgővel nagyíts. A **Nézet alaphelyzetbe** visszaállítja a vízszintes tekintetet és az eredeti látószöget.
-- Koppints a látható padlóra a sétához. A tervező 20 cm sugarú helyet és a szemmagasság felett 10 cm szabad teret keres. A falakat, a kiugrásokat és az útban lévő bútorokat nem lehet átlépni.
+- Koppints a látható padlóra a sétához. Ha lefelé nézel, kék kör jelzi a helyedet a padlón. A tervező 20 cm sugarú helyet és a szemmagasság felett 10 cm szabad teret keres. A falakat, a kiugrásokat és az útban lévő bútorokat nem lehet átlépni.
 - A kis térképen a kék jel mutatja a helyedet és a látóirányt. A térképre koppintva olyan szabad helyre is átugorhatsz, ahová nem vezet járható út. A térképet kinagyíthatod vagy elrejtheted.
 - A színes területek felirat nélkül jelennek meg. A színezést, a nyitási íveket és az ütközések kiemelését külön kapcsolhatod. A **3D** és a **Bejárás** nézethez WebGL 2 szükséges.
 

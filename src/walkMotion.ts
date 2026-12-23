@@ -46,9 +46,12 @@ export function walkMotion(initial: WalkPose, space: WalkSpace, save: (p: WalkPo
       next.yawDeg = normalise(next.yawDeg)
       next.pitchDeg = Math.min(89,Math.max(-89,next.pitchDeg))
       next.fovDeg = Math.min(100,Math.max(30,next.fovDeg))
-      pose = next
-      dirty = true
-      for (const fn of listeners) fn()
+      if (next.x !== pose.x || next.y !== pose.y || next.eyeMm !== pose.eyeMm ||
+          next.yawDeg !== pose.yawDeg || next.pitchDeg !== pose.pitchDeg || next.fovDeg !== pose.fovDeg) {
+        pose = next
+        dirty = true
+        for (const fn of listeners) fn()
+      }
     }
     if (final) flush()
   }

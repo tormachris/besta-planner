@@ -1,6 +1,6 @@
 .furnish-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px }
 .furnish-grid button,.add-object { border: 1px solid var(--border); min-height: 46px; gap: 7px; padding: 0 8px; font-size: 13px; justify-content: flex-start }
-.furnish-grid .plant-choice { grid-column: 1 / -1 }
+.furnish-grid > :last-child:nth-child(odd) { grid-column: 1 / -1 }
 .furnish-grid svg,.contents summary svg { color: var(--blue); width: 18px }
 .furnish-grid [aria-expanded=true],.shop-search [aria-expanded=true] { border-color: var(--blue); color: var(--blue); background: #eff3ff }
 .add-object small { color: var(--muted); margin-left: auto }

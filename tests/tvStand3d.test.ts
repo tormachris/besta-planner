@@ -6,7 +6,7 @@ import { Materials } from '../src/materials3d'
 import { TvStandFace } from '../src/TvStandFace'
 import { makeTvStand } from '../src/tvStand3d'
 import { tvStandLayout } from '../src/tvStandLayout'
-import { tvStands } from '../src/tvStands'
+import { cabinets, tvStands } from '../src/tvStands'
 
 class Palette extends Materials {
   override solid(rgb:string, texture = '', gloss = .1) {
@@ -15,12 +15,12 @@ class Palette extends Materials {
 }
 const palette = new Palette()
 
-describe.each(tvStands)('$nameHu TV stand', model => {
+describe.each([...tvStands,...cabinets])('$nameHu', model => {
   const group = makeTvStand(model, palette, false)
   const { w, h, d } = model
   const parts = tvStandLayout(model)
 
-  it('rests on the floor and supports a TV at the catalogue height', () => {
+  it('rests on the floor with a solid top at the catalogue height', () => {
     const box = new THREE.Box3().setFromObject(group, true)
     expect(box.min.length()).toBeCloseTo(0)
     expect(box.max.distanceTo(new THREE.Vector3(w, h, d))).toBeCloseTo(0)
@@ -49,6 +49,25 @@ describe.each(tvStands)('$nameHu TV stand', model => {
     const surfaces = warning.children as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>[]
     expect(surfaces.every(s => s.material.color.r > s.material.color.g * 2)).toBe(true)
   })
+})
+
+it('models the three drawer and door pairs and the partly open shelves on the two Maravio cabinets', () => {
+  const sideboard = cabinets.find(m=>m.articleNumber==='672959')!
+  const bookcase = cabinets.find(m=>m.articleNumber==='673071')!
+  const fronts = tvStandLayout(sideboard).filter(p=>p.detail==='front')
+  expect(fronts.filter(p=>p.h<200)).toHaveLength(3)
+  expect(fronts.filter(p=>p.h>450)).toHaveLength(3)
+  const group = makeTvStand(bookcase,palette,false)
+  function depthAt(x:number,y:number) {
+    const ray = new THREE.Raycaster(new THREE.Vector3(x, bookcase.h-y, 400), new THREE.Vector3(0,0,-1))
+    return ray.intersectObject(group)[0].point.z
+  }
+  for (const y of [100,440,790]) {
+    expect(depthAt(100,y)).toBeCloseTo(6)
+    expect(depthAt(400,y)).toBeCloseTo(365)
+  }
+  for (const y of [335,657,980]) expect(depthAt(100,y)).toBeCloseTo(321)
+  expect(depthAt(100,1200)).toBeCloseTo(365)
 })
 
 it.each(tvStands.filter(m => m.bays.some(b => b.type === 'open')))('keeps $nameHu open to the wall', model => {

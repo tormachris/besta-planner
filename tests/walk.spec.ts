@@ -34,6 +34,8 @@ test('placement, look around, zoom, eye height, map relocation and saved viewpoi
   const before = (await project(page)).walk!
   expect(before.eyeMm).toBe(1850)
   expect(Math.abs(before.x-2000)).toBeLessThan(25)
+  const marker = page.locator('[data-walk-person]')
+  const heading = marker.locator('g').first()
   const box = (await canvas.boundingBox())!
   await page.mouse.move(box.x+box.width*.7,box.y+box.height*.5)
   await page.mouse.down()
@@ -42,9 +44,14 @@ test('placement, look around, zoom, eye height, map relocation and saved viewpoi
   const turned = (await project(page)).walk!
   expect(turned.pitchDeg).toBeLessThan(0)
   expect(turned.yawDeg).not.toBe(before.yawDeg)
+  await expect(heading).toHaveAttribute('transform',`rotate(${turned.yawDeg})`)
+  const cone = heading.locator('path').first()
+  const initialCone = await cone.getAttribute('d')
   await button(page,'Nagyítás').tap()
   expect((await project(page)).walk!.fovDeg).toBeLessThan(turned.fovDeg)
+  await expect(cone).not.toHaveAttribute('d',initialCone!)
   await button(page,'Nézet alaphelyzetbe').tap()
+  await expect(cone).toHaveAttribute('d',initialCone!)
   expect((await project(page)).walk).toMatchObject({ pitchDeg:0, fovDeg:68 })
   const height = page.getByLabel('Szemmagasság',{ exact:true })
   await height.fill('162,5')
@@ -61,6 +68,7 @@ test('placement, look around, zoom, eye height, map relocation and saved viewpoi
   const moved = (await project(page)).walk!
   expect(Math.abs(moved.x-3500)).toBeLessThan(25)
   expect(moved.yawDeg).toBe(turned.yawDeg)
+  expect(await marker.getAttribute('transform')).toContain(`translate(${moved.x} ${moved.y})`)
   await button(page,'Térkép elrejtése').tap()
   await expect(page.locator('[data-walk-map]')).toHaveCount(0)
   await button(page,'Térkép megjelenítése').tap()
@@ -88,8 +96,25 @@ test('drag to aim, tap the floor to walk, and relocate after the sofa returns', 
   const pose = (await project(page)).walk!
   expect(Math.min(pose.yawDeg,360-pose.yawDeg)).toBeLessThan(1)
   const box = (await canvas.boundingBox())!
+  // A walk fills the entire canvas. Resizing the drawing buffer between
+  // frames would briefly expose the page background through cleared pixels.
+  const trace = await canvas.evaluateHandle((canvas:HTMLCanvasElement) => {
+    const gl = canvas.getContext('webgl2')!
+    const rgba = new Uint8Array(4)
+    const blank: number[] = []
+    const observer = new MutationObserver(() => {
+      gl.readPixels(2,2,1,1,gl.RGBA,gl.UNSIGNED_BYTE,rgba)
+      if (!rgba[3]) blank.push(canvas.width)
+    })
+    observer.observe(canvas,{ attributes:true, attributeFilter:['width','height'] })
+    return { blank, observer }
+  })
   await page.touchscreen.tap(box.x+box.width*.5,box.y+box.height*.91)
   await expect.poll(async () => (await project(page)).walk!.x,{ timeout:10000 }).toBeGreaterThan(3300)
+  await expect.poll(() => canvas.evaluate((el:HTMLCanvasElement) =>
+    el.width === Math.floor(el.clientWidth*Math.min(devicePixelRatio,2)))).toBe(true)
+  expect(await trace.evaluate(({blank,observer}) => { observer.disconnect(); return blank })).toEqual([])
+  await trace.dispose()
   const after = (await project(page)).walk!
   expect(after.yawDeg).toBe(pose.yawDeg)
   const { couch } = await project(page)

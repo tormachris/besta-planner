@@ -280,6 +280,7 @@ export function makeFloor(project: Project, walls: Wall[], palette = new Materia
 
   const floor = new THREE.Group()
   const areas = new THREE.Group()
+  areas.userData.ignoreMeasurement = true
   const regions = project.room.areas?.filter(a => !kitchens.has(a.id)) ?? []
   // Give coincident surfaces a millimetre of separation. Without this, a
   // grazing camera shows fragments of the textile underneath an oval rug.
@@ -335,6 +336,7 @@ export function makeFloor(project: Project, walls: Wall[], palette = new Materia
     if (surface.tint) areas.add(surface.tint)
   }
   const swings = new THREE.Group()
+  swings.userData.ignoreMeasurement = true
   for (const door of project.room.openings ?? []) {
     if (door.kind !== 'door') continue
     const wall = walls.find(w => w.id === door.wallId)
@@ -389,6 +391,7 @@ export function makeFloor(project: Project, walls: Wall[], palette = new Materia
     new THREE.MeshBasicMaterial({ map: footprintShadow, transparent: true, opacity: .25, depthWrite: false }),
   )
   shadow.rotation.x = -Math.PI / 2
+  shadow.userData.ignoreMeasurement = true
   shadow.position.set(x + width / 2, -slab - 3, y + depth / 2)
   floor.add(shadow)
   return {
