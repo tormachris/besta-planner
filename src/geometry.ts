@@ -170,6 +170,29 @@ export function snapItem(item: Item, objects: Item[], thresholdMm: number, heigh
   return best
 }
 
+// Ease into an aligned joint instead of jumping by up to 12 screen pixels
+// at its boundary. Short drags can still leave the original joint.
+export function dragItem(original: Item, objects: Item[], dx: number, dy: number, mmPerPixel: number, fixed: WallSpan[]) {
+  const moving = { ...original, offsetMm: Math.round(original.offsetMm + dx) }
+  if (moving.kind === 'unit' && moving.mount === 'wall') moving.bottomMm = Math.max(0, Math.round(moving.bottomMm - dy))
+  if (!moving.snap) return moving
+  const range = (delta: number) => Math.min(12 * mmPerPixel, Math.max(3 * mmPerPixel, Math.abs(delta) / 2))
+  const horizontal = range(dx), vertical = range(dy)
+  const joint = snapItem(moving, objects, horizontal, vertical, fixed)
+  if (joint === moving) return moving
+  function attract(raw: number, target: number, reach: number) {
+    const distance = Math.abs(raw-target)
+    const lock = Math.min(3 * mmPerPixel, reach/2)
+    if (distance <= lock) return target
+    return Math.round(target + Math.sign(raw-target) * (distance-lock) * reach / (reach-lock))
+  }
+  if (moving.offsetMm !== original.offsetMm) moving.offsetMm = attract(moving.offsetMm, joint.offsetMm, horizontal)
+  if (moving.kind === 'unit' && joint.kind === 'unit' && original.kind === 'unit' && moving.bottomMm !== original.bottomMm) {
+    moving.bottomMm = attract(moving.bottomMm, joint.bottomMm, vertical)
+  }
+  return moving
+}
+
 type Box = { id: string; base: Point[]; bottom: number; top: number }
 
 function couchBoxes(couch: Couch): Box[] {

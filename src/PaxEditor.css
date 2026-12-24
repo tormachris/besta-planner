@@ -1,0 +1,22 @@
+.pax-fit { display:flex; align-items:center; gap:18px }
+.pax-fit svg[viewBox]:not(.lucide) { width:92px; height:88px; padding:4px; background:var(--soft); border-radius:10px }
+.pax-fit > div { display:grid; gap:5px; min-width:0 }
+.pax-fit .field { min-width:0; width:min(190px,100%) }
+.shop .pax-fit select { padding-right:32px }
+.pax-sum .secondary { min-height:36px; font-size:12px; padding:0 10px }
+.pax-sum { margin-left:auto; text-align:right; font-size:17px }
+.pax-sum small { font-size:12px }
+.pax-count,.pax-entry { display:flex; gap:7px; align-items:center; justify-content:space-between }
+.pax-entry + .pax-entry { border-top:1px solid var(--border) }
+.pax-count button { min-width:40px }
+.pax-shop .products { grid-template-columns:repeat(auto-fill,minmax(min(100%,273px),1fr)); align-content:start }
+.pax-shop .products article { grid-template-rows:auto auto 1fr auto }
+.pax-shop .catalog-search .field { max-width:225px }
+.stand .secondary[aria-pressed=true] { color:var(--blue); background:#eaf0ff }
+@media (max-width:620px) {
+  .pax-fit { gap:8px }
+  .pax-fit svg[viewBox]:not(.lucide) { width:42px; height:66px }
+  .pax-sum { font-size:13px }
+  .pax-fit strong { font-size:12px }
+  .pax-shop h2 { font-size:16px }
+}

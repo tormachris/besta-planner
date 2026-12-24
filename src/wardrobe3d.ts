@@ -1,4 +1,5 @@
 import { Piece } from './furniture3d'
+import { openCorner } from './openCorner'
 import { collisionRed, type Materials } from './materials3d'
 import { wardrobeDoors, type Wardrobe } from './wardrobes'
 
@@ -20,7 +21,7 @@ function mirror(palette: Materials) {
 export function makeWardrobe(model: Wardrobe, palette: Materials, red: boolean) {
   const { leftMm, rightMm, leftDepth, rightDepth, h, style } = model
   const piece = new Piece()
-  const grain = style === 'panel' ? '' : 'wood'
+  const grain = style === 'panel' || (style==='open'&&!model.colorName.startsWith('Fehérre pácolt')) ? '' : 'wood'
   const frame = palette.solid(red ? collisionRed : model.rgb, grain)
   const front = palette.solid(red ? collisionRed : model.frontColor, grain)
   let glass: ReturnType<typeof mirror> | undefined
@@ -30,6 +31,19 @@ export function makeWardrobe(model: Wardrobe, palette: Materials, red: boolean) 
   const plinth = 64, height = h - plinth - 2
   const drawerHeight = 188
   const door = style === 'panel' || style === 'oakPanel' ? 19 : 18
+
+  if(style==='open') {
+    const oak=palette.solid(red?collisionRed:'#c69b66','wood')
+    piece.box(frame,[0,0,0],[leftDepth,h,rightDepth])
+    for(const left of [false,true]) {
+      const xyz=(u:number,y:number,z:number):XYZ=>left?[z,y,u]:[u,y,z]
+      for(const {x,y,z,w,h,d,finish} of openCorner(model,left)){
+        if(finish==='rod') piece.rod(fittings,xyz(x,y+12,z+12),xyz(x+w,y+12,z+12),12,12,12)
+        else piece.box(finish==='oak'?oak:frame,xyz(x,y,z),xyz(w,h,d))
+      }
+    }
+    return piece.assemble()
+  }
 
   function run(left: boolean, start: number, end: number, depth: number) {
     const xyz = (u: number, y: number, d: number): XYZ => left ? [d, y, u] : [u, y, d]

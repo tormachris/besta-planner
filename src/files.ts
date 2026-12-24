@@ -1,3 +1,4 @@
+import { loadPax, pax } from './pax'
 import { straightFor } from './straightWardrobes'
 import { validCurtains } from './curtains'
 import { cabinetFor } from './tvStands'
@@ -20,7 +21,13 @@ const has = (parts: Article[], id: string) => parts.some(part => part.articleNum
 
 function validItem(item: Item): boolean {
   if (typeof item.id !== 'string' || !item.id || item.id === 'couch' || !mm(item.offsetMm) || typeof item.snap !== 'boolean') return false
-  if (item.kind === 'straight') return !!straightFor(item.model)
+  if (item.kind === 'straight') {
+    const model=straightFor(item.model)
+    if (!model) return false
+    if (item.fittings===undefined && item.showInterior===undefined) return true
+    return !!pax?.validFittings(model,item)
+  }
+  if ('fittings' in item || 'showInterior' in item) return false
   if (item.kind === 'stand' || item.kind === 'cabinet') return !!cabinetFor(item)
   if ('model' in item) return false
   if (item.kind === 'topPanel') return has(catalog.topPanels, item.article)
@@ -152,8 +159,16 @@ export function parseProject(text: string): Project | null {
   }
 }
 
+// Keep existing plans synchronous. The first plan with a new PAX article
+// waits for the local catalogue before it can replace the current project.
+export function readProject(text:string) {
+  const project=parseProject(text)
+  if (project || pax || !text.includes('"model"')) return project
+  return loadPax().then(()=>parseProject(text))
+}
+
 export function restore() {
-  try { return parseProject(localStorage.getItem(key) ?? '') } catch { return null }
+  try { return readProject(localStorage.getItem(key) ?? '') } catch { return null }
 }
 export function save(p: Project) {
   try {

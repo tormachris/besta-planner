@@ -1,5 +1,5 @@
 import { makeStraightWardrobe } from './straightWardrobe3d'
-import { straightFor } from './straightWardrobes'
+import { straightModel } from './straightWardrobes'
 import { cabinetFor } from './tvStands'
 import { makeTvStand } from './tvStand3d'
 import { placedWardrobes } from './wardrobes'
@@ -187,10 +187,11 @@ export class RoomModel {
         const wall = walls.find(w => w.id === item.wallId)
         if (!wall) continue
         const red = hits.has(item.id)
-        const key = 'model' in item ? item.kind+'-'+item.model+'-'+red : item.kind === 'topPanel' ? JSON.stringify([item.article, red]) :
+        const key = item.kind==='straight' ? JSON.stringify([item.model,item.fittings,item.showInterior,red]) :
+          'model' in item ? item.kind+'-'+item.model+'-'+red : item.kind === 'topPanel' ? JSON.stringify([item.article, red]) :
           JSON.stringify([item.frame, item.legs, item.mount, item.columns, item.handle, red])
         const cabinet = instance(key, () => {
-          if (item.kind==='straight') return makeStraightWardrobe(straightFor(item.model)!,this.palette,red)
+          if (item.kind==='straight') return makeStraightWardrobe(straightModel(item),this.palette,red)
           if (item.kind==='stand' || item.kind==='cabinet') return makeTvStand(cabinetFor(item)!,this.palette,red)
           return makeItem(item,this.palette,red)
         })

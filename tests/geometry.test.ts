@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { catalog } from '../src/catalog'
 import {
-  collisions, cornerKey, couchFootprints, footprint, snapItem, solveRoom, wallId,
+  collisions, cornerKey, couchFootprints, dragItem, footprint, snapItem, solveRoom, wallId,
 } from '../src/geometry'
 import { makeUnit } from '../src/model'
 import type { Couch, Item, Panel, Project, Room, Unit } from '../src/types'
@@ -160,6 +160,23 @@ describe('3D collision in plan coordinates', () => {
 })
 
 describe('edge snapping', () => {
+  it('eases a dragged cabinet into a joint independently on each axis at different zoom levels', () => {
+    const neighbour = unit('fixed', 1200, { mount:'wall', bottomMm:1200 })
+    for (const mm of [2,8,16]) {
+      const start = unit('moving', 1800, { mount:'wall', bottomMm:600 })
+      const move = (gap:number) => dragItem(start,[neighbour],0, -600 + gap*mm,mm,[])
+      expect(move(13)).toMatchObject({offsetMm:1800,bottomMm:1200-13*mm})
+      const entering = move(11) as Unit
+      expect(entering.bottomMm).toBeGreaterThan(1200-11*mm)
+      expect(entering.bottomMm).toBeLessThan(1200-9*mm)
+      expect(move(2)).toMatchObject({offsetMm:1800,bottomMm:1200})
+      expect(dragItem({...start,snap:false},[neighbour],0,-600+2*mm,mm,[]))
+        .toMatchObject({offsetMm:1800,bottomMm:1200-2*mm})
+      const near = {...start,offsetMm:1800+mm}
+      expect(dragItem(near,[neighbour],0,-150,mm,[]).offsetMm).toBe(near.offsetMm)
+    }
+  })
+
   it('aligns either side with a neighbour and only snaps nearby suspended bottoms', () => {
     const wall = unit('w', 1200, { mount: 'wall', bottomMm: 1520 })
     const moving = unit('m', 1810, { mount: 'wall', bottomMm: 780 })

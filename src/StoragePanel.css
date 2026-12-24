@@ -17,6 +17,6 @@
   .stand-filters .choices button { font-size:12px; padding:0 2px }
 }
 @media(max-width:375px) {
-  .stand-filters .choices { flex-wrap:wrap }
-  .stand-filters .choices button { flex-basis:30% }
+  .stand-filters .choices:has(button:nth-child(5)) { flex-wrap:wrap }
+  .stand-filters .choices:has(button:nth-child(5)) button { flex-basis:30% }
 }

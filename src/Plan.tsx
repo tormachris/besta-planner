@@ -1,10 +1,11 @@
-import { straightFor } from './straightWardrobes'
+import { straightModel } from './straightWardrobes'
 import { CurtainPlan } from './CurtainDrawing'
 import { cabinetFor } from './tvStands'
 import { memo, useLayoutEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { cm, finish } from './catalog'
 import { itemArticle } from './model'
 import { couchFootprints } from './geometry'
+import { useDragFrame } from './useDragFrame'
 import { protrusionPoints } from './floorGeometry'
 import { degrees as deg, heading as angle, movableItem, planItems, planObstacles, rotatedBounds, slideAssembly, slideOpening } from './planGeometry'
 import { openingFinishes, openingLayout, openingTitle } from './openings'
@@ -70,7 +71,7 @@ const PlanItem = memo(function PlanItem({ item, points, red, selected, preview }
     style={{ cursor: !preview && item.kind !== 'topPanel' && !suspended ? 'grab' : 'pointer' }}>
     <polygon points={points}
       fill={red ? '#fb4853' : item.kind==='stand' || item.kind==='cabinet' ? cabinetFor(item)!.topColor :
-        item.kind==='straight' ? straightFor(item.model)!.rgb : finish(part.finish).rgb} fillOpacity={item.kind === 'topPanel' ? .8 : 1}
+        item.kind==='straight' ? straightModel(item).rgb : finish(part.finish).rgb} fillOpacity={item.kind === 'topPanel' ? .8 : 1}
       stroke={red ? '#c61426' : selected ? '#315ce8' : '#697483'}
       strokeDasharray={suspended ? '6 3' : undefined}
       vectorEffect="non-scaling-stroke" strokeWidth={selected ? 3.5 : 1.5}/>
@@ -95,7 +96,7 @@ const PlanWardrobe = memo(function PlanWardrobe({ wardrobe, red, selected }: {
 type Props = {
   lighting: boolean; kitchens: Kitchens
   placed:PlacedDecor[]; project: Project; walls: Wall[]; selected: string | null; colliding: Set<string>
-  onSelect: (id: string | null) => void; onWall: (id: string) => void; onMove: (couch: Couch) => void
+  onSelect: (id: string | null, gesture?: 'drag') => void; onWall: (id: string) => void; onMove: (couch: Couch) => void
   onOpening: (id: string) => void; onProtrusionChange: (p: Protrusion) => void; preview: boolean
   rotation: number; aligning: boolean; onAlign: (wall: Wall) => void
   onDecor: (item:Decor) => void
@@ -108,7 +109,7 @@ export function Plan({ lighting, kitchens, placed, project, walls, colliding, se
   const ref = useRef<SVGSVGElement>(null)
   const [size, setSize] = useState({ w: 800, h: 650 })
   const world = useRef<SVGGElement>(null)
-  type Drag = { pointerId:number; start:Point; fit:ReturnType<typeof rotatedBounds>; target:Target }
+  type Drag = { pointerId:number; start:Point; matrix:DOMMatrix; fit:ReturnType<typeof rotatedBounds>; target:Target }
   type Target = { type:'couch'; rotate:boolean; original:Couch }
     | { type:'decor'; original:Decor; center:Point; rotate:boolean }
     | { type:'bump'; resize:boolean; original:Protrusion }
@@ -116,7 +117,8 @@ export function Plan({ lighting, kitchens, placed, project, walls, colliding, se
     | { type:'wardrobe'; original:{id:string} }
     | { type:'item'; original:Item; assembly:ReturnType<typeof movableItem> }
   const [drag,setDrag] = useState<Drag | null>(null)
-  const moved = useRef(false)
+  const last = useRef<Point | null>(null)
+  const frame = useDragFrame()
   useLayoutEffect(() => {
     const observer = new ResizeObserver(([entry]) => setSize({ w: entry.contentRect.width, h: entry.contentRect.height }))
     observer.observe(ref.current!)
@@ -145,7 +147,7 @@ export function Plan({ lighting, kitchens, placed, project, walls, colliding, se
   const back = s.seatDepthMm ? d - s.seatDepthMm : arm
   const returnLength = s.sideBackLengthMm ?? d
   const red = colliding.has('couch')
-  const point = (e: PointerEvent) => new DOMPoint(e.clientX,e.clientY).matrixTransform(world.current!.getScreenCTM()!.inverse())
+  const point = (e: PointerEvent,matrix:DOMMatrix) => new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix)
   function start(e: PointerEvent, target: Target) {
     if (drag || !e.isPrimary || e.button !== 0 || aligning) return
     e.stopPropagation()
@@ -155,28 +157,35 @@ export function Plan({ lighting, kitchens, placed, project, walls, colliding, se
       target={type:'decor',original:active.item,center:active,rotate:false}
     }
     ref.current!.setPointerCapture(e.pointerId)
-    setDrag({ target, start:point(e), pointerId:e.pointerId, fit:{left,top,width,height} })
-    moved.current = false
+    const matrix = world.current!.getScreenCTM()!.inverse()
+    setDrag({ target, start:point(e,matrix), matrix, pointerId:e.pointerId, fit:{left,top,width,height} })
+    last.current = null
   }
   function release(e: PointerEvent) {
-    if (!drag || e.pointerId !== drag.pointerId) return
+    if (!drag || e.pointerId !== drag.pointerId || (e.type === 'lostpointercapture' && e.target !== e.currentTarget)) return
     setDrag(null)
-    if (e.type !== 'pointerup') return
+    if (e.type !== 'pointerup') return frame.cancel()
+    move(e)
+    frame.flush()
     const { target } = drag
     if (target.type === 'opening') {
-      if (!moved.current) onOpening(target.original.id)
-    } else if (!moved.current) {
+      if (!last.current) onOpening(target.original.id)
+    } else if (!last.current) {
       onSelect(nextLayer(e.clientX,e.clientY,selected) ?? (target.type === 'couch' ? 'couch' : target.original.id))
     } else if (!narrow() && target.type !== 'item' && target.type !== 'wardrobe') {
-      onSelect(target.type === 'couch' ? 'couch' : target.original.id)
+      onSelect(target.type === 'couch' ? 'couch' : target.original.id,'drag')
     }
   }
   function move(e: PointerEvent) {
     if (!drag || drag.pointerId !== e.pointerId) return
-    const p = point(e), { start:a, target } = drag
+    const p = point(e,drag.matrix)
+    if (last.current?.x === p.x && last.current.y === p.y) return
+    if (!last.current && Math.hypot(p.x-drag.start.x,p.y-drag.start.y) < 3*px) return
+    last.current = p
+    frame.queue(() => reposition(drag,p))
+  }
+  function reposition({ start:a,target }:Drag,p:Point) {
     const dx = p.x-a.x, dy = p.y-a.y
-    if (!moved.current && Math.hypot(dx,dy) < 3*px) return
-    moved.current = true
     if (preview || target.type === 'wardrobe') return
     if (target.type === 'couch') {
       const o = target.original
@@ -205,7 +214,7 @@ export function Plan({ lighting, kitchens, placed, project, walls, colliding, se
     } else if (target.type === 'opening') {
       onOpeningMove(slideOpening(target.original,openings,distance,12*px))
     } else if (target.assembly) {
-      onSlide(slideAssembly(target.assembly,objects,distance,12*px,wardrobeSpans(wardrobes,wall.id)))
+      onSlide(slideAssembly(target.assembly,objects,distance,px,wardrobeSpans(wardrobes,wall.id)))
     }
   }
   function decoration(p:PlacedDecor) {

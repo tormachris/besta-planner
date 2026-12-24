@@ -77,3 +77,114 @@ test('a short drag can use the last few centimetres of a wall and return to the 
   await page.mouse.up()
   expect((await read(page)).objects[4].offsetMm).toBe(2400)
 })
+
+test('a two-pixel drag into snap range approaches the next joint gradually',async({page})=>{
+  await tightWall(page,'floor')
+  const target = page.locator('[data-item="cabinet-2"]')
+  const start = await position(target)
+  const box = (await target.boundingBox())!
+  const x = Math.round(box.x+box.width/2), y = Math.round(box.y+box.height/2)
+  await page.mouse.move(x,y)
+  await page.mouse.down()
+  const joint = 600*start.scale
+  await page.mouse.move(x+Math.floor(joint-13),y)
+  await expect.poll(async()=>Math.round((await position(target)).x-start.x)).toBe(Math.floor(joint-13))
+  const before = await position(target)
+  await page.mouse.move(x+Math.floor(joint-11),y)
+  await expect.poll(async()=>(await position(target)).x-before.x).toBeGreaterThan(0)
+  expect((await position(target)).x-before.x).toBeLessThan(5)
+  await page.mouse.move(x+Math.round(joint-2),y)
+  await page.mouse.up()
+  expect((await read(page)).objects[2].offsetMm).toBe(1800)
+})
+
+test('short slides on the plan break free of the starting joint and keep the sidebar closed',async({page})=>{
+  await tightWall(page,'floor')
+  await button(page,'Alaprajz').tap()
+  await button(page,'Oldalsáv bezárása').tap()
+  const target = page.locator('[data-object="cabinet-2"]')
+  await target.hover()
+  const box = (await target.boundingBox())!
+  const x = Math.round(box.x+box.width/2), y = Math.round(box.y+box.height/2)
+  await page.mouse.move(x,y)
+  await page.mouse.down()
+  await page.mouse.move(x+8,y)
+  await expect.poll(async()=>Math.round((await target.boundingBox())!.x-box.x)).toBe(8)
+  await page.mouse.up()
+  expect(Math.round((await target.boundingBox())!.x-box.x)).toBe(8)
+  await expect(page.locator('aside')).toHaveCount(0)
+})
+
+async function grab(page:Page,x:number,y:number) {
+  const drawing = page.locator('svg.drawing')
+  await drawing.evaluate(svg=>svg.addEventListener('pointerdown',event=>{
+    svg.setAttribute('data-pointer',String((event as PointerEvent).pointerId))
+  },{once:true}))
+  await page.mouse.move(x,y)
+  await page.mouse.down()
+  return {drawing,pointerId:Number(await drawing.getAttribute('data-pointer'))}
+}
+
+for (const view of ['Falnézet','Alaprajz']) {
+  test(view+' uses the last finger position even when the browser coalesces the final move',async({page})=>{
+    await tightWall(page,'floor')
+    if(view==='Alaprajz') await button(page,view).tap()
+    const target = page.locator(view==='Alaprajz'?'[data-object="cabinet-2"]':'[data-item="cabinet-2"]')
+    await target.hover()
+    const box = (await target.boundingBox())!
+    const x = Math.round(box.x+box.width/2), y = Math.round(box.y+box.height/2)
+    const start = await position(target)
+    await page.evaluate(()=>{
+      const write=Storage.prototype.setItem
+      let saves=0
+      Storage.prototype.setItem=function(key,value) {
+        if (key==='besta-planner:project') document.documentElement.dataset.saves=String(++saves)
+        write.call(this,key,value)
+      }
+    })
+    const {drawing,pointerId} = await grab(page,x,y)
+    await page.mouse.move(x+5,y)
+    await expect.poll(async()=>Math.round(view==='Falnézet' ? (await position(target)).x-start.x :
+      (await target.boundingBox())!.x-box.x)).toBe(5)
+    // The true endpoint is delivered on release instead of a separate move.
+    await drawing.dispatchEvent('pointerup',{
+      pointerId,pointerType:'touch',isPrimary:true,clientX:x+15,clientY:y,
+    })
+    await page.mouse.up()
+    await expect.poll(async()=>Math.round(((await read(page)).objects[2].offsetMm-1200)*start.scale)).toBe(15)
+    await expect(page.locator('html')).toHaveAttribute('data-saves','1')
+    await page.reload()
+    await button(page,view).tap()
+    await expect.poll(async()=>Math.round(view==='Falnézet' ? (await position(target)).x-start.x :
+      (await target.boundingBox())!.x-box.x)).toBe(15)
+  })
+}
+
+test('capture loss and cancellation stop wall drags without applying stale movement',async({page})=>{
+  await tightWall(page,'floor')
+  const target = page.locator('[data-item="cabinet-2"]')
+  const box = (await target.boundingBox())!
+  const x = Math.round(box.x+box.width/2), y = Math.round(box.y+box.height/2)
+  const start = await position(target)
+  const {drawing,pointerId} = await grab(page,x,y)
+  await page.mouse.move(x+20,y)
+  await expect.poll(async()=>Math.round((await position(target)).x-start.x)).toBe(20)
+  await drawing.evaluate((el,pointerId)=>el.releasePointerCapture(pointerId),pointerId)
+  await page.mouse.move(x+55,y)
+  await page.mouse.up()
+  expect(Math.round((await position(target)).x-start.x)).toBe(20)
+  const second = await grab(page,x+20,y)
+  await drawing.evaluate((el,{x,y,pointerId})=>{
+    const sample = {clientX:x+60,clientY:y,pointerId,pointerType:'touch',isPrimary:true,bubbles:true}
+    el.dispatchEvent(new PointerEvent('pointermove',sample))
+    el.dispatchEvent(new PointerEvent('pointercancel',sample))
+  },{x,y,pointerId:second.pointerId})
+  await page.mouse.up()
+  await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
+  expect(Math.round((await position(target)).x-start.x)).toBe(20)
+  await page.mouse.move(x+20,y)
+  await page.mouse.down()
+  await page.mouse.move(x+35,y)
+  await page.mouse.up()
+  await expect.poll(async()=>Math.round((await position(target)).x-start.x)).toBe(35)
+})

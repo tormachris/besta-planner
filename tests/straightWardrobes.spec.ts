@@ -27,10 +27,12 @@ test.beforeEach(async({page})=>{
 test('place, swap and move a single straight wardrobe in both views',async({page})=>{
   await button(page,'Gardrób').tap()
   const dialog=page.getByRole('dialog')
-  await expect(dialog.locator('article')).toHaveCount(6)
+  await expect(dialog.locator('article')).toHaveCount(9)
+  await expect(dialog.getByText(/találat/)).toContainText(/[0-9]{3,} találat/)
   await page.getByLabel('Gardrób fala').selectOption('B')
   await button(page,'IKEA').tap()
-  await expect(dialog.locator('article')).toHaveCount(3)
+  await expect(dialog.locator('article')).toHaveCount(9)
+  await expect(dialog.locator('article .swatch small').allTextContents()).resolves.toEqual(Array(9).fill('IKEA'))
   await expect(card(page,'396.073.33')).toContainText('fogantyúk külön')
   await card(page,'396.073.33').getByRole('button').tap()
   const original=(await saved(page)).objects[0]

@@ -1,4 +1,5 @@
 import { memo } from 'react'
+import { openCorner } from './openCorner'
 import { wardrobeDoors, type Wardrobe, type WardrobeDoor } from './wardrobes'
 
 const drawerHeight = 188
@@ -35,6 +36,15 @@ const Fronts = memo(function Fronts({ model, left, preview }: { model:Wardrobe; 
   const start = left ? model.rightDepth : model.leftDepth
   const width = (left ? model.leftMm : model.rightMm) - start
   const full = h - plinth - 2
+  if(model.style==='open') return <>
+    <rect x={start} width={width} height={h} fill={rgb}/>
+    {openCorner(model,left).map((part,i)=>{
+      const {x,y,w,finish}=part
+      const color=finish==='rod'?'#bcc0be':finish==='oak'?'#c69b66':finish==='back'?'#30201355':rgb
+      return <rect key={i} x={x} y={h-y-part.h} width={w} height={part.h} fill={color}
+        strokeWidth={finish==='drawer'?7:3} rx={finish==='rod'?8:0}/>
+    })}
+  </>
   const doors = wardrobeDoors(model,left)
   return <>
     <rect x={start} width={width} height={h} fill={rgb}/>

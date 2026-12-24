@@ -1,11 +1,12 @@
 import { StraightWardrobeFace } from './StraightWardrobeFace'
-import { straightFor } from './straightWardrobes'
+import { straightModel } from './straightWardrobes'
 import { CurtainFace } from './CurtainDrawing'
 import { memo, useMemo, useRef, useState, type PointerEvent } from 'react'
 import { Maximize, Minus, Plus } from 'lucide-react'
 import { article, catalog, cm, finish, frameOf, frontOf, profile } from './catalog'
 import { dimensions, itemArticle, shelfHeights } from './model'
-import { snapItem } from './geometry'
+import { dragItem } from './geometry'
+import { useDragFrame } from './useDragFrame'
 import { openingTitle, snapOpening } from './openings'
 import { OpeningFace, OpeningMaterials } from './OpeningDrawing'
 import { KitchenElevation } from './KitchenPlan'
@@ -73,9 +74,11 @@ export const Cabinet = memo(function Cabinet({ unit }: { unit: Unit }) {
       </g>
     })}
   </>
-})
+}, ({unit:a},{unit:b}) => a.frame===b.frame && a.legs===b.legs && a.handle===b.handle && a.columns===b.columns)
 
-function Materials() {
+const WallOpening = memo(OpeningFace)
+const WallKitchen = memo(KitchenElevation)
+const Materials = memo(function Materials() {
   return <defs>
     <OpeningMaterials/>
     <linearGradient id="inside" x2="0" y2="100%"><stop stopOpacity=".32"/><stop offset="1" stopOpacity=".12"/></linearGradient>
@@ -93,18 +96,13 @@ function Materials() {
     </pattern>
     <pattern id="wardrobe-grain" href="#grain" patternTransform="rotate(0)"/>
   </defs>
-}
+})
 
 type Camera = { x: number; y: number; zoom: number }
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y)
 const midpoint = (a: Point, b: Point) => ({ x: (a.x+b.x)/2, y: (a.y+b.y)/2 })
 const limit = (k: number) => Math.min(7, Math.max(.45, k))
 const origin = { zoom: 1, x: 0, y: 0 }
-
-// Keep short adjustments free of the starting edge. Longer drags retain the
-// usual 12 px reach, independently on each axis.
-const snapRange = (delta: number, mmPerPixel: number) =>
-  Math.min(12 * mmPerPixel, Math.max(3 * mmPerPixel, Math.abs(delta) / 2))
 
 type Props = {
   measuring: boolean
@@ -126,46 +124,54 @@ export function Elevation({ measuring, kitchens, placed, project, wall, walls, o
     Number(a.kind === 'topPanel') - Number(b.kind === 'topPanel'))
   const mounted = placed.filter(({item})=>item.wallId===wall.id ||
     (item.supportId && items.some(o=>o.id===item.supportId)))
-  const drag = useRef<{ decor?:Decor; item?: typeof items[number]; wardrobe?:string; start: Point; camera: Camera; distance?: number; moved?: boolean } | null>(null)
-  const point = (e: PointerEvent<SVGSVGElement>, matrix = e.currentTarget.getScreenCTM()!) =>
-    new DOMPoint(e.clientX, e.clientY).matrixTransform(matrix.inverse())
+  type Drag = { decor?:Decor; item?: typeof items[number]; wardrobe?:string; start: Point; camera: Camera; matrix: DOMMatrix; distance?: number; moved?: boolean }
+  const drag = useRef<Drag | null>(null)
+  const frame = useDragFrame()
+  const point = (e: PointerEvent<SVGSVGElement>, matrix: DOMMatrix) =>
+    new DOMPoint(e.clientX, e.clientY).matrixTransform(matrix)
   function down(e: PointerEvent<SVGSVGElement>) {
-    if (e.button !== 0) return
+    if (e.button !== 0 || pointers.size >= 2) return
+    frame.flush()
     e.currentTarget.setPointerCapture(e.pointerId)
-    pointers.set(e.pointerId, point(e))
+    const matrix = e.currentTarget.getScreenCTM()!.inverse()
+    pointers.set(e.pointerId, point(e,matrix))
     const [a,b] = pointers.values()
     if (b) {
-      drag.current = { camera, start: midpoint(a,b), distance: distance(a,b) }
+      drag.current = { camera, matrix, start: midpoint(a,b), distance: Math.max(distance(a,b),1) }
       return
     }
     const target = measuring ? null : (e.target as Element).closest<SVGGElement>('[data-item], [data-opening], [data-protrusion], [data-decor], [data-wardrobe]')
     const id = target?.dataset.item ?? target?.dataset.opening ?? target?.dataset.protrusion
     drag.current = { decor:mounted.find(p=>p.item.id===target?.dataset.decor)?.item, item: items.find(o => o.id === id),
-      wardrobe:target?.dataset.wardrobe, start: a, camera }
+      wardrobe:target?.dataset.wardrobe, start: a, camera, matrix }
   }
   function move(e: PointerEvent<SVGSVGElement>) {
     const d = drag.current
-    if (!d || !pointers.has(e.pointerId)) return
-    const matrix = e.currentTarget.getScreenCTM()!
-    const p = point(e, matrix)
+    const previous = pointers.get(e.pointerId)
+    if (!d || !previous) return
+    const p = point(e, d.matrix)
+    if (previous.x === p.x && previous.y === p.y) return
     pointers.set(e.pointerId, p)
     const [a,b] = pointers.values()
     if (b && d.distance) {
       const centre = midpoint(a,b)
       const zoom = limit(d.camera.zoom * distance(a,b) / d.distance)
-      setCamera({ zoom, x: centre.x - (d.start.x-d.camera.x)*zoom/d.camera.zoom,
-        y: centre.y - (d.start.y-d.camera.y)*zoom/d.camera.zoom })
+      frame.queue(() => setCamera({ zoom, x: centre.x - (d.start.x-d.camera.x)*zoom/d.camera.zoom,
+        y: centre.y - (d.start.y-d.camera.y)*zoom/d.camera.zoom }))
       return
     }
-    const mm = 1 / (matrix.a * camera.zoom)
     if (!d.moved) {
-      if (distance(p, d.start) * matrix.a < 3) return
+      if (distance(p, d.start) < 3 * d.matrix.a) return
       d.moved = true
       // Bring the moving item to the front without resizing the wall.
       const target = d.decor ?? d.item
       if (!preview && target) onSelect(target.id, 'drag')
     }
-    const dx = (p.x-d.start.x) / camera.zoom, dy = (p.y-d.start.y) / camera.zoom
+    frame.queue(() => reposition(d,p))
+  }
+  function reposition(d:Drag,p:Point) {
+    const mm = d.matrix.a / d.camera.zoom
+    const dx = (p.x-d.start.x) / d.camera.zoom, dy = (p.y-d.start.y) / d.camera.zoom
     if (d.decor && !preview) {
       const delta = rotatePoint(dx,0,direction(wall))
       const next = dragDecor(d.decor,project,walls,delta.x,delta.y,mm*12)
@@ -176,25 +182,27 @@ export function Elevation({ measuring, kitchens, placed, project, wall, walls, o
       return
     }
     if (!d.item || preview) {
-      setCamera({ ...camera, x: d.camera.x + dx*camera.zoom, y: d.camera.y + dy*camera.zoom })
+      setCamera({ ...d.camera, x: d.camera.x + p.x-d.start.x, y: d.camera.y + p.y-d.start.y })
       return
     }
-    const item = { ...d.item, offsetMm: Math.round(d.item.offsetMm + dx) }
-    if (item.kind === 'window' || (item.kind === 'unit' && item.mount === 'wall')) {
-      item.bottomMm = Math.max(0, Math.round(item.bottomMm - dy))
-    }
-    if (item.kind === 'window' || item.kind === 'door') onOpeningChange(snapOpening(item, openings, mm * 12))
-    else if (item.kind === 'protrusion') {
-      const { id, wallId, offsetMm, widthMm, depthMm } = item
+    const offsetMm = Math.round(d.item.offsetMm + dx)
+    if (d.item.kind === 'window' || d.item.kind === 'door') {
+      const item = { ...d.item,offsetMm }
+      if (item.kind === 'window') item.bottomMm = Math.max(0, Math.round(item.bottomMm - dy))
+      onOpeningChange(snapOpening(item, openings, mm * 12))
+    } else if (d.item.kind === 'protrusion') {
+      const { id, wallId, widthMm, depthMm } = d.item
       onProtrusionChange({ id, wallId, offsetMm, widthMm, depthMm })
-    } else onChange(snapItem(item, project.objects, snapRange(dx, mm), snapRange(dy, mm), wardrobeSpans(wardrobes,wall.id)))
+    } else onChange(dragItem(d.item,project.objects,dx,dy,mm,wardrobeSpans(wardrobes,wall.id)))
   }
   function up(e: PointerEvent<SVGSVGElement>) {
+    if (!pointers.has(e.pointerId) || (e.type === 'lostpointercapture' && e.target !== e.currentTarget)) return
     const d = drag.current
-    if (!measuring && d && !d.distance && !d.moved && e.type === 'pointerup') {
-      const matrix = e.currentTarget.getScreenCTM()!
-      if (distance(point(e, matrix), d.start) * matrix.a < 6) onSelect(d.decor?.id ?? d.item?.id ?? d.wardrobe ?? null)
-    }
+    if (e.type === 'pointerup') {
+      move(e)
+      frame.flush()
+      if (!measuring && d && !d.distance && !d.moved) onSelect(d.decor?.id ?? d.item?.id ?? d.wardrobe ?? null)
+    } else frame.cancel()
     pointers.delete(e.pointerId)
     drag.current = null
   }
@@ -205,7 +213,7 @@ export function Elevation({ measuring, kitchens, placed, project, wall, walls, o
   return <>
     <svg className="elevation drawing" role="group" aria-label={wall.id + ' fal'}
       viewBox={[-w*.06, -h*.1, w*1.12, h*1.24].join(' ')}
-      onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
+      onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onLostPointerCapture={up}
       onWheel={e => zoomBy(Math.exp(-e.deltaY*.0015))}>
       <Materials/>
       <g data-elevation-world="" transform={`translate(${camera.x} ${camera.y}) scale(${camera.zoom})`}>
@@ -213,7 +221,7 @@ export function Elevation({ measuring, kitchens, placed, project, wall, walls, o
         <rect width={w} y={h} height="65" fill={project.display.floorColor} stroke="#9e8d75" strokeWidth="5"/>
         <g transform={`translate(0 ${h})`} pointerEvents="none">
           {[...kitchens].map(([id,kitchen]) =>
-            <KitchenElevation key={id} kitchen={kitchen} wall={wall} red={colliding.has(id)}/>)}
+            <WallKitchen key={id} kitchen={kitchen} wall={wall} red={colliding.has(id)}/>)}
         </g>
         {wardrobes.map(p => {
           const left = p.left.id === wall.id
@@ -244,8 +252,8 @@ export function Elevation({ measuring, kitchens, placed, project, wall, walls, o
               <path d={`M12 0V${h}`} stroke="white" opacity=".7" strokeWidth="14"/>
               {box.w >= 240 && <text x={box.w/2} y={h/2} fontSize={Math.min(78,box.w/6)} fontWeight="700"
                 textAnchor="middle" fill="#435268">{cm(item.depthMm)} cm</text>}
-            </> : opening ? <OpeningFace opening={item}/>
-              : item.kind === 'straight' ? <StraightWardrobeFace model={straightFor(item.model)!}/>
+            </> : opening ? <WallOpening opening={item}/>
+              : item.kind === 'straight' ? <StraightWardrobeFace model={straightModel(item)}/>
               : item.kind === 'stand' || item.kind === 'cabinet' ? <TvStandFace model={cabinetFor(item)!}/>
               : panel ? <rect width={box.w} height={box.h} fill={finish(article(item.article).finish).rgb} stroke="#413122" strokeWidth="3"/>
               : <Cabinet unit={item}/>}

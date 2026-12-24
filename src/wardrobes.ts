@@ -1,6 +1,7 @@
+import { pax } from './pax'
 import type { Article, CornerWardrobe, Opening, Point, Project, Store, Wall } from './types'
 
-type Style = 'plain'|'panel'|'mirror'|'oakPanel'|'oak'
+type Style = 'open'|'plain'|'panel'|'mirror'|'oakPanel'|'oak'
 type Door = {style:Style; pull:'start'|'end'|'none'; drawers?:number; doubleDrawers?:boolean}
 export type WardrobeDoor = Door & {x:number; w:number}
 export type Wardrobe = {
@@ -97,13 +98,14 @@ export const longWardrobes:Wardrobe[] = [
 ]
 export const cornerUnits = [oakCorner,whiteCorner,mirrorCorner]
 export const wardrobes = [...longWardrobes,...cornerUnits]
-export const wardrobeFor = (id:string) => wardrobes.find(m=>m.id===id)
+const originals = new Map(wardrobes.map(m=>[m.id,m]))
+export const wardrobeFor = (id:string) => originals.get(id) ?? pax?.corners.get(id)
 
 export function wardrobeDoors(m:Wardrobe,left:boolean):WardrobeDoor[] {
   const leaves = m.doors?.[left?0:1] ?? [door(m.style,left && m.style==='panel'?'none':'start')]
   const span = left ? m.leftMm : m.rightMm
   const side = left ? m.rightDepth : m.leftDepth
-  const pitch = Math.min(500,(span-side)/leaves.length)
+  const pitch = Math.min(m.style==='open'?1000:500,(span-side)/leaves.length)
   return leaves.map((leaf,i)=>({...leaf,x:span-(leaves.length-i)*pitch+3,w:pitch-6}))
 }
 

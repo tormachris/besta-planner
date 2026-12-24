@@ -1,4 +1,4 @@
-import { parseProject } from './files'
+import { readProject } from './files'
 import type { Project } from './types'
 
 export const planPrefix = '#plan='
@@ -40,7 +40,7 @@ export async function readSharedProject(hash: string): Promise<Project | null> {
       },
     }))
     const text = new TextDecoder('utf-8', { fatal: true }).decode(await new Response(limited).arrayBuffer())
-    return parseProject(text)
+    return await readProject(text)
   } catch {
     return null
   }

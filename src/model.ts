@@ -1,4 +1,4 @@
-import { straightFor } from './straightWardrobes'
+import { straightModel } from './straightWardrobes'
 import { cabinetFor } from './tvStands'
 import type { WallSpan } from './wardrobes'
 import { article, catalog, defaultHardware, defaultShelf, frameOf, frontOf, frontsFor, legs, runnersFor, shelfRange, shelfSpaces, shelvesFor, stacks } from './catalog'
@@ -93,7 +93,7 @@ function frameDimensions(unit: Unit) {
 }
 
 export const itemArticle = (item:Item) => item.kind==='stand' || item.kind==='cabinet' ? cabinetFor(item)! :
-  item.kind==='straight' ? straightFor(item.model)! :
+  item.kind==='straight' ? straightModel(item) :
   item.kind==='unit' ? frameOf(item) : article(item.article)
 
 export function dimensions(item: Item, objects: Item[]) {

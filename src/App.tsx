@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { lazy, memo, type ReactNode, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Box, ChevronDown, ChevronLeft, ClipboardList, Download, FilePlus2, FolderOpen, Footprints, Hand,
   LayoutPanelTop, Lightbulb, Maximize, Minus, Moon, Sun, Move, Orbit, PanelRightClose, PanelRightOpen, Pencil,
   AirVent, Heater, Plus, Ruler, Scan, Tv, Upload } from 'lucide-react'
@@ -14,7 +14,8 @@ import { bill } from './bom'
 import { placedWardrobes, wardrobeFor, wardrobeSpans } from './wardrobes'
 import { cm, frameOf } from './catalog'
 import type { wardrobeRow } from './storagePlacement'
-import { exportFile, parseProject, restore, save } from './files'
+import { exportFile, readProject, restore, save } from './files'
+import { loadPax } from './pax'
 import { collisions, placeWallFixture, solveRoom } from './geometry'
 import { isWallFixture, resizeWallFixtures } from './wallFixtures'
 import { defaultRoom, makeOpening, makePanel, makeUnit, newId, newProject, openingPlacement, placement, sampleProject } from './model'
@@ -36,7 +37,8 @@ import type { CameraControls } from './Room3D'
 import type { Article, CornerWardrobe, Decor, DecorKind, Product, Frame, Item, Opening, PlanOrientation, Project, Protrusion, StorageItem, WalkPose } from './types'
 
 const StoragePanel=lazy(()=>import('./StoragePanel'))
-const WardrobePanel=lazy(()=>import('./WardrobePanel'))
+const StraightPicker=lazy(async()=> (await Promise.all([import('./StoragePanel'),loadPax()]))[0])
+const WardrobePanel=lazy(async()=> (await Promise.all([import('./WardrobePanel'),loadPax()]))[0])
 const RoomSetup=lazy(()=>import('./RoomSetup'))
 const MaterialsList=lazy(()=>import('./MaterialsList'))
 const LightingPanel=lazy(()=>import('./LightingPanel'))
@@ -81,7 +83,7 @@ function FileMenu({ project, load, create }: { project: Project; load: (p: Proje
       const current = e.target.files?.[0]
       e.target.value = ''
       if (!current) return
-      const next = parseProject(await current.text())
+      const next = await readProject(await current.text())
       if (next) load(next)
     }}/>
   </div>
@@ -95,15 +97,33 @@ export default function App() {
     <h2>Ez a hivatkozás hibás vagy hiányos.</h2>
     <button className="primary" onClick={shared.close}>Vissza a saját tervemhez</button>
   </div>
-  return <Planner key={shared.project ? 'shared' : 'local'} snapshot={shared.project} leave={shared.close}
+  return <OpenPlanner key={shared.project ? 'shared' : 'local'} snapshot={shared.project} leave={shared.close}
     restoreLocal={() => unsaved.current ?? restore()} persist={p => { unsaved.current = save(p) ? null : p }}/>
 }
 
-function Planner({ snapshot, restoreLocal, leave, persist }: {
-  snapshot: Project | null; restoreLocal: () => Project | null; leave: () => void; persist: (project: Project) => void
-}) {
+type PlannerProps = { snapshot:Project | null; leave:()=>void; persist:(project:Project)=>void }
+
+function OpenPlanner(props:PlannerProps & {restoreLocal:typeof restore}) {
+  const [initial,setInitial]=useState(()=>props.snapshot ?? props.restoreLocal())
+  const [failed,setFailed]=useState(false)
+  useEffect(()=>{
+    if (initial instanceof Promise) initial.then(setInitial,()=>setFailed(true))
+  },[initial])
+  if (failed) return <div className="shared-status" role="alert">A gardróbkatalógus nem töltődött be.
+    <button className="primary" onClick={()=>location.reload()}>Újratöltés</button>
+  </div>
+  if (initial instanceof Promise) return <div className="shared-status" role="status">Terv betöltése…</div>
+  return <Planner {...props} existing={initial}/>
+}
+
+// Keep the drawing and collision feedback live. The catalogue and inspector
+// catch up at release, without rebuilding their controls on each pointer move.
+const Sidebar=memo(function Sidebar({children}:{held:boolean; children:ReactNode}) {
+  return <aside>{children}</aside>
+},(before,after)=>before.held && after.held)
+
+function Planner({snapshot,existing,leave,persist}:PlannerProps & {existing:Project|null}) {
   const preview = !!snapshot
-  const [existing] = useState(() => snapshot ?? restoreLocal())
   const [project,setProject] = useState(() => existing ?? sampleProject())
   const [page,setPage] = useState<Page>('main')
   const [view,setView] = useState<View>('3d')
@@ -119,6 +139,7 @@ function Planner({ snapshot, restoreLocal, leave, persist }: {
   const [webgl,setWebgl] = useState(true)
   const [aligning,setAligning] = useState(false)
   const [held,setHeld] = useState(false)
+  const heldPointer=useRef<number|null>(null)
   const controls = useRef<CameraControls>(null)
   const [measuring,setMeasuring] = useState(false)
   const closeRuler = useCallback(() => setMeasuring(false),[])
@@ -169,17 +190,25 @@ function Planner({ snapshot, restoreLocal, leave, persist }: {
   // Keep the drag responsive. Check the observer position and write the final project once on release.
   const pending = useRef(project)
   useEffect(() => {
-    const release = () => setHeld(false)
+    const release = (e:Event) => {
+      if ('pointerId' in e && e.pointerId!==heldPointer.current) return
+      if (e.type==='lostpointercapture' && e.target instanceof Element && !e.target.matches('.drawing,.plan-dial')) return
+      heldPointer.current=null
+      setHeld(false)
+    }
     const flush = () => {
       if (!preview && pending.current !== saved.current) persist(pending.current)
     }
-    window.addEventListener('pointerup',release,true)
-    window.addEventListener('pointercancel',release,true)
+    // Let the drawing apply the final pointer position before persistence resumes.
+    window.addEventListener('pointerup',release)
+    window.addEventListener('pointercancel',release)
+    window.addEventListener('lostpointercapture',release)
     window.addEventListener('blur',release)
     window.addEventListener('pagehide',flush)
     return () => {
-      window.removeEventListener('pointerup',release,true)
-      window.removeEventListener('pointercancel',release,true)
+      window.removeEventListener('pointerup',release)
+      window.removeEventListener('pointercancel',release)
+      window.removeEventListener('lostpointercapture',release)
       window.removeEventListener('blur',release)
       window.removeEventListener('pagehide',flush)
     }
@@ -411,6 +440,7 @@ function Planner({ snapshot, restoreLocal, leave, persist }: {
   const occupied = new Set([...project.objects,...openings,...protrusions].map(o => o.wallId))
   for(const d of decor)if(d.wallId)occupied.add(d.wallId)
   for(const o of project.wardrobes ?? []) occupied.add(o.wallId)
+  const Picker=storagePicker?.kind==='straight'?StraightPicker:StoragePanel
   const minWalls = 1 + walls.findLastIndex(w => occupied.has(w.id))
   return <>
     <header onPointerDownCapture={() => walk.bridge?.stop()} onFocusCapture={() => walk.bridge?.stop()}>
@@ -437,7 +467,7 @@ function Planner({ snapshot, restoreLocal, leave, persist }: {
       </>}
     </header>
     {storagePicker && <Suspense fallback={<div className="shop-loading" role="status">Katalógus betöltése…</div>}>
-      <StoragePanel project={project} walls={walls} active={wall.id} {...storagePicker}
+      <Picker project={project} walls={walls} active={wall.id} {...storagePicker}
         change={setStorage} close={()=>setStoragePicker(undefined)}/>
     </Suspense>}
     {choosingWardrobe && <Suspense fallback={<div className="shop-loading" role="status">Katalógus betöltése…</div>}>
@@ -462,7 +492,10 @@ function Planner({ snapshot, restoreLocal, leave, persist }: {
     <main className="workspace">
       <div className={'stage ' + (sceneVisible ? project.display.night ? 'scene night' : 'scene' : 'dots') + (view === 'walk' ? ' walk' : '') + (measuring ? ' measuring' : '')}
         onPointerDownCapture={e => {
-          if (!measuring && e.isPrimary && (e.target as Element).closest('.drawing,.plan-dial')) setHeld(true)
+          if (!measuring && e.isPrimary && e.button===0 && (e.target as Element).closest('.drawing,.plan-dial')) {
+            heldPointer.current=e.pointerId
+            setHeld(true)
+          }
         }}>
         <div className="scene-host" hidden={!sceneVisible}>
           <Suspense fallback={<div className="loading"><Box/></div>}>
@@ -527,7 +560,7 @@ function Planner({ snapshot, restoreLocal, leave, persist }: {
             project={project} walls={walls} wall={wall} lighting={lighting} placed={placed}/>
         </Suspense>}
       </div>
-      {panel && <aside>
+      {panel && <Sidebar held={held}>
         <div className="panel-title">
           {lighting && !decoration && <button className="icon" aria-label="Vissza" onClick={closeLights}><ChevronLeft/></button>}
           {(decoration || storage || wardrobe || chosen || protrusion || editor.editing || (opening && view === 'wall')) &&
@@ -587,7 +620,7 @@ function Planner({ snapshot, restoreLocal, leave, persist }: {
               protrusions={protrusions.filter(o => o.wallId === wall.id)} addProtrusion={() => addProtrusion()}
               addOpening={addOpening} selectedGroup={group} onGroup={setGroup}/></>}
         </div>
-      </aside>}
+      </Sidebar>}
     </main>}
     </Suspense>
   </>

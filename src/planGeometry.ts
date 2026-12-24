@@ -1,6 +1,6 @@
 import type { WallSpan } from './wardrobes'
 import { article } from './catalog'
-import { footprint, snapItem } from './geometry'
+import { dragItem, footprint } from './geometry'
 import { dimensions } from './model'
 import { snapOpening } from './openings'
 import type { Item, Opening, Panel, PlanOrientation, Point, Project, StorageItem, Unit, Wall } from './types'
@@ -66,10 +66,9 @@ export function movableItem(item: Item, objects: Item[]): Assembly | undefined {
   return { unit:item, panel }
 }
 
-export function slideAssembly({unit,panel}: Assembly, objects: Item[], distance: number, threshold: number, fixed:WallSpan[] = []) {
-  const moving = { ...unit, offsetMm:Math.round(unit.offsetMm+distance) }
+export function slideAssembly({unit,panel}: Assembly, objects: Item[], distance: number, mmPerPixel: number, fixed:WallSpan[] = []) {
   const others = panel ? objects.filter(o => o.id !== panel.id) : objects
-  const { offsetMm } = snapItem(moving,others,threshold,threshold,fixed)
+  const { offsetMm } = dragItem(unit,others,distance,0,mmPerPixel,fixed)
   return objects.map(o => o.id === unit.id || o.id === panel?.id ? { ...o, offsetMm } : o)
 }
 

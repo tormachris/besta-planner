@@ -1,4 +1,6 @@
 import { curtainParts } from './curtains'
+import { straightFor } from './straightWardrobes'
+import { pax } from './pax'
 import { itemArticle } from './model'
 import { article, catalog, drawerBox, finish, frameOf, frontOf, runnersFor, supportLeg } from './catalog'
 import { lampFor } from './lamps'
@@ -11,6 +13,7 @@ export const categories: Record<string, string> = {
   frames: 'Vázak és TV-állványok', fronts: 'Ajtók és fiókelőlapok', shelves: 'Polclapok',
   topPanels: 'Felső panelek', drawerBoxes: 'Fiókvázak', runners: 'Fióksínek',
   hinges: 'Ajtópántok', handles: 'Fogantyúk', legs: 'Lábak', rails: 'Falisínek',
+  paxDoors:'PAX ajtók és tolóajtóelemek', paxInterior:'PAX belső rendszerezők', paxAccessories:'PAX kiegészítők',
   cabinets: 'Komódok és könyvespolcok', straightWardrobes: 'Egyenes gardróbok', wardrobes: 'Sarokszekrények', tvStands:'TV-állványok',
   rugs: 'Szőnyegek', beanbags: 'Babzsákfotelek', lamps: 'Lámpák', plants: 'Műnövények',
 }
@@ -21,7 +24,11 @@ export const colorOf = (p:Article)=>p.colorName??finish(p.finish).nameHu
 function partsOf(item: Item, add: (part: Article, amount?: number) => void) {
   const { rules } = catalog
   if ('model' in item) {
-    add(itemArticle(item))
+    add(item.kind==='straight'?straightFor(item.model)!:itemArticle(item))
+    if (item.kind==='straight') for (const {sku,count} of item.fittings??[]) {
+      const part=pax!.extras.get(sku)!
+      add({...part,nameHu:[part.nameHu,part.description,part.size].filter(Boolean).join(' · ')},count)
+    }
     return
   }
   if (item.kind === 'topPanel') {
@@ -57,10 +64,14 @@ export const hasPrice = (part: Article) => part.available === true ||
   (part.verified && (part.listed === true || article(part.articleNumber)?.category === part.category))
 
 export function bill(objects: Item[], decor:Decor[]=[], wardrobes:CornerWardrobe[]=[], room?:Room): Line[] {
-  const amounts = new Map<Article, number>()
+  const amounts = new Map<string,{part:Article; pieces:number}>()
   // Combine loose parts from every unit before rounding to packs.
   const add = (part: Article, amount = 1) => {
-    if (amount > 0) amounts.set(part, (amounts.get(part) ?? 0) + amount)
+    if (amount<=0) return
+    const key=storeOf(part)+'/'+part.articleNumber
+    const existing=amounts.get(key)
+    if (existing) existing.pieces+=amount
+    else amounts.set(key,{part,pieces:amount})
   }
   for (const item of objects) partsOf(item, add)
   for (const {model} of wardrobes) {
@@ -83,7 +94,7 @@ export function bill(objects: Item[], decor:Decor[]=[], wardrobes:CornerWardrobe
     add(extra.get(sku)!)
   }
   const order = Object.keys(categories)
-  return Array.from(amounts, ([part, pieces]) => {
+  return Array.from(amounts.values(), ({part,pieces}) => {
     const count = Math.ceil(pieces / ('packSize' in part ? Number(part.packSize) : 1))
     return { part, count, total: hasPrice(part) ? count * part.priceHuf : 0 }
   }).sort((a,b) => stores.indexOf(storeOf(a.part))-stores.indexOf(storeOf(b.part))||

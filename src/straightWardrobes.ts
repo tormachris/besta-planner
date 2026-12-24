@@ -1,5 +1,7 @@
 import { butorWardrobes } from './butorWardrobes'
-import type { Article, Store } from './types'
+import type { PaxConfiguration } from './paxModel'
+import type { Article, Store, StraightWardrobe } from './types'
+import { pax } from './pax'
 
 export type WardrobeBay = {
   width:number; type:'door'|'open'|'mirror'|'glass'; color?:string; wood?:boolean
@@ -8,6 +10,7 @@ export type WardrobeBay = {
 export type StraightWardrobeModel = Article & {
   store:Store; source:string; colorName:string; rgb:string; note?:string
   bays:WardrobeBay[]; trimColor?:string; sliding?:boolean; wood?:boolean; plinthMm?:number
+  pax?:PaxConfiguration
 }
 
 const listing = {
@@ -52,16 +55,22 @@ export const straightWardrobes:StraightWardrobeModel[]=[
   },
   ...butorWardrobes,
 ]
-export const straightFor = (id:string) => straightWardrobes.find(model=>model.articleNumber===id)
+const standard = new Map(straightWardrobes.map(model=>[model.articleNumber,model]))
+export const straightFor = (id:string) => standard.get(id) ?? pax?.straight.get(id)
+export function straightModel(item:StraightWardrobe) {
+  const model=straightFor(item.model)!
+  return item.fittings?.length ? pax!.customize(model,item) : model
+}
 
-type Surface = 'plain'|'wood'|'walnut'|'metal'|'mirror'|'glass'|'shelf'
+type Surface = 'plain'|'wood'|'walnut'|'metal'|'mirror'|'glass'|'shelf'|'gloss'|'ribbed'
 export type WardrobePart = {
   x:number; y:number; z:number; w:number; h:number; d:number; color:string; surface:Surface
-  detail?:'back'|'plinth'|'pull'|'front'
+  detail?:'back'|'plinth'|'pull'|'front'|'rod'|'basket'
 }
 
 // Coordinates in mm from the top left of the elevation, z measured from the wall.
 export function straightWardrobeParts(model:StraightWardrobeModel) {
+  if(model.pax) return model.pax.parts(model,model.pax)
   const { w,h,d,rgb,bays,sliding,plinthMm=60,trimColor='#292723' }=model
   const parts:WardrobePart[]=[]
   function box(x:number,y:number,z:number,w:number,h:number,d:number,color:string,
