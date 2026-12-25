@@ -7,7 +7,11 @@ type Piece = {
 }
 
 // Order each arm outwards from the junction. The 20 cm extension opens sideways.
-function layout(model:Wardrobe,left:boolean) {
+function layout(model:Wardrobe,left:boolean):{bays:Bay[];end:boolean;middle:boolean} {
+  if(model.framePair) {
+    const shelves=model.framePair.insertLeft===left?4:0
+    return {bays:[{width:1,shelves}],end:false,middle:false}
+  }
   const end=!left&&/tölgyfa|tölgy furnér/i.test(model.colorName)
   const middle=left&&model.leftMm>2200&&/tölgyfa/.test(model.colorName)
   let bays:Bay[]
@@ -33,7 +37,8 @@ export function openCorner(model:Wardrobe,left:boolean) {
   function box(x:number,y:number,z:number,w:number,h:number,d:number,finish:Piece['finish']='frame'){
     parts.push({x,y,z,w,h,d,finish})
   }
-  const start=left?model.rightDepth:model.leftDepth
+  const parent=model.framePair && model.framePair.insertLeft!==left
+  const start=parent?model.backGapMm!:left?model.rightDepth:model.leftDepth
   const span=length-start-(end?200:0)-(middle?350:0)
   const unit=span/bays.reduce((n,b)=>n+b.width,0)
   let x=start

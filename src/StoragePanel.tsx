@@ -24,7 +24,8 @@ const style=(m:Model)=>'base' in m ? '' : m.pax?.kind ?? (m.sliding?'sliding':'h
 function words(m:Model) {
   const size='size' in m ? m.size : ''
   const description='pax' in m ? m.pax?.description : ''
-  return [m.nameHu,m.articleNumber,m.colorName,size,description,cm(m.w),cm(m.h),cm(m.d)].join(' ')
+  const alias=pax?.cornerFrames.has(m.articleNumber)?'sarokszekrényváz sarokgardrób sarokváz':''
+  return [m.nameHu,m.articleNumber,m.colorName,size,description,alias,cm(m.w),cm(m.h),cm(m.d)].join(' ')
 }
 const labels = {
   stand:{title:'Kész TV-állványok',swap:'TV-állvány cseréje',wall:'TV-állvány fala'},
@@ -53,11 +54,11 @@ const Details=memo(function Details({model:m}:{model:Model}) {
 type Change = (value:StorageItem)=>void
 type Picker = {
   item?:never; project:Project; walls:Wall[]; kind:StorageItem['kind']; current?:Item
-  active:string; close:()=>void; change:Change
+  active:string; close:()=>void; change:Change; openCorner:(sku:string)=>void
 }
 type Selection = {item:StorageItem; red:boolean; change:Change; remove:()=>void; duplicate:()=>void; swap:()=>void}
 
-function StoragePicker({project,walls,current,kind,active,change,close}:Picker) {
+function StoragePicker({project,walls,current,kind,active,change,close,openCorner}:Picker) {
   const [id] = useState(()=>current?.id ?? newId())
   const [wallId,setWall] = useState(current?.wallId ?? active)
   const [store,setStore] = useState('all')
@@ -116,6 +117,8 @@ function StoragePicker({project,walls,current,kind,active,change,close}:Picker) 
           cards.some(c=>c.model!==m && c.model.nameHu===m.nameHu) ? m.nameHu+' · '+m.colorName : m.nameHu
         return <article className="stand" key={m.articleNumber} data-sku={m.articleNumber}>
           <Details model={m}/>
+          {!current && kind==='straight' && pax!.cornerFrames.has(m.articleNumber) &&
+            <button className="secondary" onClick={()=>openCorner(m.articleNumber)}>Sarokba helyezés</button>}
           <div className="row">
             <small className={conflict?'conflict':''}>{conflict?'Ütközés':'Elfér a falon'}</small>
             <button className="primary" aria-label={title+(current?' csere':' hozzáadása')}

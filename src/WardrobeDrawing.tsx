@@ -39,7 +39,10 @@ const Fronts = memo(function Fronts({ model, left, preview }: { model:Wardrobe; 
   if(model.style==='open') return <>
     <rect x={start} width={width} height={h} fill={rgb}/>
     {openCorner(model,left).map((part,i)=>{
-      const {x,y,w,finish}=part
+      // The parent frame extends behind the perpendicular shelf unit.
+      const {y,finish}=part
+      const x=Math.max(start,part.x), w=part.x+part.w-x
+      if (w<=0) return null
       const color=finish==='rod'?'#bcc0be':finish==='oak'?'#c69b66':finish==='back'?'#30201355':rgb
       return <rect key={i} x={x} y={h-y-part.h} width={w} height={part.h} fill={color}
         strokeWidth={finish==='drawer'?7:3} rx={finish==='rod'?8:0}/>

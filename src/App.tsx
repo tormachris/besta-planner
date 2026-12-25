@@ -132,7 +132,7 @@ function Planner({snapshot,existing,leave,persist}:PlannerProps & {existing:Proj
   const [group,setGroup] = useState<Group>('frames')
   const [shop,setShop]=useState<Collection>()
   const [storagePicker,setStoragePicker]=useState<{kind:StorageItem['kind']; current?:Item}>()
-  const [choosingWardrobe,setChoosingWardrobe]=useState(false)
+  const [choosingWardrobe,setChoosingWardrobe]=useState<boolean|string>(false)
   const [lighting,setLighting]=useState(false)
   const [lampSupport,setLampSupport]=useState<string>()
   const [panel,setPanel] = useState(() => !narrow())
@@ -468,10 +468,12 @@ function Planner({snapshot,existing,leave,persist}:PlannerProps & {existing:Proj
     </header>
     {storagePicker && <Suspense fallback={<div className="shop-loading" role="status">Katalógus betöltése…</div>}>
       <Picker project={project} walls={walls} active={wall.id} {...storagePicker}
+        openCorner={sku=>{setStoragePicker(undefined);setChoosingWardrobe(sku)}}
         change={setStorage} close={()=>setStoragePicker(undefined)}/>
     </Suspense>}
     {choosingWardrobe && <Suspense fallback={<div className="shop-loading" role="status">Katalógus betöltése…</div>}>
       <WardrobePanel project={project} walls={walls} active={view==='wall'?wall.id:undefined}
+        insert={typeof choosingWardrobe==='string'?choosingWardrobe:undefined}
         change={setWardrobe} close={()=>setChoosingWardrobe(false)}/>
     </Suspense>}
     {shop&&<Suspense fallback={<div className="shop-loading" role="status">Katalógus betöltése…</div>}>

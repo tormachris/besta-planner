@@ -14,6 +14,10 @@
 .wardrobe-shop .wardrobe-replace input[type=checkbox] { width:21px; height:21px; flex:none; margin:3px; accent-color:var(--blue) }
 .wardrobe-parts { display:grid; gap:6px; align-content:start }
 .wardrobe-parts a { min-height:24px; display:inline-flex; align-items:center }
+.frame-choice { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:8px; align-items:end }
+.frame-choice .field { font-size:12px }
+.frame-choice .field select { padding:0 24px 0 7px; font-size:14px }
+.frame-choice .field svg { right:5px }
 .wardrobe-shop .products { grid-template-columns:repeat(auto-fit,minmax(min(100%,257px),1fr)) }
 @media(max-width:610px) {
   .wardrobe-options { grid-template-columns:1fr; gap:10px }

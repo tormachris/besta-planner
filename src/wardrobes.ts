@@ -9,6 +9,7 @@ export type Wardrobe = {
   leftMm:number; rightMm:number; leftDepth:number; rightDepth:number
   backGapMm?:number; minCeilingMm:number; style:Style; rgb:string; frontColor:string
   doors?:[Door[],Door[]]; note?:string
+  framePair?:{insertLeft:boolean; insert:Article & {size:string}; base:Article & {size:string}}
 }
 
 // A connected run is one design object. Only the manufacturer's articles are purchased.

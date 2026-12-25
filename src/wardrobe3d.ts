@@ -34,7 +34,7 @@ export function makeWardrobe(model: Wardrobe, palette: Materials, red: boolean) 
 
   if(style==='open') {
     const oak=palette.solid(red?collisionRed:'#c69b66','wood')
-    piece.box(frame,[0,0,0],[leftDepth,h,rightDepth])
+    if(!model.framePair) piece.box(frame,[0,0,0],[leftDepth,h,rightDepth])
     for(const left of [false,true]) {
       const xyz=(u:number,y:number,z:number):XYZ=>left?[z,y,u]:[u,y,z]
       for(const {x,y,z,w,h,d,finish} of openCorner(model,left)){

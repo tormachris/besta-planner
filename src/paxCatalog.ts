@@ -40,6 +40,43 @@ for(const model of straightWardrobes) straight.set(model.articleNumber,model)
 for(const model of wardrobes) corners.set(model.id,model)
 export const allStraight=[...straightWardrobes,...[...straight.values()].filter(m=>m.pax)]
 export const allCorners=[...corners.values()].filter(m=>!wardrobes.includes(m))
+
+// Keep the single inserts available to existing straight layouts. A corner
+// joins two real articles, with a stable saved ID for each handed assembly.
+type FrameModel = Wardrobe & {framePair:NonNullable<Wardrobe['framePair']>}
+export const cornerFrames=new Map<string,FrameModel[]>()
+const frames=products.filter(row=>row.kind==='frame' && row.description==='Gardróbváz' &&
+  (row.frameWidths?.[0]===750 || row.frameWidths?.[0]===1000)).sort((a,b)=>a.w-b.w || a.d-b.d)
+for(const row of products) {
+  if(row.kind!=='frame' || !row.description.includes('sarokelem')) continue
+  const {articleNumber:id,h,colorName}=row
+  const insert={...straight.get(id)!,nameHu:'PAX · '+row.description,size:row.size,category:'wardrobes'}
+  const variants:FrameModel[]=[]
+  // The host sits clear of the return wall. Its setback depends on
+  // the depth of the insert, as in the FORSAND and GRIMO corner sets.
+  const gap=insert.d<450?132:107
+  for(const frame of frames){
+    if(frame.h!==h || frame.colorName!==colorName) continue
+    const base={...straight.get(frame.articleNumber)!,nameHu:'PAX · Gardróbváz',size:frame.size,category:'wardrobes'}
+    const alongInsert=base.d+insert.w, alongBase=base.w+gap
+    for(const insertLeft of [true,false]){
+      const model:FrameModel={
+        id:`pax-${id}-${base.articleNumber}-${insertLeft?'l':'r'}`,
+        nameHu:'PAX sarokszekrényváz',style:'open',colorName,h,parts:[insert,base],
+        framePair:{insertLeft,insert,base},priceHuf:insert.priceHuf+base.priceHuf,
+        leftMm:insertLeft?alongInsert:alongBase, rightMm:insertLeft?alongBase:alongInsert,
+        leftDepth:insertLeft?insert.d:base.d, rightDepth:insertLeft?base.d:insert.d,
+        backGapMm:gap,minCeilingMm:h>2200?2370:2020,rgb:insert.rgb,frontColor:insert.rgb,
+      }
+      variants.push(model)
+      corners.set(model.id,model)
+    }
+  }
+  if(variants.length) cornerFrames.set(id,variants)
+}
+export const frameOptions=[...cornerFrames.values()].map(choices=>
+  choices.find(({framePair:p})=>p.base.d===p.insert.d)??choices[0])
+
 export const extras=new Map<string,PaxExtra>()
 for(const row of extrasData) {
   const part={w:0,d:0,h:0,...row,category:'paxAccessories',store:'IKEA',listed:true,

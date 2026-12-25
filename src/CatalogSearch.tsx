@@ -6,8 +6,8 @@ const normalize = (s:string) => s.normalize('NFD').replace(/\p{M}/gu,'').toLower
   .replaceAll('×','x').replace(/[.,]/g,'').trim()
 const perPage=9
 
-export function useCatalogSearch<T>(items:T[], words:(item:T)=>string, kind:(item:T)=>string, types:Record<string,string>) {
-  const [query,setQuery]=useState('')
+export function useCatalogSearch<T>(items:T[], words:(item:T)=>string, kind:(item:T)=>string, types:Record<string,string>, initialQuery='') {
+  const [query,setQuery]=useState(initialQuery)
   const [filter,setFilter]=useState('')
   const [index,setIndex]=useState(0)
   const inputs=useMemo(()=>items.map(item=>({item,kind:kind(item),text:normalize(words(item))})),[items,words,kind])
