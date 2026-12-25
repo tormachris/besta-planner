@@ -1,7 +1,15 @@
-.shop { width: min(1050px,96vw); height: min(900px,94dvh); padding: 0; border: 0; border-radius: 18px; color: inherit; max-width: 96vw; max-height: 96dvh }
+.shop {
+  width: min(1050px,96vw); max-width: 96vw; height: min(900px,94vh); height: min(900px,94dvh);
+  max-height: 96dvh; padding: 0; border: 0; border-radius: 18px; color: inherit; overflow: hidden;
+}
 .shop[open] { display: flex; flex-direction: column }
 .shop::backdrop { background: #19253761 }
-.shop-controls { display: grid; gap: 12px; padding: 12px 20px; border-bottom: 1px solid var(--border); overflow-y: auto; flex: none; max-height: 58% }
+/* Size the controls independently of the product grid, including during WebKit dialog layout. */
+.shop-controls {
+  display: grid; grid-auto-rows: max-content; gap: 12px; padding: 12px 20px; border-bottom: 1px solid var(--border);
+  flex: none; overflow-y: auto; max-height: min(520px,54vh); max-height: min(520px,54dvh);
+}
+.shop-controls > .row > .icon { width: 44px; height: 44px }
 .shop-controls h2 { margin-right: auto }
 .shop small { color: var(--muted); font-weight: 650 }
 .shop-stores { width: min(100%, 480px) }
@@ -13,7 +21,10 @@
 .shop-filters { display: grid; grid-template-columns: repeat(auto-fit,minmax(140px,1fr)); gap: 8px; align-items: end; font-size: 13px }
 .shop-filters button { color: var(--blue); height: 44px }
 .shop p { margin: auto; text-align: center; padding: 12px }
-.products { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,287px),1fr)); gap: 16px; padding: 18px; overflow-y: auto; background: #f5f7fb; overscroll-behavior: contain }
+.products {
+  display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,287px),1fr)); align-content: start;
+  flex: 1 1 0px; min-height: 0; gap: 16px; padding: 18px; overflow-y: auto; background: #f5f7fb; overscroll-behavior: contain;
+}
 .products > div { content-visibility: auto; contain-intrinsic-size: auto 376px }
 .products article { grid-template-rows: auto auto auto auto auto 1fr; padding: 14px; display: grid; gap: 10px; background: #fff; border: 1px solid var(--border); border-radius: 16px; height: 100%; grid-template-columns: minmax(0,1fr) }
 .products .row h3 { overflow-wrap: anywhere }

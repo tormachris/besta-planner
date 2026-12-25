@@ -1,4 +1,4 @@
-.shop.wardrobe-shop { width: min(940px,96vw); height: fit-content }
+.shop.wardrobe-shop { width: min(940px,96vw) }
 .wardrobe-shop .field { max-width: 290px }
 .wardrobe-shop article { grid-template-rows: auto auto auto auto auto 1fr auto }
 .products .wardrobe .swatch,.wardrobe .swatch { position: relative; height: 154px; padding: 8px; background: #f4f4f3; border-radius: 10px }
@@ -19,6 +19,19 @@
 .frame-choice .field select { padding:0 24px 0 7px; font-size:14px }
 .frame-choice .field svg { right:5px }
 .wardrobe-shop .products { grid-template-columns:repeat(auto-fit,minmax(min(100%,257px),1fr)) }
+@media(min-width:900px) {
+  .wardrobe-shop .shop-controls { grid-template-columns:minmax(0,1fr) 40%; align-items:center; gap:8px 14px; padding-block:8px 12px }
+  .wardrobe-shop .shop-controls > .row,.wardrobe-shop .catalog-search,.wardrobe-replace { grid-column:1 / -1 }
+  .wardrobe-options { grid-template-columns:minmax(0,1fr) minmax(244px,53%); gap:12px }
+  .wardrobe-options .field { flex-direction:row; align-items:center }
+  .wardrobe-options .field span { flex:1; min-width:0 }
+  .wardrobe-shop .choices button { height:40px }
+}
+@media(min-width:900px) and (max-height:740px) {
+  .wardrobe-shop .products { padding-block:12px }
+  .wardrobe-shop .products article { gap:8px; padding-block:12px }
+  .wardrobe-shop .products .swatch { height:114px }
+}
 @media(max-width:610px) {
   .wardrobe-options { grid-template-columns:1fr; gap:10px }
   .wardrobe-shop .field { max-width:none }
